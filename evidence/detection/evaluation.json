@@ -1,0 +1,472 @@
+{
+  "decoupage": {
+    "debut": "2026-10-29 00:00:00",
+    "separation": "2026-12-10 00:00:00",
+    "fin": "2026-12-28 15:00:00"
+  },
+  "regles_historique_complet": {
+    "par_scenario": {
+      "force_brute": {
+        "attaques": 15,
+        "detectees": 15,
+        "rappel": 1.0,
+        "fenetres": 231,
+        "fenetres_justes": 231,
+        "precision": 1.0,
+        "f1": 1.0,
+        "delai_median_s": 0.6,
+        "manquees": []
+      },
+      "credential_stuffing": {
+        "attaques": 15,
+        "detectees": 15,
+        "rappel": 1.0,
+        "fenetres": 338,
+        "fenetres_justes": 338,
+        "precision": 1.0,
+        "f1": 1.0,
+        "delai_median_s": 0.6,
+        "manquees": []
+      },
+      "scan_ports": {
+        "attaques": 15,
+        "detectees": 14,
+        "rappel": 0.933,
+        "fenetres": 139,
+        "fenetres_justes": 90,
+        "precision": 0.647,
+        "f1": 0.765,
+        "delai_median_s": 1.6,
+        "manquees": [
+          {
+            "id": "H-scan_ports-01",
+            "debit_par_minute": 8.07,
+            "evenements": 25
+          }
+        ]
+      },
+      "balayage_web": {
+        "attaques": 15,
+        "detectees": 15,
+        "rappel": 1.0,
+        "fenetres": 163,
+        "fenetres_justes": 163,
+        "precision": 1.0,
+        "f1": 1.0,
+        "delai_median_s": 1.0,
+        "manquees": []
+      },
+      "exfiltration": {
+        "attaques": 15,
+        "detectees": 15,
+        "rappel": 1.0,
+        "fenetres": 296,
+        "fenetres_justes": 296,
+        "precision": 1.0,
+        "f1": 1.0,
+        "delai_median_s": 6.8,
+        "manquees": []
+      },
+      "attaque_lente": {
+        "attaques": 15,
+        "detectees": 15,
+        "rappel": 1.0,
+        "fenetres": 30,
+        "fenetres_justes": 30,
+        "precision": 1.0,
+        "f1": 1.0,
+        "delai_median_s": 176.7,
+        "manquees": []
+      },
+      "ecart_normale": {
+        "fenetres": 697,
+        "fenetres_justes": 686
+      }
+    },
+    "global": {
+      "attaques": 90,
+      "detectees": 89,
+      "rappel": 0.989,
+      "precision_fenetres": 0.968,
+      "f1": 0.978,
+      "fausses_fenetres": 60
+    }
+  },
+  "pics_legitimes": {
+    "campagnes": 8,
+    "minutes_de_campagne": 901,
+    "minutes_en_fausse_alerte_volume_seul": 546,
+    "minutes_en_fausse_alerte_nos_regles": 0
+  },
+  "origine_fausses_alertes": {
+    "scan_ports / 10.30.0.5": 49
+  },
+  "regles_periode_test": {
+    "par_scenario": {
+      "force_brute": {
+        "attaques": 4,
+        "detectees": 4,
+        "rappel": 1.0,
+        "fenetres": 71,
+        "fenetres_justes": 71,
+        "precision": 1.0,
+        "f1": 1.0,
+        "delai_median_s": 0.6,
+        "manquees": []
+      },
+      "credential_stuffing": {
+        "attaques": 5,
+        "detectees": 5,
+        "rappel": 1.0,
+        "fenetres": 121,
+        "fenetres_justes": 121,
+        "precision": 1.0,
+        "f1": 1.0,
+        "delai_median_s": 0.6,
+        "manquees": []
+      },
+      "scan_ports": {
+        "attaques": 4,
+        "detectees": 4,
+        "rappel": 1.0,
+        "fenetres": 45,
+        "fenetres_justes": 29,
+        "precision": 0.644,
+        "f1": 0.784,
+        "delai_median_s": 6.8,
+        "manquees": []
+      },
+      "balayage_web": {
+        "attaques": 5,
+        "detectees": 5,
+        "rappel": 1.0,
+        "fenetres": 47,
+        "fenetres_justes": 47,
+        "precision": 1.0,
+        "f1": 1.0,
+        "delai_median_s": 2.0,
+        "manquees": []
+      },
+      "exfiltration": {
+        "attaques": 5,
+        "detectees": 5,
+        "rappel": 1.0,
+        "fenetres": 121,
+        "fenetres_justes": 121,
+        "precision": 1.0,
+        "f1": 1.0,
+        "delai_median_s": 3.3,
+        "manquees": []
+      },
+      "attaque_lente": {
+        "attaques": 5,
+        "detectees": 5,
+        "rappel": 1.0,
+        "fenetres": 10,
+        "fenetres_justes": 10,
+        "precision": 1.0,
+        "f1": 1.0,
+        "delai_median_s": 698.3,
+        "manquees": []
+      },
+      "ecart_normale": {
+        "fenetres": 244,
+        "fenetres_justes": 238
+      }
+    },
+    "global": {
+      "attaques": 28,
+      "detectees": 28,
+      "rappel": 1.0,
+      "precision_fenetres": 0.967,
+      "f1": 0.983,
+      "fausses_fenetres": 22
+    }
+  },
+  "modele": {
+    "algorithme": "GBTClassifier (Spark MLlib), 40 arbres, profondeur 5",
+    "unite": "adresse source x fenêtre de 5 minutes",
+    "apprentissage": {
+      "positifs": 4036,
+      "negatifs_total": 2302856,
+      "taux_negatifs_gardes": 0.0701
+    },
+    "seuil_validation": 0.97,
+    "test": {
+      "unites": 1201984,
+      "positives": 2853,
+      "prevalence": 0.002374
+    },
+    "aire_precision_rappel": 0.9891,
+    "modele": {
+      "vp": 2782,
+      "fp": 34,
+      "fn": 71,
+      "precision": 0.9879,
+      "rappel": 0.9751,
+      "f1": 0.9815
+    },
+    "regles": {
+      "vp": 2800,
+      "fp": 58,
+      "fn": 53,
+      "precision": 0.9797,
+      "rappel": 0.9814,
+      "f1": 0.9806
+    },
+    "rappel_par_scenario": {
+      "credential_stuffing": {
+        "unites": 2270,
+        "regles": 0.998,
+        "modele": 0.987
+      },
+      "force_brute": {
+        "unites": 16,
+        "regles": 1.0,
+        "modele": 1.0
+      },
+      "scan_ports": {
+        "unites": 12,
+        "regles": 0.833,
+        "modele": 0.333
+      },
+      "attaque_lente": {
+        "unites": 506,
+        "regles": 0.913,
+        "modele": 0.97
+      },
+      "exfiltration": {
+        "unites": 30,
+        "regles": 0.967,
+        "modele": 0.667
+      },
+      "balayage_web": {
+        "unites": 19,
+        "regles": 0.947,
+        "modele": 0.579
+      }
+    },
+    "importance": {
+      "taux_echec": 0.9127,
+      "echecs_service": 0.0325,
+      "echecs_6h": 0.0275,
+      "n": 0.0198,
+      "injections": 0.0025,
+      "octets_sortants": 0.0017,
+      "ports": 0.001,
+      "erreurs4xx": 0.001,
+      "cibles": 0.0009,
+      "echecs": 0.0003,
+      "comptes": 0.0,
+      "refus": 0.0
+    },
+    "regles_ou_modele": {
+      "vp": 2838,
+      "fp": 75,
+      "fn": 15,
+      "precision": 0.9743,
+      "rappel": 0.9947,
+      "f1": 0.9844
+    },
+    "courbe": [
+      {
+        "seuil": 0.05,
+        "vp": 2844,
+        "fp": 1886,
+        "fn": 9,
+        "precision": 0.6013,
+        "rappel": 0.9968,
+        "f1": 0.7501
+      },
+      {
+        "seuil": 0.1,
+        "vp": 2842,
+        "fp": 1381,
+        "fn": 11,
+        "precision": 0.673,
+        "rappel": 0.9961,
+        "f1": 0.8033
+      },
+      {
+        "seuil": 0.15,
+        "vp": 2840,
+        "fp": 1265,
+        "fn": 13,
+        "precision": 0.6918,
+        "rappel": 0.9954,
+        "f1": 0.8163
+      },
+      {
+        "seuil": 0.2,
+        "vp": 2838,
+        "fp": 305,
+        "fn": 15,
+        "precision": 0.903,
+        "rappel": 0.9947,
+        "f1": 0.9466
+      },
+      {
+        "seuil": 0.25,
+        "vp": 2838,
+        "fp": 288,
+        "fn": 15,
+        "precision": 0.9079,
+        "rappel": 0.9947,
+        "f1": 0.9493
+      },
+      {
+        "seuil": 0.3,
+        "vp": 2838,
+        "fp": 284,
+        "fn": 15,
+        "precision": 0.909,
+        "rappel": 0.9947,
+        "f1": 0.95
+      },
+      {
+        "seuil": 0.35,
+        "vp": 2838,
+        "fp": 245,
+        "fn": 15,
+        "precision": 0.9205,
+        "rappel": 0.9947,
+        "f1": 0.9562
+      },
+      {
+        "seuil": 0.4,
+        "vp": 2838,
+        "fp": 242,
+        "fn": 15,
+        "precision": 0.9214,
+        "rappel": 0.9947,
+        "f1": 0.9567
+      },
+      {
+        "seuil": 0.45,
+        "vp": 2837,
+        "fp": 215,
+        "fn": 16,
+        "precision": 0.9296,
+        "rappel": 0.9944,
+        "f1": 0.9609
+      },
+      {
+        "seuil": 0.5,
+        "vp": 2835,
+        "fp": 210,
+        "fn": 18,
+        "precision": 0.931,
+        "rappel": 0.9937,
+        "f1": 0.9613
+      },
+      {
+        "seuil": 0.55,
+        "vp": 2835,
+        "fp": 202,
+        "fn": 18,
+        "precision": 0.9335,
+        "rappel": 0.9937,
+        "f1": 0.9626
+      },
+      {
+        "seuil": 0.6,
+        "vp": 2835,
+        "fp": 145,
+        "fn": 18,
+        "precision": 0.9513,
+        "rappel": 0.9937,
+        "f1": 0.9721
+      },
+      {
+        "seuil": 0.65,
+        "vp": 2833,
+        "fp": 135,
+        "fn": 20,
+        "precision": 0.9545,
+        "rappel": 0.993,
+        "f1": 0.9734
+      },
+      {
+        "seuil": 0.7,
+        "vp": 2833,
+        "fp": 135,
+        "fn": 20,
+        "precision": 0.9545,
+        "rappel": 0.993,
+        "f1": 0.9734
+      },
+      {
+        "seuil": 0.75,
+        "vp": 2832,
+        "fp": 133,
+        "fn": 21,
+        "precision": 0.9551,
+        "rappel": 0.9926,
+        "f1": 0.9735
+      },
+      {
+        "seuil": 0.8,
+        "vp": 2832,
+        "fp": 127,
+        "fn": 21,
+        "precision": 0.9571,
+        "rappel": 0.9926,
+        "f1": 0.9745
+      },
+      {
+        "seuil": 0.85,
+        "vp": 2830,
+        "fp": 127,
+        "fn": 23,
+        "precision": 0.9571,
+        "rappel": 0.9919,
+        "f1": 0.9742
+      },
+      {
+        "seuil": 0.9,
+        "vp": 2826,
+        "fp": 113,
+        "fn": 27,
+        "precision": 0.9616,
+        "rappel": 0.9905,
+        "f1": 0.9758
+      },
+      {
+        "seuil": 0.95,
+        "vp": 2816,
+        "fp": 77,
+        "fn": 37,
+        "precision": 0.9734,
+        "rappel": 0.987,
+        "f1": 0.9802
+      },
+      {
+        "seuil": 0.97,
+        "vp": 2782,
+        "fp": 34,
+        "fn": 71,
+        "precision": 0.9879,
+        "rappel": 0.9751,
+        "f1": 0.9815
+      },
+      {
+        "seuil": 0.98,
+        "vp": 0,
+        "fp": 0,
+        "fn": 2853,
+        "precision": 0.0,
+        "rappel": 0.0,
+        "f1": 0.0
+      },
+      {
+        "seuil": 0.99,
+        "vp": 0,
+        "fp": 0,
+        "fn": 2853,
+        "precision": 0.0,
+        "rappel": 0.0,
+        "f1": 0.0
+      }
+    ]
+  }
+}

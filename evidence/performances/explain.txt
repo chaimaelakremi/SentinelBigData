@@ -1,0 +1,166 @@
+### une_journee : parquet
+== Physical Plan ==
+AdaptiveSparkPlan (7)
++- HashAggregate (6)
+   +- Exchange (5)
+      +- HashAggregate (4)
+         +- Project (3)
+            +- Filter (2)
+               +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [3]: [event_time#1376, status_code#1382, latency_ms#1384]
+Batched: true
+Location: InMemoryFileIndex [hdfs://namenode:9000/sentinel/bench/web_parquet]
+PushedFilters: [IsNotNull(event_time), GreaterThanOrEqual(event_time,2026-12-18 00:00:00.0), LessThan(event_time,2026-12-19 00:00:00.0)]
+ReadSchema: struct<event_time:timestamp,status_code:int,latency_ms:double>
+
+(2) Filter
+Input [3]: [event_time#1376, status_code#1382, latency_ms#1384]
+Condition : ((isnotnull(event_time#1376) AND (event_time#1376 >= 2026-12-18 00:00:00)) AND (event_time#1376 < 2026-12-19 00:00:00))
+
+(3) Project
+Output [2]: [status_code#1382, latency_ms#1384]
+Input [3]: [event_time#1376, status_code#1382, latency_ms#1384]
+
+(4) HashAggregate
+Input [2]: [status_code#1382, latency_ms#1384]
+Keys [1]: [status_code#1382]
+Functions [2]: [partial_count(1), partial_avg(latency_ms#1384)]
+Aggregate Attributes [3]: [count#3106L, sum#3107, count#3108L]
+Results [4]: [status_code#1382, count#3109L, sum#3110, count#3111L]
+
+(5) Exchange
+Input [4]: [status_code#1382, count#3109L, sum#3110, count#3111L]
+Arguments: hashpartitioning(status_code#1382, 24), ENSURE_REQUIREMENTS, [plan_id=2175]
+
+(6) HashAggregate
+Input [4]: [status_code#1382, count#3109L, sum#3110, count#3111L]
+Keys [1]: [status_code#1382]
+Functions [2]: [count(1), avg(latency_ms#1384)]
+Aggregate Attributes [2]: [count(1)#3101L, avg(latency_ms#1384)#3102]
+Results [3]: [status_code#1382, count(1)#3101L AS n#3099L, avg(latency_ms#1384)#3102 AS l#3100]
+
+(7) AdaptiveSparkPlan
+Output [3]: [status_code#1382, n#3099L, l#3100]
+Arguments: isFinalPlan=false
+
+
+
+### une_journee : iceberg
+== Physical Plan ==
+AdaptiveSparkPlan (6)
++- HashAggregate (5)
+   +- Exchange (4)
+      +- HashAggregate (3)
+         +- Project (2)
+            +- BatchScan lake.lab.web_iceberg (1)
+
+
+(1) BatchScan lake.lab.web_iceberg
+Output [3]: [event_time#3115, status_code#3121, latency_ms#3123]
+lake.lab.web_iceberg (branch=null) [filters=event_time IS NOT NULL, event_time >= 1797552000000000, event_time < 1797638400000000, groupedBy=]
+
+(2) Project
+Output [2]: [status_code#3121, latency_ms#3123]
+Input [3]: [event_time#3115, status_code#3121, latency_ms#3123]
+
+(3) HashAggregate
+Input [2]: [status_code#3121, latency_ms#3123]
+Keys [1]: [status_code#3121]
+Functions [2]: [partial_count(1), partial_avg(latency_ms#3123)]
+Aggregate Attributes [3]: [count#3142L, sum#3137, count#3138L]
+Results [4]: [status_code#3121, count#3143L, sum#3144, count#3145L]
+
+(4) Exchange
+Input [4]: [status_code#3121, count#3143L, sum#3144, count#3145L]
+Arguments: hashpartitioning(status_code#3121, 24), ENSURE_REQUIREMENTS, [plan_id=2190]
+
+(5) HashAggregate
+Input [4]: [status_code#3121, count#3143L, sum#3144, count#3145L]
+Keys [1]: [status_code#3121]
+Functions [2]: [count(1), avg(latency_ms#3123)]
+Aggregate Attributes [2]: [count(1)#3125L, avg(latency_ms#3123)#3131]
+Results [3]: [status_code#3121, count(1)#3125L AS n#3112L, avg(latency_ms#3123)#3131 AS l#3113]
+
+(6) AdaptiveSparkPlan
+Output [3]: [status_code#3121, n#3112L, l#3113]
+Arguments: isFinalPlan=false
+
+
+
+### periode_complete : parquet
+== Physical Plan ==
+AdaptiveSparkPlan (5)
++- ObjectHashAggregate (4)
+   +- Exchange (3)
+      +- ObjectHashAggregate (2)
+         +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [2]: [service#1377, latency_ms#1384]
+Batched: true
+Location: InMemoryFileIndex [hdfs://namenode:9000/sentinel/bench/web_parquet]
+ReadSchema: struct<service:string,latency_ms:double>
+
+(2) ObjectHashAggregate
+Input [2]: [service#1377, latency_ms#1384]
+Keys [1]: [service#1377]
+Functions [2]: [partial_count(1), partial_percentile_approx(latency_ms#1384, 0.95, 10000, 0, 0)]
+Aggregate Attributes [2]: [count#3153L, buf#3154]
+Results [3]: [service#1377, count#3155L, buf#3156]
+
+(3) Exchange
+Input [3]: [service#1377, count#3155L, buf#3156]
+Arguments: hashpartitioning(service#1377, 24), ENSURE_REQUIREMENTS, [plan_id=2203]
+
+(4) ObjectHashAggregate
+Input [3]: [service#1377, count#3155L, buf#3156]
+Keys [1]: [service#1377]
+Functions [2]: [count(1), percentile_approx(latency_ms#1384, 0.95, 10000, 0, 0)]
+Aggregate Attributes [2]: [count(1)#3148L, percentile_approx(latency_ms#1384, 0.95, 10000, 0, 0)#3149]
+Results [3]: [service#1377, count(1)#3148L AS n#3146L, percentile_approx(latency_ms#1384, 0.95, 10000, 0, 0)#3149 AS p#3147]
+
+(5) AdaptiveSparkPlan
+Output [3]: [service#1377, n#3146L, p#3147]
+Arguments: isFinalPlan=false
+
+
+
+### periode_complete : iceberg
+== Physical Plan ==
+AdaptiveSparkPlan (5)
++- ObjectHashAggregate (4)
+   +- Exchange (3)
+      +- ObjectHashAggregate (2)
+         +- BatchScan lake.lab.web_iceberg (1)
+
+
+(1) BatchScan lake.lab.web_iceberg
+Output [2]: [service#3161, latency_ms#3168]
+lake.lab.web_iceberg (branch=null) [filters=, groupedBy=]
+
+(2) ObjectHashAggregate
+Input [2]: [service#3161, latency_ms#3168]
+Keys [1]: [service#3161]
+Functions [2]: [partial_count(1), partial_percentile_approx(latency_ms#3168, 0.95, 10000, 0, 0)]
+Aggregate Attributes [2]: [count#3182L, buf#3183]
+Results [3]: [service#3161, count#3184L, buf#3185]
+
+(3) Exchange
+Input [3]: [service#3161, count#3184L, buf#3185]
+Arguments: hashpartitioning(service#3161, 24), ENSURE_REQUIREMENTS, [plan_id=2216]
+
+(4) ObjectHashAggregate
+Input [3]: [service#3161, count#3184L, buf#3185]
+Keys [1]: [service#3161]
+Functions [2]: [count(1), percentile_approx(latency_ms#3168, 0.95, 10000, 0, 0)]
+Aggregate Attributes [2]: [count(1)#3170L, percentile_approx(latency_ms#3168, 0.95, 10000, 0, 0)#3171]
+Results [3]: [service#3161, count(1)#3170L AS n#3157L, percentile_approx(latency_ms#3168, 0.95, 10000, 0, 0)#3171 AS p#3158]
+
+(5) AdaptiveSparkPlan
+Output [3]: [service#3161, n#3157L, p#3158]
+Arguments: isFinalPlan=false
+

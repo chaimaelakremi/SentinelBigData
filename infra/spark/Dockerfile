@@ -36,7 +36,7 @@ RUN set -e; cd /opt; curl -fsSL https://archive.apache.org/dist/sqoop/1.4.7/sqoo
     curl -fsSLO $MVN/commons-lang/commons-lang/2.6/commons-lang-2.6.jar; \
     cp /opt/spark/jars/postgresql-42.7.4.jar .
 COPY --from=mr /build/target/event-count.jar /opt/jobs/event-count.jar
-RUN pip install --no-cache-dir pyyaml==6.0.2 cassandra-driver==3.29.2 pytest==8.3.4 numpy==1.24.4
+RUN pip install --no-cache-dir pyyaml==6.0.2 cassandra-driver==3.29.2 pytest==8.3.4 numpy==1.24.4 pandas==2.0.3
 ENV PATH=/opt/spark/bin:/opt/hadoop-3.2.1/bin:/opt/sqoop/bin:$PATH \
     HADOOP_CONF_DIR=/opt/hadoop-conf HADOOP_HOME=/opt/hadoop-3.2.1 HADOOP_MAPRED_HOME=/opt/hadoop-3.2.1 \
     HADOOP_COMMON_HOME=/opt/hadoop-3.2.1 HADOOP_HDFS_HOME=/opt/hadoop-3.2.1 \

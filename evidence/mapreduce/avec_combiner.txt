@@ -1,0 +1,19 @@
+26/12/28 16:31:13 INFO mapreduce.JobSubmitter: number of splits:10
+26/12/28 16:31:14 INFO impl.YarnClientImpl: Submitted application application_1798473550881_0018
+26/12/28 16:31:18 INFO mapreduce.Job: Job job_1798473550881_0018 running in uber mode : false
+26/12/28 16:31:35 INFO mapreduce.Job: Job job_1798473550881_0018 completed successfully
+		Launched map tasks=10
+		Launched reduce tasks=1
+		Total time spent by all maps in occupied slots (ms)=84210
+		Total time spent by all reduces in occupied slots (ms)=19386
+		Total time spent by all map tasks (ms)=28070
+		Total time spent by all reduce tasks (ms)=6462
+		Map input records=5405539
+		Map output records=5405539
+		Combine input records=5405539
+		Combine output records=207
+		Reduce shuffle bytes=6927
+		Reduce input records=207
+		Reduce output records=186
+		IO_ERROR=0
+clés : 186   total : 5405539

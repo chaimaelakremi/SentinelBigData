@@ -1,0 +1,104 @@
+{
+  "lignes": 2710217,
+  "tailles_octets": {
+    "texte_brut": 686769727,
+    "parquet": 96094372,
+    "iceberg": 96053547
+  },
+  "requetes": {
+    "une_journee": {
+      "texte_brut": {
+        "essais": [
+          8.393,
+          8.545,
+          7.847
+        ],
+        "mediane": 8.393,
+        "min": 7.847,
+        "max": 8.545
+      },
+      "parquet": {
+        "essais": [
+          0.198,
+          0.173,
+          0.194
+        ],
+        "mediane": 0.194,
+        "min": 0.173,
+        "max": 0.198
+      },
+      "iceberg": {
+        "essais": [
+          0.222,
+          0.341,
+          0.13
+        ],
+        "mediane": 0.222,
+        "min": 0.13,
+        "max": 0.341
+      }
+    },
+    "periode_complete": {
+      "texte_brut": {
+        "essais": [
+          8.298,
+          9.547,
+          8.201
+        ],
+        "mediane": 8.298,
+        "min": 8.201,
+        "max": 9.547
+      },
+      "parquet": {
+        "essais": [
+          0.577,
+          0.659,
+          0.674
+        ],
+        "mediane": 0.659,
+        "min": 0.577,
+        "max": 0.674
+      },
+      "iceberg": {
+        "essais": [
+          0.837,
+          0.789,
+          0.772
+        ],
+        "mediane": 0.789,
+        "min": 0.772,
+        "max": 0.837
+      }
+    }
+  },
+  "elagage_partition": {
+    "fichiers_table": 61,
+    "fichiers_lus_une_journee": 1
+  },
+  "compaction": {
+    "avant": {
+      "fichiers": 480,
+      "ko_moyen": 163.0,
+      "essais": [
+        5.479,
+        3.851,
+        3.302
+      ],
+      "mediane": 3.851,
+      "min": 3.302,
+      "max": 5.479
+    },
+    "apres": {
+      "fichiers": 1,
+      "ko_moyen": 61668.0,
+      "essais": [
+        1.582,
+        1.103,
+        1.028
+      ],
+      "mediane": 1.103,
+      "min": 1.028,
+      "max": 1.582
+    }
+  }
+}

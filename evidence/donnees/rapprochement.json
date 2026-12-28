@@ -1,0 +1,43 @@
+{
+  "cles_comparees": 186,
+  "ecarts": 0,
+  "exemples_ecarts": [],
+  "par_source": {
+    "web_access": {
+      "brut_mapreduce": 2723709,
+      "brut_spark": 2723709,
+      "bronze": 2723709,
+      "silver": 2669387,
+      "quarantaine": {
+        "horodatage_invalide": 8047,
+        "malformee": 5445,
+        "champ_manquant": 13672
+      },
+      "doublons_ecartes": 27158
+    },
+    "auth_events": {
+      "brut_mapreduce": 782072,
+      "brut_spark": 782072,
+      "bronze": 782072,
+      "silver": 766627,
+      "quarantaine": {
+        "horodatage_invalide": 2327,
+        "champ_manquant": 3859,
+        "malformee": 1602
+      },
+      "doublons_ecartes": 7657
+    },
+    "network_flows": {
+      "brut_mapreduce": 1899758,
+      "brut_spark": 1899758,
+      "bronze": 1899758,
+      "silver": 1861980,
+      "quarantaine": {
+        "malformee": 3957,
+        "horodatage_invalide": 5576,
+        "champ_manquant": 9192
+      },
+      "doublons_ecartes": 19053
+    }
+  }
+}

@@ -1,0 +1,15 @@
+2026-12-28T16:25:28Z
+Linux 6.18.12+kali-amd64 x86_64
+CPU(s):                                  16
+Model name:                              Intel(R) Core(TM) 7 240H
+Thread(s) per core:                      2
+CPU(s) scaling MHz:                      49%
+CPU max MHz:                             5200.0000
+CPU min MHz:                             400.0000
+               total        used        free      shared  buff/cache   available
+Mem:            31Gi        22Gi       2.0Gi       1.1Gi       7.6Gi       8.1Gi
+Swap:          2.6Gi       2.5Gi        57Mi
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p6  164G   77G   79G  50% /
+Docker 28.5.2+dfsg4
+Docker Compose version v2.39.4

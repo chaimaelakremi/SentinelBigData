@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 import operator
+import os
 import re
 import sys
 
@@ -21,7 +22,7 @@ def check(value: float | None, threshold: str) -> bool:
 
 
 def run(spark, layer: str, batch_id: str, rules: dict | None = None) -> list[dict]:
-    rules = rules or yaml.safe_load((APP / "spark/quality/rules.yml").read_text())
+    rules = rules or yaml.safe_load((APP / os.environ.get("QUALITY_RULES", "spark/quality/rules.yml")).read_text())
     names = {n: f"{CATALOG}.{n}{SUFFIX}" for n in ("bronze", "silver", "gold")}
     names["covered_until"] = (get_state(spark, "covered_until") or "1970-01-01").replace("T", " ")
     now, out = dt.datetime.utcnow(), []

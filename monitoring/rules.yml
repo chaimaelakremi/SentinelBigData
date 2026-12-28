@@ -1,0 +1,21 @@
+groups:
+  - name: sentinel
+    rules:
+      - alert: FluxInterrompu
+        expr: up{job="spark-streaming"} == 0
+        for: 1m
+        annotations: {summary: "Le job {{ $labels.instance }} ne répond plus"}
+      - alert: RetardStreaming
+        expr: sentinel_stream_lag > 5000
+        for: 2m
+        annotations: {summary: "Retard Kafka de {{ $value }} messages sur {{ $labels.job }}"}
+      - alert: BatchTropAncien
+        expr: sentinel_batch_lag_seconds > 100000
+        annotations: {summary: "covered_until n'avance plus depuis plus de 27 heures"}
+      - alert: ControleQualiteEnEchec
+        expr: sentinel_quality_passed == 0
+        annotations: {summary: "Contrôle {{ $labels.rule }} en échec ({{ $labels.layer }})"}
+      - alert: PartitionsSousRepliquees
+        expr: sum(kafka_topic_partition_under_replicated_partition) > 0
+        for: 1m
+        annotations: {summary: "{{ $value }} partitions Kafka sous-répliquées"}

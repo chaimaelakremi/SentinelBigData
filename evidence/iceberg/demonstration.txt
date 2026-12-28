@@ -1,0 +1,164 @@
+-- 1. Partitionnement caché : la table est découpée par jour, personne ne filtre sur une colonne de partition
+CREATE TABLE lake.lab.evenements USING iceberg PARTITIONED BY (days(event_time)) TBLPROPERTIES ('engine.hive.enabled'='true') AS SELECT event_id, event_time, source_type, service, src_ip, outcome, bytes FROM lake.silver.security_events WHERE to_date(event_time) BETWEEN date_sub(DATE'2026-12-28', 5) AND date_sub(DATE'2026-12-28', 3)
+OK
+
+-- Un filtre sur event_time suffit à écarter les fichiers des autres jours
+SELECT (SELECT count(*) FROM lake.lab.evenements.files) AS fichiers_table, count(DISTINCT _file) AS fichiers_lus FROM lake.lab.evenements WHERE event_time >= CAST(date_sub(DATE'2026-12-28', 3) AS TIMESTAMP)
++--------------+------------+
+|fichiers_table|fichiers_lus|
++--------------+------------+
+|             3|           1|
++--------------+------------+
+
+
+-- 2. Évolution de schéma : ajout et renommage, sans réécrire un seul fichier
+ALTER TABLE lake.lab.evenements ADD COLUMN pays STRING
+OK
+
+-- Les anciennes lignes restent lisibles
+SELECT event_id, octets, pays FROM lake.lab.evenements LIMIT 3
++-----------------+------+----+
+|         event_id|octets|pays|
++-----------------+------+----+
+|a0045eb0c6c2c6790|  NULL|NULL|
+|a0071069c5148fde2|  NULL|NULL|
+|a0083626751da406e|  NULL|NULL|
++-----------------+------+----+
+
+
+-- Colonne réellement ajoutée en production quand le producteur est passé en version 2
+SELECT schema_version, count(*) AS lignes, count(country) AS avec_pays FROM lake.silver.security_events WHERE source_type = 'auth_events' GROUP BY 1 ORDER BY 1
++--------------+------+---------+
+|schema_version|lignes|avec_pays|
++--------------+------+---------+
+|             1|766627|        0|
+|             2|  1137|     1137|
++--------------+------+---------+
+
+
+-- 3. Évolution de partition : les nouvelles données sont aussi réparties par source
+ALTER TABLE lake.lab.evenements ADD PARTITION FIELD bucket(4, src_ip)
+OK
+
+-- Deux plans de partition cohabitent dans la même table
+SELECT spec_id, count(*) AS fichiers, sum(record_count) AS lignes FROM lake.lab.evenements.files GROUP BY spec_id ORDER BY spec_id
++-------+--------+------+
+|spec_id|fichiers|lignes|
++-------+--------+------+
+|      0|       3|260788|
+|      1|       4| 66129|
++-------+--------+------+
+
+
+-- 4. Écriture erronée : une mise à jour sans le bon filtre efface l'issue de tous les événements
+UPDATE lake.lab.evenements SET outcome = 'success' WHERE outcome IS NOT NULL
+OK
+
+-- Les échecs ont disparu
+SELECT outcome, count(*) AS n FROM lake.lab.evenements GROUP BY 1 ORDER BY 1
++-------+------+
+|outcome|     n|
++-------+------+
+|success|326917|
++-------+------+
+
+
+-- Time Travel : l'état d'avant est toujours là
+SELECT outcome, count(*) AS n FROM lake.lab.evenements VERSION AS OF 9113198530835071976 GROUP BY 1 ORDER BY 1
++-------+------+
+|outcome|     n|
++-------+------+
+|    REJ|  1009|
+|     S0|   743|
+|     SF|113421|
+|failure| 14183|
+|success|197561|
++-------+------+
+
+
+-- Rollback
+CALL lake.system.rollback_to_snapshot('lab.evenements', 9113198530835071976)
++--------------------+-------------------+
+|previous_snapshot_id|current_snapshot_id|
++--------------------+-------------------+
+| 6144248687371079166|9113198530835071976|
++--------------------+-------------------+
+
+
+-- Table réparée
+SELECT outcome, count(*) AS n FROM lake.lab.evenements GROUP BY 1 ORDER BY 1
++-------+------+
+|outcome|     n|
++-------+------+
+|    REJ|  1009|
+|     S0|   743|
+|     SF|113421|
+|failure| 14183|
+|success|197561|
++-------+------+
+
+
+-- 5. Historique des instantanés
+SELECT committed_at, snapshot_id, operation, summary['added-records'] AS ajoutes, summary['deleted-records'] AS retires FROM lake.lab.evenements.snapshots ORDER BY committed_at
++-----------------------+-------------------+---------+-------+-------+
+|           committed_at|        snapshot_id|operation|ajoutes|retires|
++-----------------------+-------------------+---------+-------+-------+
+| 2026-12-28 16:59:07.94|2556255164250363085|   append| 260788|   NULL|
+|2026-12-28 16:59:11.034|9113198530835071976|   append|  66129|   NULL|
+|2026-12-28 16:59:13.474|6144248687371079166|overwrite| 326917| 326917|
++-----------------------+-------------------+---------+-------+-------+
+
+
+-- 6. Compaction des fichiers du streaming dans la table de production
+SELECT count(*) AS fichiers, round(avg(file_size_in_bytes) / 1024) AS ko_moyen FROM lake.bronze.web_access.files
++--------+--------+
+|fichiers|ko_moyen|
++--------+--------+
+|      99|  1787.0|
++--------+--------+
+
+
+-- 
+CALL lake.system.rewrite_data_files(table => 'bronze.web_access', options => map('min-input-files', '5'))
++--------------------------+----------------------+---------------------+-----------------------+
+|rewritten_data_files_count|added_data_files_count|rewritten_bytes_count|failed_data_files_count|
++--------------------------+----------------------+---------------------+-----------------------+
+|                        99|                     1|            181113265|                      0|
++--------------------------+----------------------+---------------------+-----------------------+
+
+
+-- Après compaction
+SELECT count(*) AS fichiers, round(avg(file_size_in_bytes) / 1024) AS ko_moyen FROM lake.bronze.web_access.files
++--------+--------+
+|fichiers|ko_moyen|
++--------+--------+
+|       1|176423.0|
++--------+--------+
+
+
+-- 7. Expiration : on garde les deux derniers instantanés de la copie
+CALL lake.system.expire_snapshots(table => 'lab.evenements', older_than => TIMESTAMP '2026-12-28 16:59:26.518327', retain_last => 2)
++------------------------+-----------------------------------+-----------------------------------+----------------------------+----------------------------+------------------------------+
+|deleted_data_files_count|deleted_position_delete_files_count|deleted_equality_delete_files_count|deleted_manifest_files_count|deleted_manifest_lists_count|deleted_statistics_files_count|
++------------------------+-----------------------------------+-----------------------------------+----------------------------+----------------------------+------------------------------+
+|                      16|                                  0|                                  0|                           3|                           1|                             0|
++------------------------+-----------------------------------+-----------------------------------+----------------------------+----------------------------+------------------------------+
+
+
+-- 
+SELECT count(*) AS instantanes_restants FROM lake.lab.evenements.snapshots
++--------------------+
+|instantanes_restants|
++--------------------+
+|                   2|
++--------------------+
+
+
+-- 8. Time Travel sur Gold : la même question posée à deux batches différents
+SELECT 'premier batch' AS version, count(*) AS attaques, max(started_at) AS derniere FROM lake.gold.attack_summary VERSION AS OF 85282048344693021 UNION ALL SELECT 'actuel', count(*), max(started_at) FROM lake.gold.attack_summary
++-------------+--------+-----------------------+
+|      version|attaques|               derniere|
++-------------+--------+-----------------------+
+|premier batch|     245|2026-12-28 06:15:00.559|
+|       actuel|     165|2026-12-28 16:15:31.383|
++-------------+--------+-----------------------+

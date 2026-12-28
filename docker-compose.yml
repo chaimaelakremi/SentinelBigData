@@ -232,7 +232,7 @@ services:
       IS_RESUME: "true"
       HADOOP_CONF_DIR: /opt/hadoop-conf
       HIVE_CUSTOM_CONF_DIR: /hive_custom_conf
-      HADOOP_CLIENT_OPTS: -Xmx1536m
+      HADOOP_CLIENT_OPTS: -Xmx1g
       SERVICE_OPTS: -Dhive.metastore.uris=thrift://hive-metastore:9083
     volumes:
       - ./infra/hive/conf:/hive_custom_conf:ro
@@ -270,11 +270,11 @@ services:
     container_name: sl-spark-worker-1
     hostname: spark-worker-1
     profiles: [core]
-    mem_limit: 6g
+    mem_limit: 4500m
     environment:
       <<: *spark-env
-      SPARK_WORKER_CORES: 8
-      SPARK_WORKER_MEMORY: 5g
+      SPARK_WORKER_CORES: 6
+      SPARK_WORKER_MEMORY: 3700m
     command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077", "--webui-port", "8080", "--work-dir", "/tmp/spark-work"]
     depends_on:
       spark-master: {condition: service_healthy}
@@ -396,14 +396,14 @@ services:
     profiles: [serving, speed]
     networks: [sentinel]
     logging: *logging
-    mem_limit: 2500m
+    mem_limit: 1800m
     environment:
       CASSANDRA_CLUSTER_NAME: sentinel
       CASSANDRA_DC: dc1
       CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
-      MAX_HEAP_SIZE: 1G
-      HEAP_NEWSIZE: 256M
-      JVM_EXTRA_OPTS: ${CASSANDRA_JVM_EXTRA:-}
+      MAX_HEAP_SIZE: 768M
+      HEAP_NEWSIZE: 192M
+      JVM_EXTRA_OPTS: -javaagent:/jmx/jmx_prometheus_javaagent.jar=7070:/jmx/cassandra.yml
     volumes:
       - cassandra:/var/lib/cassandra
       - ./serving/cassandra:/schema:ro

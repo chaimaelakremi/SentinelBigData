@@ -1,0 +1,47 @@
+# Décisions
+
+Format : contexte, options, choix, conséquence. Les dates sont celles du projet (décembre 2026).
+
+**D-01 Emplacement.** Le cahier demandait `~/sentinel-lake`, puis la consigne a été d'exécuter le projet dans le dossier `ProjetBigData`. Choix : `ProjetBigData/sentinel-lake`, avec son propre dépôt Git, car le dossier personnel est lui-même un dépôt. Conséquence : tous les chemins du projet sont relatifs, il peut être déplacé.
+
+**D-02 Dimensionnement.** 31 Go de RAM, 16 fils d'exécution. Choix : 3 brokers Kafka, 2 workers Spark, un seul DataNode et un seul nœud Cassandra. La réplication HDFS et Cassandra vaut donc 1 : la perte de ces nœuds n'est pas tolérée. En production, 3 au minimum pour chacun.
+
+**D-02b Mémoire partagée.** Un premier réglage (workers de 6 Go, 10 cœurs pour le batch) a saturé la machine, déjà occupée à moitié par d'autres applications : swap plein, charge à 450, tâches de streaming en échec puis reprises. Choix : workers de 4,5 Go, batch sur 6 cœurs, Hive et YARN arrêtables quand ils ne servent pas, un seul gros calcul à la fois. Conséquence : un batch plus lent, une machine utilisable.
+
+**D-03 Client du metastore.** Spark 3.5 embarque un client Hive 2.3 dont l'appel `get_table` n'existe plus dans le metastore 4.0.1. Options : revenir à Hive 3, utiliser un catalogue JDBC ou REST, remplacer le client. Remplacer tous les JAR Hive échoue, car Iceberg 1.6.1 lit la constante `METASTOREURIS`, renommée depuis. Choix : ne remplacer que `hive-metastore` et `libthrift`. Conséquence : Hive et Spark partagent un seul catalogue, mais Spark ne peut plus gérer de tables Hive classiques, ce dont le projet n'a pas besoin.
+
+**D-04 Une image Spark unique.** Elle contient les JAR, le client Hadoop 3.2.1, un JDK 8, Sqoop et le job MapReduce. Le JDK 8 est nécessaire car les classes générées par Sqoop s'exécutent dans des NodeManager Java 8. Conséquence : 2,2 Go, mais aucun téléchargement au lancement.
+
+**D-05 Un seul PostgreSQL.** Trois bases (métier, metastore, Airflow) sur un serveur au lieu de trois conteneurs. Économie de mémoire ; en production, elles seraient séparées.
+
+**D-06 Bronze garde la ligne brute.** Options : typer dès Bronze, ou stocker la ligne telle quelle. Choix : ligne brute et provenance. Une erreur d'analyse se corrige en rejouant Silver, sans revenir aux sources.
+
+**D-07 Registre des fichiers chargés.** Options : table d'état séparée, ou Bronze lui-même. Choix : la liste des `source_file` déjà présents dans Bronze. Données et état changent dans le même commit, il n'y a pas de fenêtre où l'un avance sans l'autre.
+
+**D-08 Lecture incrémentale.** Silver lit ce que Bronze a ajouté depuis le dernier instantané traité. Si cet instantané a expiré, tout est relu : le `MERGE` sur `event_id` rend la relecture sans effet.
+
+**D-09 Même code pour les deux couches.** L'analyse des messages, les agrégats et les règles sont écrits une fois (`spark/common`) et appliqués par le batch et par le streaming. C'est la réponse au reproche classique fait à Lambda, la double implémentation.
+
+**D-10 Une seule agrégation pour toutes les règles.** Chaque événement devient des signaux (règle, clé, valeur), agrégés par une seule requête à état. Une requête par règle aurait multiplié les lectures de Kafka et les états par six.
+
+**D-11 Watermark de 10 minutes.** Plus long, l'état grossit ; plus court, davantage de retards sont perdus par le speed. Les retards au-delà sont corrigés par le batch.
+
+**D-12 Écritures Cassandra.** Valeurs absolues sous clé déterministe, pas de compteurs. Un rejeu complet du flux donne les mêmes totaux (`evidence/resilience/rejeu_speed_*.json`). Seule `first_detected_at` utilise `IF NOT EXISTS`, pour ne jamais être réécrite.
+
+**D-13 FastAPI au lieu de Spring Boot.** Le TP4 propose Spring Boot. Python partout, un conteneur de moins de 100 Mo de mémoire, WebSocket natif. Coût : pas de typage à la compilation.
+
+**D-14 Dispersion corrigée après observation.** Première version : médiane et MAD. La sauvegarde quotidienne dure 25 minutes par heure, sa médiane est donc nulle, et 62 attaques d'exfiltration fictives sont apparues. Ajout du troisième quartile dans la dispersion. Cette correction a été décidée en lisant les alertes, sans la vérité terrain, mais après observation de l'historique : le rapport le signale.
+
+**D-15 L'inventaire interne reste une fausse alerte.** Le scanner interne du lundi déclenche la règle de scan de ports. Une liste d'exceptions le ferait taire. Il est gardé visible pour que la précision mesurée soit honnête.
+
+**D-16 `threat_intel` tiré au hasard.** Il ne regarde pas les attaques simulées, sinon la vérité terrain fuirait dans les scores. Les règles ne l'utilisent pas ; seul le score de risque le fait.
+
+**D-17 Micro-lots plutôt que traitement continu.** Le mode continu de Spark n'accepte pas les agrégations. Coût : quelques secondes de latence.
+
+**D-18 État dans RocksDB.** Le journal des modifications est écrit dans HDFS à la place d'instantanés complets, et l'état quitte la mémoire Java.
+
+**D-19 Airflow sans socket Docker.** L'image Airflow dérive de l'image Spark et exécute les mêmes scripts que `make batch`. Monter la socket Docker aurait donné au conteneur le contrôle de la machine.
+
+**D-20 Fin de l'historique.** L'historique s'arrête à l'heure ronde où `make seed` est lancé et le producteur rattrape l'écart jusqu'à 12 heures. Au-delà, un trou apparaît dans les courbes : il faut relancer `make clean` puis la séquence complète avant une démonstration tardive.
+
+**D-21 Marqueur `complete_until.txt`.** Spark ignore les fichiers dont le nom commence par un tiret bas ; le nom initial a dû être changé. Ce fichier accompagne le dépôt des données et ne contient aucune information sur les attaques.

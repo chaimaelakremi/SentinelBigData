@@ -1,0 +1,10 @@
+moteur,essai,secondes
+mapreduce_avec_combiner,1,27.4
+mapreduce_sans_combiner,1,30.6
+spark,1,18.7
+mapreduce_avec_combiner,2,26.6
+mapreduce_sans_combiner,2,29.9
+spark,2,18.1
+mapreduce_avec_combiner,3,26.8
+mapreduce_sans_combiner,3,28.3
+spark,3,18.5

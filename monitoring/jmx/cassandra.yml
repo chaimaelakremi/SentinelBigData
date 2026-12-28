@@ -1,0 +1,15 @@
+lowercaseOutputName: true
+whitelistObjectNames:
+  - org.apache.cassandra.metrics:type=ClientRequest,scope=Read,name=*
+  - org.apache.cassandra.metrics:type=ClientRequest,scope=Write,name=*
+  - org.apache.cassandra.metrics:type=Storage,name=Load
+  - org.apache.cassandra.metrics:type=Compaction,name=PendingTasks
+  - java.lang:type=Memory
+rules:
+  - pattern: org.apache.cassandra.metrics<type=ClientRequest, scope=(\w+), name=(\w+)><>(Count|99thPercentile|Mean)
+    name: cassandra_client_$2_$3
+    labels: {operation: $1}
+  - pattern: org.apache.cassandra.metrics<type=(Storage|Compaction), name=(\w+)><>(Count|Value)
+    name: cassandra_$1_$2
+  - pattern: 'java.lang<type=Memory><HeapMemoryUsage>used'
+    name: cassandra_heap_used_bytes
