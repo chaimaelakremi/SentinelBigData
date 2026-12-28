@@ -4,7 +4,7 @@ Durée : 9 minutes. Une personne parle, une autre manipule. Écran partagé en d
 
 ## Avant d'entrer dans la salle
 
-Compter 15 minutes si les données existent déjà, 45 si elles ont plus de 12 heures.
+Compter 5 minutes si les données existent déjà, 15 si elles ont plus de 12 heures (toute la reconstruction a pris moins de dix minutes, `evidence/depuis_zero.txt`).
 
 ```bash
 cd sentinel-lake
