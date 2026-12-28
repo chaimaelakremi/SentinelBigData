@@ -41,11 +41,15 @@ class HealthReporter(threading.Thread):
                 self.session = None
 
     def report(self, q) -> None:
-        p = q.lastProgress
-        if not p or self.seen.get(q.name) == p["batchId"]:
-            return
-        self.seen[q.name] = p["batchId"]
-        now, ms = dt.datetime.now(dt.timezone.utc), p.get("durationMs", {}).get("triggerExecution", 0)
+        # recentProgress et non lastProgress : entre deux passages, plusieurs micro-lots ont pu se terminer.
+        for p in q.recentProgress:
+            if p["batchId"] > self.seen.get(q.name, -1):
+                self.seen[q.name] = p["batchId"]
+                self.publish(q, p)
+
+    def publish(self, q, p: dict) -> None:
+        ms = p.get("durationMs", {}).get("triggerExecution", 0)
+        now = dt.datetime.fromisoformat(p["timestamp"].replace("Z", "+00:00")) + dt.timedelta(milliseconds=ms)
         wait = ((p.get("observedMetrics") or {}).get("attente") or {})
         wait = wait.get("p") if isinstance(wait, dict) else (wait["p"] if wait else None)
         # Attente avant le micro-lot + durée du micro-lot = délai entre l'émission et l'écriture.

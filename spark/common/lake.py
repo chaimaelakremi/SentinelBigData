@@ -16,7 +16,7 @@ GOLD = {
                        "latency_p50 DOUBLE, latency_p95 DOUBLE, latency_p99 DOUBLE", "days(minute)"),
     "traffic_hourly": ("hour TIMESTAMP, service STRING, events BIGINT, errors BIGINT, auth_failures BIGINT, bytes_out BIGINT, "
                        "latency_p50 DOUBLE, latency_p95 DOUBLE, latency_p99 DOUBLE", "days(hour)"),
-    "activity_baseline": ("service STRING, dow INT, hour INT, metric STRING, median DOUBLE, mad DOUBLE, sigma DOUBLE, "
+    "activity_baseline": ("service STRING, dow INT, hour INT, metric STRING, median DOUBLE, mad DOUBLE, q75 DOUBLE, sigma DOUBLE, "
                           "minutes BIGINT, computed_at TIMESTAMP", None),
     "detections": ("alert_id STRING, window_start TIMESTAMP, rule STRING, key STRING, severity STRING, source STRING, "
                    "target STRING, service STRING, observed DOUBLE, threshold DOUBLE, expected DOUBLE, deviation DOUBLE, "

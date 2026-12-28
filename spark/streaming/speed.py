@@ -61,7 +61,9 @@ def read_events(spark: SparkSession, assets: DataFrame) -> DataFrame:
     ev = parse_json(src).where(reject_reason().isNull())
     ev = ev.withWatermark("event_time", WATERMARK).dropDuplicatesWithinWatermark(["event_id"])
     wait = F.unix_millis(F.current_timestamp()) - F.unix_millis("ingest_time")
-    ev = ev.observe("attente", F.percentile_approx(F.when(wait.between(0, 300000), wait), [0.5, 0.95, 0.99], 1000).alias("p"))
+    # Calculée dans une colonne à part : observe() refuse une expression qui dépend de l'heure courante.
+    ev = ev.withColumn("_wait", F.when(wait.between(0, 300000), wait))
+    ev = ev.observe("attente", F.percentile_approx("_wait", [0.5, 0.95, 0.99], 1000).alias("p"))
     return add_flow_service(ev, assets)
 
 

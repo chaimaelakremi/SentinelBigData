@@ -14,5 +14,5 @@ load() {
 }
 pids=(); for s in web_access auth_events network_flows; do load $s & pids+=($!); done
 for p in "${pids[@]}"; do wait "$p"; done
-hdfs dfs -put -f data/raw/_complete_until $BASE/_complete_until
+hdfs dfs -put -f data/raw/complete_until.txt $BASE/complete_until.txt
 hdfs dfs -du -s -h $BASE

@@ -24,7 +24,7 @@ def covered_until(spark: SparkSession, silver: DataFrame) -> dt.datetime:
     Fichiers : la borne annoncée par le dépôt. Flux : la plus lente des trois sources, moins une marge.
     """
     marks = [dt.datetime.fromisoformat(r[0].strip().replace("Z", ""))
-             for r in spark.read.text(f"{HDFS_RAW}/_complete_until").collect()]
+             for r in spark.read.text(f"{HDFS_RAW}/complete_until.txt").collect()]
     rows = silver.where("origin = 'kafka'").groupBy("source_type").agg(F.max("event_time")).collect()
     if len(rows) == 3:
         marks.append(min(r[1] for r in rows) - GRACE)
@@ -49,14 +49,18 @@ def compute_baseline(minutes: DataFrame, lo: dt.datetime, hi: dt.datetime) -> Da
                        F.explode(F.array(*[F.struct(F.lit(c).alias("metric"), F.col(c).cast("double").alias("v")) for c in cols]))
                        .alias("m")).select("service", "dow", "hour", "m.*")
     keys = ["service", "dow", "hour", "metric"]
-    med = long.groupBy(*keys).agg(F.expr("percentile(v, 0.5)").alias("median"), F.count("*").alias("minutes"))
-    mad = long.join(med, keys).groupBy(*keys, "median", "minutes").agg(F.expr("percentile(abs(v - median), 0.5)").alias("mad"))
+    med = long.groupBy(*keys).agg(F.expr("percentile(v, 0.5)").alias("median"), F.expr("percentile(v, 0.75)").alias("q75"),
+                                  F.count("*").alias("minutes"))
+    mad = long.join(med, keys).groupBy(*keys, "median", "q75", "minutes").agg(F.expr("percentile(abs(v - median), 0.5)").alias("mad"))
     # Plancher de dispersion : bruit de Poisson pour un comptage, 5 Mo pour un volume. Sans lui, une MAD nulle
     # la nuit ferait de chaque événement isolé une anomalie.
     floor = F.when(F.col("metric") == "bytes_out", F.greatest(F.col("median") * .1, F.lit(5e6))) \
         .otherwise(F.greatest(F.sqrt("median"), F.lit(1.0)))
-    return mad.select("service", "dow", "hour", "metric", "median", "mad",
-                      F.greatest(F.col("mad") * 1.4826, floor).alias("sigma"), "minutes",
+    # Le troisième quartile rattrape les routines qui occupent moins de la moitié d'un créneau (une sauvegarde de
+    # 25 minutes par heure) : leur médiane et leur MAD sont nulles. Une attaque passée, bien plus rare, ne l'atteint pas.
+    upper = (F.col("q75") - F.col("median")) / 0.6745
+    return mad.select("service", "dow", "hour", "metric", "median", "mad", "q75",
+                      F.greatest(F.col("mad") * 1.4826, upper, floor).alias("sigma"), "minutes",
                       F.current_timestamp().alias("computed_at"))
 
 
@@ -118,12 +122,12 @@ def risk_tables(events: DataFrame, det: DataFrame, assets: DataFrame) -> tuple[D
         F.count("*").alias("events"), F.sum(F.when(is_error(), 1).otherwise(0)).alias("failures"),
         F.countDistinct("account").alias("accounts"), F.max(F.coalesce("threat_score", F.lit(0))).alias("threat_score"))
     raw = (F.coalesce("w", F.lit(0.0)) * F.log1p(F.coalesce("alert_windows", F.lit(0)))
-           + F.col("threat_score") / 150 + F.col("failures") / F.col("events") * F.least(F.col("failures") / 100, F.lit(.5)))
+           + F.col("threat_score") / 75 + F.col("failures") / F.col("events") * F.least(F.col("failures") / 100, F.lit(.5)))
     # Score borné entre 0 et 100, à rendements décroissants : la durée d'une attaque compte moins que son existence.
     source_risk = (src.join(hits, ["day", "src_ip"], "left")
                    .where("alert_windows IS NOT NULL OR threat_score > 0 OR failures >= 5")
                    .select("day", "src_ip", "events", "failures", "accounts", F.coalesce("alert_windows", F.lit(0)).cast("bigint").alias("alert_windows"),
-                           "techniques", "threat_score", F.round(100 * (1 - F.exp(-raw)), 1).alias("score")))
+                           "techniques", "threat_score", F.round(100 * (1 - F.exp(-raw / 3)), 1).alias("score")))
     auth = events.where("source_type = 'auth_events' AND account IS NOT NULL")
     fail = F.col("outcome") == "failure"
     account_risk = (auth.groupBy(day, "account").agg(

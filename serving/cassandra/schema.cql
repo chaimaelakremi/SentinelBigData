@@ -49,5 +49,5 @@ CREATE TABLE IF NOT EXISTS quality_by_layer (
   passed boolean, critical boolean, detail text,
   PRIMARY KEY ((layer), run_at, rule)) WITH CLUSTERING ORDER BY (run_at DESC, rule ASC);
 -- Q : jusqu'où la vue batch est-elle complète ? Écrit en tout dernier par le batch.
-CREATE TABLE IF NOT EXISTS serving_state (view text PRIMARY KEY, covered_until timestamp, batch_id text, published_at timestamp,
+CREATE TABLE IF NOT EXISTS serving_state (name text PRIMARY KEY, covered_until timestamp, batch_id text, published_at timestamp,
   detail map<text, text>);

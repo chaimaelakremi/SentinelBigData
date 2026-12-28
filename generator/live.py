@@ -52,7 +52,7 @@ def catch_up_start(max_hours: float) -> dt.datetime | None:
         start = dt.datetime.fromtimestamp(last / 1000, UTC)
     else:
         try:
-            start = dt.datetime.fromisoformat(Path("data/raw/_complete_until").read_text().strip().replace("Z", "+00:00"))
+            start = dt.datetime.fromisoformat(Path("data/raw/complete_until.txt").read_text().strip().replace("Z", "+00:00"))
         except FileNotFoundError:
             return None
     gap = (dt.datetime.now(UTC) - start).total_seconds() / 3600
@@ -96,11 +96,12 @@ def main() -> None:
     start = None if args.no_catch_up else catch_up_start(args.max_catch_up_hours)
     if start:
         log("rattrapage", depuis=start.isoformat())
-        t = start.replace(second=0, microsecond=0)
+        t = start
         while running and t < dt.datetime.now(UTC) - dt.timedelta(minutes=1):
-            batch = traffic.interval(t, 60)
+            nxt = t.replace(second=0, microsecond=0) + dt.timedelta(minutes=1)
+            batch = traffic.interval(t, (nxt - t).total_seconds())
             emit(sorted((e for s in SOURCES for e in batch[s]), key=lambda e: e["event_time"]), 0, False)
-            t += dt.timedelta(minutes=1)
+            t = nxt
             p.poll(0)
         p.flush(30)
         cursor = t
@@ -109,9 +110,11 @@ def main() -> None:
     log("direct", depuis=cursor.isoformat(), debit=args.rate)
     report = time.time()
     while running:
-        nxt = min(dt.datetime.now(UTC), cursor.replace(second=0, microsecond=0) + dt.timedelta(minutes=1))
+        t_now, boundary = dt.datetime.now(UTC), cursor.replace(second=0, microsecond=0) + dt.timedelta(minutes=1)
+        nxt = min(t_now, boundary)
         span = (nxt - cursor).total_seconds()
-        if span >= .5:
+        # Une tranche ne franchit jamais une minute ; la dernière peut donc être plus courte qu'une demi-seconde.
+        if span >= .5 or (t_now >= boundary and span > 0):
             now_ms = epoch_ms(nxt)
             batch = traffic.interval(cursor, span)
             evs = sorted((e for s in SOURCES for e in batch[s]), key=lambda e: e["event_time"])

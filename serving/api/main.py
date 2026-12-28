@@ -90,7 +90,7 @@ def live_snapshot(service: str = "tous", minutes: int = 60) -> dict:
     det = store.health("detection", 30)
     lat = [h["latency_p95"] for h in det if h["latency_p95"]]
     last_min = [c for c in curve[:-1] if c["events"] is not None]
-    recent = [h for h in det if (t - h["ts"]).total_seconds() < 20]
+    recent = [h for h in det if (t - h["ts"]).total_seconds() < 40]
     per_service = []
     prev = end - 2 * fusion.MINUTE
     view = "batch" if data["covered_until"] and prev < data["covered_until"] else "speed"

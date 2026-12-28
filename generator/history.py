@@ -142,7 +142,7 @@ def main() -> None:
                 "defect_rates": defects.RATES, "generation_seconds": round(time.time() - t0, 1)}
     (root / "ground_truth/manifest.json").write_text(json.dumps(manifest, indent=2))
     # Déposé avec les fichiers bruts : dit au batch jusqu'où le lot est complet.
-    (root / "raw/_complete_until").write_text(iso(epoch_ms(end)) + "\n")
+    (root / "raw/complete_until.txt").write_text(iso(epoch_ms(end)) + "\n")
     print(json.dumps(manifest, indent=2))
 
 

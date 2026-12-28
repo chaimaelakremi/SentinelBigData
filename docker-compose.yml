@@ -351,7 +351,7 @@ services:
     hostname: stream-bronze
     profiles: [speed]
     init: true
-    mem_limit: 1600m
+    mem_limit: 2300m
     restart: on-failure
     command: ["bash", "scripts/stream_submit.sh", "bronze"]
     ports: ["127.0.0.1:${PORT_STREAM_BRONZE}:4040"]
@@ -411,7 +411,7 @@ services:
     ports: ["127.0.0.1:${PORT_CASSANDRA}:9042"]
     healthcheck:
       # Le schéma fait partie de l'état sain : personne n'écrit avant qu'il existe.
-      test: ["CMD-SHELL", "cqlsh -e 'DESCRIBE KEYSPACE sentinel' >/dev/null 2>&1 || cqlsh -f /schema/schema.cql >/dev/null"]
+      test: ["CMD-SHELL", "cqlsh -e 'DESCRIBE TABLE sentinel.serving_state' >/dev/null 2>&1 || cqlsh -f /schema/schema.cql >/dev/null"]
       interval: 10s
       timeout: 20s
       retries: 30

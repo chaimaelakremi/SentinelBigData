@@ -33,7 +33,7 @@ def main(batch_id: str, full: bool = False) -> None:
     days = [dt.date.fromisoformat(d) for d in get_state(spark, "gold_days").split(",")]
     minute, hourly = gold("traffic_minute"), gold("traffic_hourly")
     session = connect()
-    first_time = session.execute("SELECT covered_until FROM serving_state WHERE view='traffic'").one() is None
+    first_time = session.execute("SELECT covered_until FROM serving_state WHERE name='traffic'").one() is None
     if not (full or first_time):
         minute = minute.where(F.to_date("minute").isin(days))
         hourly = hourly.where(F.to_date("hour").isin(days))
@@ -63,7 +63,7 @@ def main(batch_id: str, full: bool = False) -> None:
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(lambda j: save(*j), jobs))
     # Tout est écrit : la frontière peut avancer. Avant cette ligne, l'API lit encore l'ancienne limite.
-    session.execute("INSERT INTO serving_state (view, covered_until, batch_id, published_at, detail) VALUES (%s,%s,%s,%s,%s)",
+    session.execute("INSERT INTO serving_state (name, covered_until, batch_id, published_at, detail) VALUES (%s,%s,%s,%s,%s)",
                     ("traffic", cu.replace(tzinfo=UTC), batch_id, dt.datetime.now(UTC),
                      {"jours_recalcules": str(len(days)), "duree_s": str(round(time.time() - t0, 1))}))
     session.cluster.shutdown()

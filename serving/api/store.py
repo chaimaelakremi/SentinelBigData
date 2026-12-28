@@ -56,7 +56,7 @@ class Store:
         return value
 
     def state(self) -> dict | None:
-        r = self.query("SELECT * FROM serving_state WHERE view=?", [("traffic",)])
+        r = self.query("SELECT * FROM serving_state WHERE name=?", [("traffic",)])
         return r[0] if r else None
 
     def minutes(self, view: str, services: list[str], span: tuple | None) -> list[dict]:
