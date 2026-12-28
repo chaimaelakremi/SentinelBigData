@@ -27,6 +27,7 @@ Trois topics de 6 partitions, réplication 3, clé `src_ip`. Enveloppe JSON comm
 | `src_ip`, `src_port`, `dst_ip`, `dst_port`, `protocol` | réseau |
 | `account`, `account_role`, `country` | compte, rôle, pays (version 2 seulement) |
 | `action`, `target` | méthode HTTP, `login` ou `flow` ; chemin ou méthode d'authentification |
+| `user_agent` | navigateur ou programme annoncé, vide pour les flux réseau |
 | `status_code`, `outcome` | statut HTTP ; `success`/`failure`, ou état du flux `SF`/`REJ`/`S0` |
 | `bytes`, `packets`, `latency_ms`, `duration_ms` | mesures |
 | `threat_category`, `threat_score` | renseignement sur l'adresse source |
