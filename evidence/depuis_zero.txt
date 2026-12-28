@@ -1,0 +1,45 @@
+$ make clean
+  code 0, 22 s
+Volumes restants du projet : 0
+$ make build
+  code 0, 1 s
+$ make up
+  code 0, 64 s
+$ make seed END=2026-12-28T15:00:00Z
+  code 0, 22 s
+$ make batch
+{"ts": "2026-12-28T18:06:31Z", "event": "controle", "couche": "bronze", "regle": "lignes_vides", "observe": 0.0, "seuil": "== 0", "ok": true, "critique": true}
+{"ts": "2026-12-28T18:08:49Z", "event": "controle", "couche": "silver", "regle": "conservation_des_lignes", "observe": 53868.0, "seuil": ">= 0", "ok": true, "critique": true}
+{"ts": "2026-12-28T18:10:28Z", "event": "etape_terminee", "step": "gold", "batch_id": "b20261228T180429", "seconds": 95.0, "jours_recalcules": "61", "covered_until": "2026-12-28T15:00:00", "fenetres_detectees": "1894", "attaques": "164", "lignes_minute": "556566"}
+{"event":"batch_termine","batch_id":"b20261228T180429","secondes":398}
+  code 0, 398 s
+$ make stream
+  code 0, 9 s
+NAME                 STATUS
+sl-api               Up 8 minutes (healthy)
+sl-cassandra         Up 9 minutes (healthy)
+sl-datanode          Up 9 minutes (healthy)
+sl-gateway           Up 8 minutes
+sl-hive-metastore    Up 9 minutes (healthy)
+sl-hive-server       Up 8 minutes (healthy)
+sl-kafka-1           Up 9 minutes (healthy)
+sl-kafka-2           Up 9 minutes (healthy)
+sl-kafka-3           Up 9 minutes (healthy)
+sl-namenode          Up 9 minutes (healthy)
+sl-nodemanager       Up 8 minutes (healthy)
+sl-postgres          Up 9 minutes (healthy)
+sl-producer          Up About a minute
+sl-resourcemanager   Up 9 minutes (healthy)
+sl-spark-master      Up 9 minutes (healthy)
+sl-spark-worker-1    Up 9 minutes (healthy)
+sl-spark-worker-2    Up 9 minutes (healthy)
+sl-stream-bronze     Up About a minute
+sl-stream-speed      Up About a minute
+covered_until : 2026-12-28T15:00:00+00:00
+  agregats il y a 5 s, délai p95 4774.0 ms
+  detection il y a 3 s, délai p95 3071.0 ms
+  bronze_web_access il y a 11 s, délai p95 non mesuré 
+  bronze_auth_events il y a 13 s, délai p95 non mesuré 
+  bronze_network_flows il y a 11 s, délai p95 non mesuré 
+  dead_letter il y a 11 s, délai p95 non mesuré 
+Durée totale : 576 s
