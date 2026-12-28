@@ -4,7 +4,7 @@ import time
 
 from pyspark.sql import functions as F
 
-from common.config import HDFS_RAW, table
+from common.config import HDFS_RAW
 from common.parsing import parse_file_lines
 from common.session import get_spark, log, write_evidence
 

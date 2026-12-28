@@ -2,7 +2,7 @@
 # Vérifie qu'un arrêt suivi d'une reprise laisse la plateforme intacte, comme après l'extinction de la machine.
 # La vérification depuis zéro ne voit pas ces défauts : elle crée des conteneurs neufs. Sortie : evidence/arret_reprise.txt
 set -uo pipefail
-cd "$(dirname "$0")/.."; set -a; . ./.env; set +a
+cd "$(dirname "$0")/.." || exit 1; set -a; . ./.env; set +a
 OUT=evidence/arret_reprise.txt; : > "$OUT"
 ALL="--profile core --profile speed --profile serving --profile orchestration --profile monitoring"
 run() { echo "\$ $*" | tee -a "$OUT"; local t=$SECONDS; "$@" > .verification.log 2>&1; local rc=$?

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Preuves des bonus. evidence_bonus.sh airflow|monitoring   (captures : Playwright sur l'hôte, variable PY)
 set -uo pipefail
-cd "$(dirname "$0")/.."; set -a; . ./.env; set +a
+cd "$(dirname "$0")/.." || exit 1; set -a; . ./.env; set +a
 PY=${PY:-python3}; mkdir -p evidence/orchestration evidence/monitoring evidence/captures
 AF() { docker exec sl-airflow airflow "$@" 2>/dev/null; }
 case $1 in

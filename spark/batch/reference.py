@@ -7,7 +7,7 @@ import time
 from pyspark.sql import functions as F
 
 from common.config import HDFS_RAW, table
-from common.lake import PROPS, create_tables, record_run
+from common.lake import create_tables, record_run
 from common.session import get_spark
 
 SCHEMAS = {

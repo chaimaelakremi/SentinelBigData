@@ -3,7 +3,7 @@
 # Efface d'abord conteneurs, volumes et données DE CE PROJET (make clean).
 #   END=2026-12-28T15:00:00Z scripts/verify_from_zero.sh   fixe la fin de l'historique, pour retrouver un jeu de données connu
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 OUT=evidence/depuis_zero.txt; T0=$SECONDS; : > "$OUT"
 run() {
   echo "\$ $*" | tee -a "$OUT"; local t=$SECONDS

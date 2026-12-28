@@ -4,7 +4,7 @@
 set -uo pipefail
 export JAVA_HOME=/opt/java8 HADOOP_CLASSPATH="" SQOOP_HOME=/opt/sqoop
 OUT=/sentinel/raw/reference
-W=$(mktemp -d); cd "$W"
+W=$(mktemp -d); cd "$W" || exit 1
 declare -A SPLIT=([services]=1 [assets]=1 [users]=2 [threat_intel]=1)
 import_one() {
   t=$1; m=${SPLIT[$t]}; by=(); [ "$m" -gt 1 ] && by=(--split-by account)

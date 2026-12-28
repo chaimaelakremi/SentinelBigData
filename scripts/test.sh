@@ -1,8 +1,9 @@
 #!/bin/bash
 # Suites indépendantes lancées ensemble ; sorties conservées dans evidence/tests/.
 set -uo pipefail
+cd "$(dirname "$0")/.." || exit 1
 mkdir -p evidence/tests; pids=(); names=()
-run() { n=$1; shift; "$@" > evidence/tests/$n.txt 2>&1 & pids+=($!); names+=($n); }
+run() { n=$1; shift; "$@" > evidence/tests/$n.txt 2>&1 & pids+=($!); names+=("$n"); }
 PYT="python -m pytest -q -p no:cacheprovider"
 run unitaires docker compose run --rm --no-deps -T --name sl-test-unit producer $PYT tests/unit
 for f in transform detection pipeline; do

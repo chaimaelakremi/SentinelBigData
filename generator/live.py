@@ -68,7 +68,7 @@ def main() -> None:
     rng = np.random.default_rng()
     traffic, p = NormalTraffic(rng, args.rate), make_producer()
     late: list[tuple[int, int, dict]] = []
-    running, sent, errors = True, 0, 0
+    running, sent = True, 0
 
     def stop(*_):
         nonlocal running

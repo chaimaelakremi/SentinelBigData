@@ -10,7 +10,7 @@ from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
-from pptx.util import Emu, Inches, Pt
+from pptx.util import Inches, Pt
 
 sys.path.insert(0, str(Path(__file__).parent))
 import chiffres  # noqa: E402
@@ -295,7 +295,7 @@ picture(s, GEN / "stockage.png", .7, 3.7, 11.9, 2.6)
 text(s, .7, 6.55, 11, .4, "Médiane de 3 essais, trait : minimum et maximum. Un seul ordinateur portable.", 14, "muted")
 
 # 14. Résilience
-s = slide("Quatre pannes provoquées, aucune ligne perdue", f"""Durée : 1 minute.
+s = slide("Quatre pannes provoquées, aucune ligne perdue", """Durée : 1 minute.
 Nous avons cassé la plateforme nous-mêmes. Un traceur envoie des événements numérotés pendant la panne, puis nous comptons ce qui est arrivé dans Bronze et dans Cassandra.
 Arrêt brutal du streaming, arrêt d'un courtier Kafka, redémarrage de Cassandra : autant d'événements arrivés qu'envoyés, sans doublon.
 Un worker Spark tué en plein batch : ses tâches sont reprises par l'autre. Le même lot rejoué : aucun changement.

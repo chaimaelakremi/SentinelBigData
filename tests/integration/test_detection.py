@@ -1,7 +1,6 @@
 import datetime as dt
 
 import pytest
-from pyspark.sql import functions as F
 
 from batch.gold import attack_summary, compute_baseline, detect
 from common.config import detection_rules

@@ -1,5 +1,4 @@
 """Délai événement -> alerte sur N attaques simulées courtes et successives, plus partition chaude. latency.py N"""
-import datetime as dt
 import json
 import subprocess
 import sys
