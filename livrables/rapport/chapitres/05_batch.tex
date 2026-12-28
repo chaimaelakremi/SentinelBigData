@@ -2,7 +2,7 @@
 
 \section{Du fichier à la vue de service}
 
-Le batch enchaîne huit étapes : dépôt des fichiers dans HDFS et import Sqoop, qui sont indépendants et s'exécutent ensemble, puis référentiels, Bronze, Silver, Gold et publication, avec un contrôle de qualité après chaque couche. Le premier passage sur les soixante jours a pris \vBatchTotal~secondes. Les suivants ne traitent que ce qui est nouveau.
+Le batch enchaîne sept étapes : dépôt des fichiers dans HDFS et import Sqoop, qui sont indépendants et s'exécutent ensemble, puis référentiels, Bronze, Silver, Gold et publication, avec un contrôle de qualité après chaque couche. Le premier passage sur les soixante jours a pris \vBatchTotal~secondes. Les suivants ne traitent que ce qui est nouveau.
 
 \begin{figure}[ht]\centering
 \begin{tikzpicture}[x=1cm,y=1cm]
@@ -48,7 +48,7 @@ Une moyenne et un écart type auraient été naturels, et faux. L'historique con
 \[ \sigma = \max\left(1{,}4826 \times \mathrm{MAD},\; \frac{Q_3 - \text{médiane}}{0{,}6745},\; \text{plancher}\right) \]
 Les deux constantes ramènent ces mesures à l'échelle d'un écart type quand les données suivent une loi normale. Le plancher évite de crier à l'anomalie quand un service presque muet reçoit trois requêtes au lieu d'une.
 
-Le terme en $Q_3$, le troisième quartile, a une histoire. La sauvegarde quotidienne occupe vingt-cinq minutes de l'heure où elle tourne. La médiane de cette heure est donc nulle, la dispersion aussi, et la première version de la règle d'exfiltration signalait la sauvegarde chaque nuit, soixante-deux fois en tout. Nous l'avons vu en lisant les alertes produites, sans ouvrir la vérité terrain, et avons ajouté le troisième quartile, qui voit une activité occupant plus du quart de l'heure. C'est une correction faite après observation des données. Elle est légitime, puisqu'une équipe réelle ferait de même, mais elle doit être connue du lecteur qui jugera nos résultats.
+Le terme en $Q_3$, le troisième quartile, a une histoire. La sauvegarde quotidienne occupe vingt-cinq minutes de l'heure où elle tourne. La médiane de cette heure est donc nulle, la dispersion aussi, et la première version de la règle d'exfiltration prenait la sauvegarde pour une fuite de données. Nous l'avons vu en lisant les alertes produites, sans ouvrir la vérité terrain, et avons ajouté le troisième quartile, qui voit une activité occupant plus du quart de l'heure. Rejouée sur l'historique complet, la première version annonce \vExfSansQuartile exfiltrations, la version retenue \vExfRetenue (\fic{evidence/detection/dispersion.json}). C'est une correction faite après observation des données. Elle est légitime, puisqu'une équipe réelle ferait de même, mais elle doit être connue du lecteur qui jugera nos résultats.
 
 Les autres tables portent le trafic par minute (\vGoldMinutes lignes) et par heure, les fenêtres d'alerte, les attaques reconstituées, et trois classements de risque par source, par compte et par serveur. Le score d'un serveur est pondéré par sa criticité : une même attaque pèse davantage sur l'API de paiement que sur le blog.
 

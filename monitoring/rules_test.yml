@@ -1,0 +1,30 @@
+# Chaque alerte doit pouvoir se déclencher.  promtool test rules monitoring/rules_test.yml   (lancé par scripts/test.sh)
+rule_files: [rules.yml]
+evaluation_interval: 15s
+tests:
+  - name: situation normale, aucune alerte
+    interval: 15s
+    input_series:
+      - {series: 'up{job="spark-streaming",instance="stream-speed"}', values: "1x40"}
+      - {series: 'sentinel_latency_p95_ms', values: "3500x40"}
+      - {series: 'sentinel_batch_lag_seconds', values: "9000x40"}
+      - {series: 'sentinel_quality_passed{layer="silver",rule="event_id_unique"}', values: "1x40"}
+      - {series: 'kafka_topic_partition_under_replicated_partition{topic="auth-events",partition="0"}', values: "0x40"}
+    alert_rule_test:
+      - {eval_time: 9m, alertname: FluxInterrompu, exp_alerts: []}
+      - {eval_time: 9m, alertname: RetardStreaming, exp_alerts: []}
+      - {eval_time: 9m, alertname: BatchTropAncien, exp_alerts: []}
+      - {eval_time: 9m, alertname: ControleQualiteEnEchec, exp_alerts: []}
+      - {eval_time: 9m, alertname: PartitionsSousRepliquees, exp_alerts: []}
+  - name: tout va mal, cinq alertes
+    interval: 15s
+    input_series:
+      - {series: 'up{job="spark-streaming",instance="stream-speed"}', values: "0x40"}
+      - {series: 'sentinel_latency_p95_ms', values: "20000x40"}
+      - {series: 'sentinel_batch_lag_seconds', values: "110000x40"}
+      - {series: 'sentinel_quality_passed{layer="silver",rule="event_id_unique"}', values: "0x40"}
+      - {series: 'kafka_topic_partition_under_replicated_partition{topic="auth-events",partition="0"}', values: "1x40"}
+    promql_expr_test:
+      - expr: count(ALERTS{alertstate="firing"})
+        eval_time: 9m
+        exp_samples: [{labels: "{}", value: 5}]

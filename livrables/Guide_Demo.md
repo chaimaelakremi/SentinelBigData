@@ -88,9 +88,9 @@ make voyage
 
 **Faire.** Onglet **Plateforme**.
 
-**Attendu.** Retard des jobs proche de zéro, date de `covered_until`, contrôles de qualité au vert.
+**Attendu.** Délai p95 de quelques secondes pour la détection, tous les jobs actifs, date de `covered_until`, contrôles de qualité au vert.
 
-**Dire.** Un outil de surveillance doit savoir dire quand il ne surveille plus. Ici : le retard du flux, l'âge du dernier batch, et les contrôles de qualité. Si un contrôle critique échoue, le batch s'arrête et l'ancienne vue reste servie.
+**Dire.** Un outil de surveillance doit savoir dire quand il ne surveille plus. Ici : le délai du flux, l'âge du dernier batch, et les contrôles de qualité. Si un contrôle critique échoue, le batch s'arrête et l'ancienne vue reste servie.
 
 **Secours.** `make status` donne la même information dans le terminal.
 

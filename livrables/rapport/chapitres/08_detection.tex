@@ -29,7 +29,7 @@ La vérité terrain donne la source, la cible, le début et la fin de chaque att
 
 Sur l'historique complet, \vDetTrouvees attaques sur \vNbAttaques sont détectées, pour une précision de \vDetPrecision et une mesure F1 de \vDetFun (figure~\ref{fig:detection}). Les \vDetFausses fausses fenêtres ont presque toutes la même origine : \vScanInventaire viennent de l'inventaire réseau du lundi, qui fait tomber la précision du scan de ports à \vScanPrecision. Le reste vient de la règle d'écart à la normale. Nous aurions pu inscrire l'adresse de l'inventaire dans une liste d'exceptions et afficher un score presque parfait. Une équipe réelle le ferait après avoir vérifié. Nous l'avons laissée, parce que cette liste aurait été écrite en connaissant la réponse.
 
-La seule attaque manquée est un scan de vingt-cinq événements au rythme de huit par minute, sous le seuil de quinze. C'est un cas que le générateur a produit exprès. Abaisser le seuil le ferait apparaître, avec une part croissante du trafic ordinaire.
+La seule attaque manquée est un scan de vingt-cinq événements au rythme de huit par minute, sous le seuil de quinze (\fic{evidence/detection/evaluation.json}). C'est un cas que le générateur a produit exprès. Abaisser le seuil le ferait apparaître, avec une part croissante du trafic ordinaire.
 
 Un score aussi élevé doit rendre méfiant, et la section~\ref{sec:limites-eval} y revient.
 

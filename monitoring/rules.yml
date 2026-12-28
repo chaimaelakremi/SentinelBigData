@@ -6,9 +6,10 @@ groups:
         for: 1m
         annotations: {summary: "Le job {{ $labels.instance }} ne répond plus"}
       - alert: RetardStreaming
-        expr: sentinel_stream_lag > 5000
+        # Pas le retard en messages : un micro-lot prend tout ce qui est disponible, jusqu'à 60 000 messages. En dessous, il vaut zéro même si le job s'essouffle.
+        expr: sentinel_latency_p95_ms > 15000
         for: 2m
-        annotations: {summary: "Retard Kafka de {{ $value }} messages sur {{ $labels.job }}"}
+        annotations: {summary: "Le délai entre émission et écriture atteint {{ $value }} ms (p95)"}
       - alert: BatchTropAncien
         expr: sentinel_batch_lag_seconds > 100000
         annotations: {summary: "covered_until n'avance plus depuis plus de 27 heures"}

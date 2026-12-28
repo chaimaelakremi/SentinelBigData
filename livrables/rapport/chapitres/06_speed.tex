@@ -4,7 +4,7 @@
 
 Dans Kafka~\cite{kafka}, chaque source a son sujet, découpé en six partitions. Un quatrième, \fic{dead-letter}, reçoit les messages illisibles. La clé de partition est l'adresse IP (\emph{Internet Protocol}) source : tous les événements d'une même adresse arrivent dans l'ordre, au même endroit. Le revers est prévisible, puisqu'un attaquant très actif concentre sa charge sur une seule partition. La section~\ref{sec:chaude} mesure cet effet au lieu de le supposer.
 
-\section{Deux jobs, cinq requêtes d'écriture}
+\section{Deux jobs, six requêtes d'écriture}
 
 Un premier job recopie Kafka dans les tables Bronze toutes les quinze secondes et détourne les messages illisibles vers \fic{dead-letter}. Un second calcule les agrégats par minute toutes les cinq secondes et la détection toutes les deux secondes. Les séparer permet de redémarrer l'un sans toucher à l'autre, et évite que l'écriture dans HDFS retarde une alerte.
 

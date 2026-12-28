@@ -47,7 +47,7 @@ docs: ## Régénère rapport et présentation à partir de livrables/equipe.yml
 	bash scripts/docs.sh
 status: ## État des services et de la frontière batch/speed
 	@$(DC) $(ALL) ps --format 'table {{.Name}}\t{{.Status}}'
-	@curl -sf localhost:$(PORT_API)/api/platform | python3 -c "import sys,json; d=json.load(sys.stdin); s=d['state']; print('covered_until :', s and s['covered_until']); [print(' ', j['job'], 'il y a', j['age_s'], 's, retard', j.get('lag')) for j in d['jobs']]" || echo "API indisponible"
+	@curl -sf localhost:$(PORT_API)/api/platform | python3 -c "import sys,json; d=json.load(sys.stdin); s=d['state']; print('covered_until :', s and s['covered_until']); [print(' ', j['job'], 'il y a', j['age_s'], 's, délai p95', j.get('latency_p95') or 'non mesuré', 'ms' if j.get('latency_p95') else '') for j in d['jobs']]" || echo "API indisponible"
 logs: ## Suit les journaux des jobs de streaming
 	$(DC) $(MAIN) logs -f --tail 50 stream-bronze stream-speed producer
 clean: ## Supprime conteneurs, volumes et données DE CE PROJET uniquement

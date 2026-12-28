@@ -136,6 +136,9 @@ def main() -> dict[str, tuple[str, str, str]]:
     put("ModPrevalence", "Part des positives (%)", f, lambda: 100 * mo["test"]["prevalence"], 2)
     put("ModImportance", "Importance du taux d'échec (%)", f, lambda: 100 * mo["importance"]["taux_echec"])
     put("ModStuffing", "Part du stuffing dans les positives (%)", f, lambda: 100 * mo["rappel_par_scenario"]["credential_stuffing"]["unites"] / mo["test"]["positives"])
+    f = "detection/dispersion.json"
+    put("ExfSansQuartile", "Exfiltrations annoncées sans le troisième quartile", f, lambda: js(f)["sans_troisieme_quartile"]["attaques"]["exfiltration"])
+    put("ExfRetenue", "Exfiltrations annoncées par la version retenue", f, lambda: js(f)["version_retenue"]["attaques"]["exfiltration"])
     f = "performances/latence_alerte.json"
     for q, n in (("p50", "Mediane"), ("p95", "Quatrevingtquinze"), ("p99", "Quatrevingtdixneuf"), ("max", "Max")):
         put(f"Lat{n}", f"Événement vers alerte, {q} (s)", f, lambda q=q: js(f)["evenement_vers_alerte_s"][q], 2)
@@ -166,6 +169,14 @@ def main() -> dict[str, tuple[str, str, str]]:
     f = "resilience/rejeu_speed_apres.json"
     put("RejeuEvt", "Événements après rejeu complet du flux", f, lambda: js(f)["events"])
     put("HiveIdentiques", "Requêtes identiques Hive et Spark", "hive/hive_vs_spark.json", lambda: js("hive/hive_vs_spark.json")["identiques"])
+
+    f = "performances/memoire_conteneurs.json"
+    mem = lambda p: sum(v for k, v in js(f)["mio"].items() if k.startswith(p))  # noqa: E731
+    put("MemKafka", "Mémoire des trois courtiers Kafka (Go)", f, lambda: mem("sl-kafka-") * 1.048576 / 1000, 1)
+    put("MemAirflow", "Mémoire d'Airflow (Go)", f, lambda: mem("sl-airflow") * 1.048576 / 1000, 1)
+    put("MemApi", "Mémoire de l'API (Mo)", f, lambda: mem("sl-api") * 1.048576)
+    put("MemTotal", "Mémoire de tous les conteneurs (Go)", f, lambda: mem("sl-") * 1.048576 / 1000, 1)
+    put("NbDecisions", "Décisions consignées", "../docs/DECISIONS.md", lambda: sum(x.startswith("**D-") for x in (ROOT / "docs/DECISIONS.md").read_text().splitlines()))
 
     GEN.mkdir(parents=True, exist_ok=True)
     tex = [f"\\newcommand{{\\v{n}}}{{{v.replace(' ', chr(92) + ',')}\\xspace}}" for n, (v, _, _) in VALUES.items()]

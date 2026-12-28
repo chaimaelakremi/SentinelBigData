@@ -405,7 +405,7 @@
   {
    "id": 9,
    "type": "timeseries",
-   "title": "Retard des jobs (messages)",
+   "title": "Messages en attente, nuls hors surcharge",
    "gridPos": {
     "x": 12,
     "y": 13,

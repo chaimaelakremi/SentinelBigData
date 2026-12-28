@@ -207,16 +207,16 @@ arrow(s, b3, d, "muted", 2, 0)
 text(s, .7, 5.85, 11.9, .9, [[(f"{V['RapEcarts']} écart ", dict(bold=True, color="batch", size=24)), (f"sur {V['RapCles']} comptages refaits par un job MapReduce indépendant", {})]], 20)
 
 # 7. Normale
-s = slide("La normale : une médiane, parce que le passé contient des attaques", """Durée : 1 minute.
+s = slide("La normale : une médiane, parce que le passé contient des attaques", f"""Durée : 1 minute.
 Comment définir la normale ? Une moyenne serait faussée par les attaques passées : quelques minutes à mille échecs la tirent vers le haut, et la prochaine attaque paraît ordinaire. Nous prenons la médiane, et l'écart absolu médian pour la dispersion.
-Nous avons appris quelque chose en route. La sauvegarde quotidienne dure vingt-cinq minutes sur soixante. Sa médiane est donc zéro, et notre première version la signalait comme exfiltration chaque nuit, soixante-deux fois. Nous avons ajouté le troisième quartile.
+Nous avons appris quelque chose en route. La sauvegarde quotidienne dure vingt-cinq minutes sur soixante. Sa médiane est donc zéro, et notre première version prenait cette sauvegarde pour une exfiltration. Sur l'historique complet, elle annonce {V['ExfSansQuartile']} exfiltrations ; la version retenue, qui tient compte du troisième quartile, en annonce {V['ExfRetenue']}.
 Nous le disons parce que c'est une correction faite après avoir regardé les alertes, sans ouvrir la vérité terrain, mais après observation.""")
 text(s, .7, 1.95, 6.6, 1.6, "Par service, jour de semaine et heure : médiane et dispersion robuste", 24)
 text(s, .7, 3.35, 6.6, 1.2, "Une attaque passée ne déplace pas la médiane. Elle déplacerait la moyenne.", 20, "muted")
 text(s, .7, 4.7, 6.6, 1.4, "Alerte relative à partir de 6 σ", 24, "batch", True)
 box(s, 7.9, 1.9, 4.7, 4.2, "", "g")
 text(s, 8.25, 2.2, 4.05, .5, "Ce que la sauvegarde nous a appris", 19, bold=True)
-text(s, 8.25, 3.0, 4.05, 3.0, ["25 minutes d'activité par heure, donc une médiane nulle", "62 fausses exfiltrations dans la première version", "Correction : tenir compte du troisième quartile"], 18, "muted")
+text(s, 8.25, 3.0, 4.05, 3.0, ["25 minutes d'activité par heure, donc une médiane nulle", f"{V['ExfSansQuartile']} exfiltrations annoncées, contre {V['ExfRetenue']} après correction", "Correction : tenir compte du troisième quartile"], 18, "muted")
 
 # 8. Speed
 s = slide("Le streaming : une seule agrégation pour six règles", f"""Durée : 1 minute 15.
@@ -284,7 +284,7 @@ text(s, .7, 6.1, 11.9, .8, [[("F1 : ", {}), (f"règles {V['RegF']}", dict(bold=T
 # 13. Performances
 s = slide("Ce que nous avons mesuré", f"""Durée : 1 minute.
 En direct, la moitié des alertes arrivent en moins de {V['LatMediane']} secondes, 95 % en moins de {V['LatQuatrevingtquinze']}. C'est mesuré sur {V['LatAttaques']} attaques lancées.
-Le flux tient {V['DebitMax']} événements par seconde sans accumuler de retard, sur ce portable.
+Le flux tient {V['DebitMax']} événements par seconde sans que l'attente s'allonge, sur ce portable.
 Iceberg occupe {V['GainTaille']} fois moins que le texte. En lecture complète il est un peu plus lent que Parquet seul, {V['ReqIcebergTout']} contre {V['ReqParquetTout']} seconde : c'est le prix de ses métadonnées. Il apporte la correction, l'historique et l'atomicité.
 Spark est plus rapide que MapReduce, {V['MRSpark']} contre {V['MRAvec']} secondes, mais l'écart est modeste sur ce volume.
 Tout vient d'une seule machine : cela compare des solutions, cela ne prédit pas un cluster.""")
@@ -295,7 +295,7 @@ picture(s, GEN / "stockage.png", .7, 3.7, 11.9, 2.6)
 text(s, .7, 6.55, 11, .4, "Médiane de 3 essais, trait : minimum et maximum. Un seul ordinateur portable.", 14, "muted")
 
 # 14. Résilience
-s = slide("Cinq pannes provoquées, aucune ligne perdue", f"""Durée : 1 minute.
+s = slide("Quatre pannes provoquées, aucune ligne perdue", f"""Durée : 1 minute.
 Nous avons cassé la plateforme nous-mêmes. Un traceur envoie des événements numérotés pendant la panne, puis nous comptons ce qui est arrivé dans Bronze et dans Cassandra.
 Arrêt brutal du streaming, arrêt d'un courtier Kafka, redémarrage de Cassandra : autant d'événements arrivés qu'envoyés, sans doublon.
 Un worker Spark tué en plein batch : ses tâches sont reprises par l'autre. Le même lot rejoué : aucun changement.

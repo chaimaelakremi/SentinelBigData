@@ -111,7 +111,7 @@ with sync_playwright() as p:
     pump(120)
     page.wait_for_timeout(9000)
     fr.evaluate("window.scrollTo(0,0);location.hash='#plateforme'")
-    say("La plateforme", "Retard des jobs, âge du dernier batch, contrôles de qualité : l'outil sait dire quand il ne surveille plus.", 14)
+    say("La plateforme", "Délai des jobs, âge du dernier batch, contrôles de qualité : l'outil sait dire quand il ne surveille plus.", 14)
     note("fin")
     video = page.video
     ctx.close()

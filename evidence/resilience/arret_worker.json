@@ -1,0 +1,52 @@
+{
+  "scenario": "arret_worker",
+  "debut": "2026-12-28T17:50:34.256519+00:00",
+  "avant": {
+    "fichiers": {
+      "auth_events": [
+        766627,
+        0
+      ],
+      "network_flows": [
+        1861980,
+        308260287825
+      ],
+      "web_access": [
+        2669387,
+        16533385948
+      ],
+      "quarantaine": 53677
+    },
+    "doublons_event_id": 0
+  },
+  "panne": {
+    "commande": "docker kill sl-spark-worker-2",
+    "heure": "2026-12-28T17:51:29.171387+00:00"
+  },
+  "secondes": 154.9,
+  "journal": [
+    "2026-12-28 17:51:29 ERROR TaskSchedulerImpl: Lost executor 1 on 172.19.0.13: worker lost: 172.19.0.13:44639 got disassociated",
+    "{\"ts\": \"2026-12-28T17:53:28Z\", \"event\": \"etape_terminee\", \"step\": \"silver\", \"batch_id\": \"res-arret_worker\", \"seconds\": 151.5, \"lues\": \"5436201\", \"ajoutees\": \"259\", \"quarantaine\": \"0\", \"total_silver\": \"5328581\", \"doublons_ecartes\": \"5435942\"}",
+    "{\"ts\": \"2026-12-28T17:53:28Z\", \"event\": \"etape_terminee\", \"step\": \"silver\", \"batch_id\": \"res-arret_worker\", \"seconds\": 151.5, \"lues\": \"5436201\", \"ajoutees\": \"259\", \"quarantaine\": \"0\", \"total_silver\": \"5328581\", \"doublons_ecartes\": \"5435942\"}"
+  ],
+  "apres": {
+    "fichiers": {
+      "auth_events": [
+        766627,
+        0
+      ],
+      "network_flows": [
+        1861980,
+        308260287825
+      ],
+      "web_access": [
+        2669387,
+        16533385948
+      ],
+      "quarantaine": 53677
+    },
+    "doublons_event_id": 0
+  },
+  "fin": "2026-12-28T17:53:48.107758+00:00",
+  "sans_perte_ni_double": true
+}
