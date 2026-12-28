@@ -20,6 +20,8 @@ La déduplication sur l'identifiant utilise la même limite. L'état est conserv
 
 Écrire une requête de streaming par règle est la solution évidente. Elle lirait Kafka six fois et maintiendrait six états. Nous avons retourné le problème (figure~\ref{fig:signaux}) : chaque événement est d'abord transformé en zéro, un ou plusieurs \nom{signaux}, un signal étant un triplet règle, clé, valeur. Une connexion échouée produit un signal pour la force brute, dont la clé est le couple adresse et compte, un pour le credential stuffing, dont la clé est le service, et un pour l'écart à la normale. Une unique agrégation par minute, règle et clé suffit ensuite à toutes les règles. En ajouter une septième revient à ajouter une ligne de signaux et une condition.
 
+Le nombre de ports ou de comptes différents dans une fenêtre est une estimation, à 3~\% près environ. Un compte exact obligerait à garder chaque valeur dans l'état du job ; l'estimation de Spark occupe une taille fixe, quel que soit le volume. Elle est plafonnée au nombre d'événements de la fenêtre : sans cela, l'écran a pu annoncer quarante-neuf ports refusés en quarante-huit événements.
+
 \begin{figure}[ht]\centering
 \begin{tikzpicture}[x=1cm,y=1cm]
 \node[b] (e) at (0,0) {Échec de\\connexion};

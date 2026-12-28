@@ -1,0 +1,19 @@
+{
+  "attaques": 3,
+  "detectees": 3,
+  "median_s": 8.35,
+  "details": [
+    {
+      "attaque": "L-credential_stuffing-20261228T181405",
+      "delai_s": 6.6
+    },
+    {
+      "attaque": "L-credential_stuffing-20261228T181505",
+      "delai_s": 9.06
+    },
+    {
+      "attaque": "L-credential_stuffing-20261228T181605",
+      "delai_s": 8.35
+    }
+  ]
+}

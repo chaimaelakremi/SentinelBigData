@@ -2,14 +2,14 @@
 # {bronze}, {silver}, {gold} sont remplacés par les espaces de noms réels.
 # critique: true => un échec bloque la promotion vers la couche suivante.
 bronze:
-  - {nom: bronze_non_vide, dimension: complétude, table: web_access, critique: true, seuil: ">= 1",
+  - {nom: bronze_non_vide, dimension: complétude, table: toutes, critique: true, seuil: ">= 1",
      sql: "SELECT least((SELECT count(*) FROM {bronze}.web_access), (SELECT count(*) FROM {bronze}.auth_events), (SELECT count(*) FROM {bronze}.network_flows))"}
   - {nom: lignes_vides, dimension: complétude, table: toutes, critique: true, seuil: "== 0",
      sql: "SELECT count(*) FROM (SELECT raw FROM {bronze}.web_access UNION ALL SELECT raw FROM {bronze}.auth_events UNION ALL SELECT raw FROM {bronze}.network_flows) WHERE raw IS NULL OR trim(raw) = ''"}
   - {nom: position_Kafka_unique, dimension: unicité, table: toutes, critique: true, seuil: "== 0",
      sql: "SELECT count(*) - count(DISTINCT kafka_topic, kafka_partition, kafka_offset) FROM (SELECT kafka_topic, kafka_partition, kafka_offset FROM {bronze}.web_access WHERE origin='kafka' UNION ALL SELECT kafka_topic, kafka_partition, kafka_offset FROM {bronze}.auth_events WHERE origin='kafka' UNION ALL SELECT kafka_topic, kafka_partition, kafka_offset FROM {bronze}.network_flows WHERE origin='kafka')"}
-  - {nom: référentiels_présents, dimension: complétude, table: ref_*, critique: true, seuil: ">= 1",
-     sql: "SELECT least((SELECT count(*) FROM {silver}.dim_assets), (SELECT count(*) FROM {silver}.dim_users), (SELECT count(*) FROM {silver}.dim_threat_intel))"}
+  - {nom: référentiels_présents, dimension: complétude, table: dim_*, critique: true, seuil: ">= 1",
+     sql: "SELECT least((SELECT count(*) FROM {silver}.dim_services), (SELECT count(*) FROM {silver}.dim_assets), (SELECT count(*) FROM {silver}.dim_users), (SELECT count(*) FROM {silver}.dim_threat_intel))"}
 silver:
   - {nom: event_id_unique, dimension: unicité, table: security_events, critique: true, seuil: "== 0",
      sql: "SELECT count(*) - count(DISTINCT event_id) FROM {silver}.security_events"}

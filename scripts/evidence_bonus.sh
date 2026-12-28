@@ -40,7 +40,7 @@ import os
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/chromium"))
-    g = b.new_page(viewport={"width": 1600, "height": 1000}, device_scale_factor=1.5)
+    g = b.new_page(viewport={"width": 1600, "height": 1190}, device_scale_factor=1.5)
     g.goto(f"http://localhost:{os.environ['PORT_GRAFANA']}/d/sentinel?from=now-15m&to=now&kiosk&theme=light"); g.wait_for_timeout(9000)
     g.screenshot(path="evidence/captures/grafana.png"); b.close()
 P

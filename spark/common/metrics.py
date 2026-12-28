@@ -88,6 +88,8 @@ BASELINE_METRIC = {"credential_stuffing": "auth_failures", "exfiltration": "byte
 def evaluate(agg: DataFrame, baseline: DataFrame, rules: dict) -> DataFrame:
     """Applique les règles aux signaux agrégés (colonne window_start). Rend uniquement les fenêtres en alerte."""
     r = rules["regles"]
+    # approx_count_distinct se trompe de 3 % environ : une estimation ne doit jamais dépasser le nombre d'événements.
+    agg = agg.withColumn("distinct1", F.least("distinct1", "n")).withColumn("distinct2", F.least("distinct2", "n"))
     metric = F.create_map(*[x for k, v in BASELINE_METRIC.items() for x in (F.lit(k), F.lit(v))])
     b = F.broadcast(baseline.select(F.col("service").alias("b_service"), F.col("dow").alias("b_dow"),
                                     F.col("hour").alias("b_hour"), F.col("metric").alias("b_metric"),

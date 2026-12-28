@@ -40,6 +40,22 @@
      "custom": {
       "lineWidth": 2,
       "fillOpacity": 0
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "green",
+        "value": 8
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
      }
     },
     "overrides": []
@@ -88,6 +104,22 @@
      "custom": {
       "lineWidth": 2,
       "fillOpacity": 0
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 1
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
      }
     },
     "overrides": []
@@ -136,6 +168,26 @@
      "custom": {
       "lineWidth": 2,
       "fillOpacity": 0
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 93600
+       },
+       {
+        "color": "red",
+        "value": 97200
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
      }
     },
     "overrides": []
@@ -184,6 +236,22 @@
      "custom": {
       "lineWidth": 2,
       "fillOpacity": 0
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 1
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
      }
     },
     "overrides": []
@@ -232,6 +300,22 @@
      "custom": {
       "lineWidth": 2,
       "fillOpacity": 0
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 1
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
      }
     },
     "overrides": []
@@ -372,7 +456,7 @@
     {
      "refId": "A",
      "expr": "sentinel_stream_batch_ms",
-     "legendFormat": "{{job}} {{exported_job}}",
+     "legendFormat": "{{exported_job}}",
      "datasource": {
       "type": "prometheus",
       "uid": "prom"
@@ -453,7 +537,7 @@
   {
    "id": 10,
    "type": "timeseries",
-   "title": "Cassandra, latence p99 (µs)",
+   "title": "Cassandra, latence p99",
    "gridPos": {
     "x": 0,
     "y": 21,

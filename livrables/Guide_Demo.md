@@ -44,7 +44,7 @@ Vérifier avant de commencer :
 make attack SCENARIO=credential_stuffing DUREE=60
 ```
 
-**Attendu.** En moins de dix secondes, une alerte critique apparaît dans la vue Direct. La courbe sort de la bande dans la minute.
+**Attendu.** Au bout d'une dizaine de secondes, une alerte critique apparaît dans la vue Direct. La courbe sort de la bande à la minute suivante.
 
 **Dire.** Des identifiants volés ailleurs sont essayés ici, depuis des dizaines d'adresses. Prise une à une, aucune adresse n'est suspecte. C'est l'ensemble, comparé à la normale du service d'authentification, qui déclenche. Ce ne sont que des lignes de journal : rien n'est attaqué.
 

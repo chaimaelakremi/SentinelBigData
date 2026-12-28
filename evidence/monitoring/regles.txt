@@ -1,0 +1,5 @@
+FluxInterrompu inactive
+RetardStreaming inactive
+BatchTropAncien inactive
+ControleQualiteEnEchec inactive
+PartitionsSousRepliquees inactive

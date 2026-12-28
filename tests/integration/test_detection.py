@@ -5,6 +5,7 @@ from pyspark.sql import functions as F
 
 from batch.gold import attack_summary, compute_baseline, detect
 from common.config import detection_rules
+from common.metrics import evaluate
 from common.parsing import UNIFIED
 
 T = dt.datetime(2026, 12, 9, 10)
@@ -54,6 +55,15 @@ def test_un_pic_sain_ne_declenche_rien_mais_un_pic_en_erreur_si(spark, baseline)
     assert run(spark, baseline, web(200, 4)) == {}
     d = run(spark, baseline, web(200, 80))["ecart_normale"]
     assert d.expected == 10.0 and d.deviation > 6
+
+
+def test_une_estimation_ne_depasse_jamais_le_nombre_d_evenements(spark, baseline):
+    # HyperLogLog peut rendre 15 ports pour 14 événements : l'alerte serait fausse. Et 49 pour 48 : l'écran serait absurde.
+    agg = spark.createDataFrame(
+        [(T, "scan_ports", ip, n, float(n), 0, d, 0, "a", "site-web", ip, T, T, T) for ip, n, d in (("192.0.2.1", 14, 15), ("192.0.2.2", 48, 49))],
+        "window_start timestamp, rule string, key string, n long, total double, flags long, distinct1 long, distinct2 long, target string, "
+        "service string, src_ip string, first_event timestamp, last_event timestamp, last_ingest timestamp")
+    assert [(r.source, r.observed) for r in evaluate(agg, baseline, detection_rules()).collect()] == [("192.0.2.2", 48.0)]
 
 
 def test_exfiltration_comparee_a_la_normale(spark, baseline):

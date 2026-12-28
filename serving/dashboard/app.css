@@ -42,7 +42,7 @@ th,td{padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:
 .open{color:var(--crit);font-weight:650}[data-theme=dark] .open{color:#ff8c8c}.empty{color:var(--ink2);padding:22px 0}
 .filters{display:flex;flex-wrap:wrap;gap:14px;align-items:end}.filters .field{display:grid;gap:3px;color:var(--ink2);font-size:.95rem}.filters select,.filters input{color:var(--ink);font-size:1.0625rem}.grow{flex:1;max-width:420px}
 .seg{display:flex}.seg button{background:none;border:1px solid var(--line);padding:6px 13px;cursor:pointer;min-height:38px}.seg button+button{border-left:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}.seg [aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
-.bar{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--batch);min-width:2px}
+.bar{display:block;height:8px;margin-top:8px;border-radius:0 4px 4px 0;background:var(--batch);min-width:2px}
 .frontier .rail{display:flex;height:34px;margin:4px 0 8px;gap:2px}.frontier .rail i{display:block}.frontier .rail .batch{flex:3}.frontier .rail .speed{flex:1}
 .frontier .lab{display:grid;grid-template-columns:3fr 1fr;gap:12px}.frontier strong{font-size:1.25rem}
 .pass{color:var(--good);font-weight:650}.fail{color:var(--crit);font-weight:650}
