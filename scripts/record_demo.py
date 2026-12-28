@@ -113,7 +113,7 @@ with sync_playwright() as p:
     say("Le filtre", "Une technique à la fois : les fenêtres successives d'une attaque font un seul incident.", 7)
     fr.select_option("#f-rule", "")
     fr.click("#t-historique")
-    say("L'historique", "Tout vient ici du batch : la tendance, le rythme de la semaine, les sources les plus risquées.", 8)
+    say("L'historique", "Le batch fournit tout, sauf la toute fin de la courbe : la tendance, le rythme de la semaine, les sources les plus risquées.", 8)
     for y in (350, 700):
         fr.evaluate(f"window.scrollTo({{top:{y},behavior:'smooth'}})")
         page.wait_for_timeout(5000)

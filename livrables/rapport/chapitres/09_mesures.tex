@@ -33,7 +33,7 @@ Le combiner divise le transfert par plus de vingt mille et ne gagne pourtant que
 
 Nous avons lancé \vLatAttaques attaques courtes et rapprochées, de cinq types. Le délai mesuré (figure~\ref{fig:latence}) part de l'émission du dernier événement qui a contribué au déclenchement et s'arrête à la première écriture de l'alerte. Sa médiane est de \vLatMediane~s, le 95\ieme~centile de \vLatQuatrevingtquinze~s et le 99\ieme de \vLatQuatrevingtdixneuf~s ; avec \vLatAlertes alertes, ce dernier n'est autre que la plus lente. L'essentiel est l'attente du prochain micro-lot et sa durée d'exécution.
 
-Ce chiffre flatte un peu le système, puisqu'il ne compte pas le temps nécessaire à l'attaque pour franchir le seuil. Mesuré depuis son tout premier événement, le délai médian est de \vLatDebut~s et le 95\ieme~centile de \vLatDebutHaut~s. Les attaques par credential stuffing sont écartées de ce second calcul : lancées à la suite, elles partagent la même clé, et l'alerte de la première vaut pour les suivantes. Sur les \vLatAttaques attaques, \vLatDetectees ont été détectées.
+Ce chiffre flatte un peu le système, puisqu'il ne compte pas le temps nécessaire à l'attaque pour franchir le seuil. Mesuré depuis son tout premier événement, le délai médian est de \vLatDebut~s et le 95\ieme~centile de \vLatDebutHaut~s. Les attaques par credential stuffing sont écartées de ce second calcul : lancées à la suite, elles partagent la même clé, et l'alerte de la première vaut pour les suivantes. Sur les \vLatAttaques attaques, \vLatDetectees ont été détectées. Dans la démonstration filmée, l'alerte est à l'écran \vDemoDelai~s après l'envoi de la commande (\fic{evidence/demo/journal.txt}).
 
 \section{Débit soutenable}\label{sec:debit}
 

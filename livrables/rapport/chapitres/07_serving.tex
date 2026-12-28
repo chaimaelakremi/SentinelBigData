@@ -80,7 +80,7 @@ Dans la vue \nom{Alertes} (figure~\ref{fig:alertes}), chaque incident est expliq
 \vspace{5mm}\includegraphics[width=.86\textwidth]{../../evidence/captures/historique.png}
 \caption{Vue \nom{Historique} : tendance, carte de chaleur par jour et heure, classements de risque.}\label{fig:historique}\end{figure}
 
-La vue \nom{Historique} (figure~\ref{fig:historique}) est entièrement servie par le batch. La carte de chaleur rend visible le rythme de la semaine, c'est-à-dire la normale elle-même. La vue \nom{Plateforme} (figure~\ref{fig:plateforme}) montre l'état de la machinerie : retard des jobs, âge du dernier batch, frontière, contrôles de qualité. Un outil de surveillance doit pouvoir dire quand il ne surveille plus.
+La vue \nom{Historique} (figure~\ref{fig:historique}) est servie par le batch, sauf les dernières heures de la courbe, au-delà de la frontière. La carte de chaleur rend visible le rythme de la semaine, c'est-à-dire la normale elle-même. La vue \nom{Plateforme} (figure~\ref{fig:plateforme}) montre l'état de la machinerie : retard des jobs, âge du dernier batch, frontière, contrôles de qualité. Un outil de surveillance doit pouvoir dire quand il ne surveille plus.
 
 \begin{figure}[ht]\centering\includegraphics[width=\textwidth]{../../evidence/captures/plateforme.png}
 \caption{Vue \nom{Plateforme}.}\label{fig:plateforme}\end{figure}

@@ -23,7 +23,10 @@ with sync_playwright() as p:
         if view == "alertes" and os.environ.get("HEURES"):
             page.select_option("#f-hours", os.environ["HEURES"])
             page.wait_for_timeout(1500)
-        page.screenshot(path=out / f"{view}{'-sombre' if theme else ''}{os.environ.get('TAG','')}.png", full_page=True)
+        # La capture s'arrête sous le dernier panneau, sans le fond vide d'une page courte.
+        bottom = page.evaluate("Math.max(...[...document.querySelectorAll('.panel')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect().bottom + scrollY))")
+        page.screenshot(path=out / f"{view}{'-sombre' if theme else ''}{os.environ.get('TAG','')}.png", full_page=True,
+                        clip={"x": 0, "y": 0, "width": w, "height": bottom + 24})
         print(view, theme, "largeur de page", page.evaluate("document.documentElement.scrollWidth"), "erreurs", errs)
         page.close()
     b.close()

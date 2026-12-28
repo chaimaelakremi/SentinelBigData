@@ -68,7 +68,7 @@ make attack SCENARIO=credential_stuffing DUREE=60
 
 **Attendu.** Le rythme de la semaine est visible ; les sources les plus risquées sont classées.
 
-**Dire.** Ici tout vient du batch. Cette carte, c'est la normale elle-même : la nuit, le week-end, les pointes. Et ce classement répond à une autre question que le direct : qui concentre le risque depuis un mois ? Certaines attaques n'apparaissent que là, comme l'attaque lente, invisible à la minute.
+**Dire.** Ici presque tout vient du batch ; seule la toute fin de la courbe, après la frontière, vient du speed. Cette carte, c'est la normale elle-même : la nuit, le week-end, les pointes. Et ce classement répond à une autre question que le direct : qui concentre le risque depuis un mois ? Certaines attaques n'apparaissent que là, comme l'attaque lente, invisible à la minute.
 
 **Secours.** Montrer la figure correspondante du rapport.
 
@@ -80,7 +80,7 @@ make attack SCENARIO=credential_stuffing DUREE=60
 make voyage
 ```
 
-**Attendu.** En 25 secondes environ, quatre blocs : la table saine, la même après une mise à jour sans filtre (tout est devenu **faible**), la version précédente encore lisible, la table réparée.
+**Attendu.** En 20 à 25 secondes, quatre blocs : la table saine, la même après une mise à jour sans filtre (tout est devenu **faible**), la version précédente encore lisible, la table réparée.
 
 **Dire, pendant l'exécution.** Quelqu'un lance une mise à jour sans filtre et efface la gravité de toutes les attaques. Avec de simples fichiers, il faudrait une sauvegarde. Iceberg garde les versions : on relit celle d'avant, puis on y revient en une commande.
 

@@ -62,7 +62,7 @@ Règles ou modèle & \vUnionP & \vUnionR & \vUnionF & \vUnionFP & \vUnionFN\\\bo
 Le tableau~\ref{tab:modele} donne un match nul. L'écart de F1 entre les deux est d'un millième, bien trop faible pour désigner un gagnant. Il cache cependant deux comportements différents, visibles sur la figure~\ref{fig:modele}.
 
 \begin{figure}[ht]\centering\includegraphics[width=\textwidth]{gen/modele.pdf}
-\caption{À gauche, précision et rappel du modèle selon le seuil, et position des règles. À droite, rappel par technique.}\label{fig:modele}\end{figure}
+\caption{À gauche, précision et rappel du modèle selon le seuil, et position des règles. À droite, rappel par technique ; quand les deux points se confondent, celui du modèle cache l'autre.}\label{fig:modele}\end{figure}
 
 Le modèle voit mieux l'attaque lente, minute après minute, là où la règle attend d'avoir assez de recul. Il est nettement moins bon sur le scan, le balayage et l'exfiltration. L'explication est dans les effectifs : le credential stuffing, qui mobilise des dizaines d'adresses, fournit \vModStuffing~\% des unités positives. Le modèle a appris ce qu'il a vu le plus, et \vModImportance~\% de l'importance de ses variables tient au seul taux d'échec. Les autres techniques n'ont pesé presque rien dans son apprentissage.
 

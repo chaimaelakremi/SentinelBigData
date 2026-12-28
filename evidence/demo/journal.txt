@@ -1,0 +1,32 @@
+[   0.8 s] Sentinel Lake : Démonstration réelle sur des données simulées : aucune attaque n'a lieu, ce sont des lignes de journal.
+[   8.9 s] en-tête du tableau de bord : Activité normale
+[   8.9 s] La situation normale : La bande claire est la normale apprise par le batch sur 60 jours. La courbe est le présent.
+[  20.9 s] La frontière : À gauche de la ligne, l'API lit la vue batch. À droite, la vue speed.
+[  30.9 s] $ make attack SCENARIO=credential_stuffing DUREE=60
+[  31.1 s]   Attaque simulée L-credential_stuffing-20261228T191831
+[  31.1 s]     scénario : credential_stuffing
+[  31.1 s]     source   : 192.0.2.143 (+62 autres)
+[  31.1 s]     cible    : authentification
+[  31.1 s]     début    : 2026-12-28T19:18:31.484Z   durée : 60 s   débit : 150/min
+[  42.4 s] alerte affichée 11.6 s après le lancement de la commande : 19 comptes différents en échec en une minute depuis 19 sources (seuil 15 comptes). Normale pour ce créneau : 0, écart de 13 σ.
+[  42.4 s] L'alerte : Elle est là 12 secondes après le lancement. Aucune adresse n'est suspecte seule : c'est l'ensemble qui dépasse la normale.
+[  91.5 s]   Terminé : 132 événements envoyés.
+[  91.8 s] La courbe : Le trafic est sorti de la bande du normal.
+[  98.9 s] L'explication : Chaque alerte dit ce qui a été vu, ce qui était attendu, et la règle qui a déclenché.
+[ 107.9 s] Le filtre : Une technique à la fois : les fenêtres successives d'une attaque font un seul incident.
+[ 114.9 s] L'historique : Tout vient ici du batch : la tendance, le rythme de la semaine, les sources les plus risquées.
+[ 133.5 s] Le voyage dans le temps : Une mise à jour sans filtre efface la gravité des attaques. Iceberg garde la version d'avant.
+[ 135.5 s] $ make voyage
+[ 152.6 s]   >> 1. Attaques par gravité, table saine
+[ 152.6 s]      critique : 31   élevée : 50   moyenne : 95
+[ 154.1 s]   >> 2. Erreur humaine : une mise à jour sans filtre
+[ 154.1 s]      faible : 176
+[ 154.4 s]   >> 3. La version précédente est toujours lisible (VERSION AS OF 1195929585079702270)
+[ 154.4 s]      critique : 31   élevée : 50   moyenne : 95
+[ 154.9 s]   >> 4. Après le retour en arrière
+[ 154.9 s]      critique : 31   élevée : 50   moyenne : 95
+[ 164.0 s] La plateforme : Délai des jobs, âge du dernier batch, contrôles de qualité : l'outil sait dire quand il ne surveille plus.
+[ 178.0 s] fin
+
+Note ajoutée après l'enregistrement. La légende affichée de 114 à 133 s disait que tout venait du batch : c'est inexact, les dernières heures de la courbe viennent du speed.
+Elle a été remplacée dans la vidéo par : Le batch fournit tout, sauf la toute fin de la courbe. Seul ce commentaire a changé ; l'écran filmé et les sorties de commandes sont intacts.

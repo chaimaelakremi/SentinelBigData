@@ -4,5 +4,5 @@ metier api:8000 up
 spark-master spark-master:8080 up 
 spark-streaming stream-bronze:4040 up 
 spark-streaming stream-speed:4040 up 
-spark-workers spark-worker-1:8080 up 
 spark-workers spark-worker-2:8080 up 
+spark-workers spark-worker-1:8080 up 

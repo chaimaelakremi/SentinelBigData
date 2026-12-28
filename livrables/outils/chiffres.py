@@ -173,6 +173,8 @@ def main() -> dict[str, tuple[str, str, str]]:
         put(f"Lat{n}", f"Événement vers alerte, {q} (s)", f, lambda q=q: js(f)["evenement_vers_alerte_s"][q], 2)
     put("LatAlertes", "Alertes mesurées", f, lambda: js(f)["alertes"])
     put("LatAttaques", "Attaques lancées pour la mesure", f, lambda: js(f)["attaques"])
+    put("DemoDelai", "Commande vers alerte, démonstration filmée (s)", "demo/journal.txt",
+        lambda: float(re.search(r"alerte affichée ([\d.]+) s", (EV / "demo/journal.txt").read_text())[1]), 1)
     put("LatDetectees", "Attaques détectées en direct", f, lambda: js(f)["attaques_detectees"])
     put("LatDebut", "Début d'attaque vers alerte, médiane (s)", f, lambda: js(f)["debut_attaque_vers_alerte_s"]["p50"], 1)
     put("LatDebutHaut", "Début d'attaque vers alerte, p95 (s)", f, lambda: js(f)["debut_attaque_vers_alerte_s"]["p95"], 1)
