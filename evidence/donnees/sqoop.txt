@@ -1,0 +1,17 @@
+Import Sqoop sur YARN, exécution planifiée du DAG sentinel_batch (journal de la tâche sqoop)
+[assets] 26/12/28 18:17:25 INFO impl.YarnClientImpl: Submitted application application_1798480997309_0006
+[assets] 26/12/28 18:17:45 INFO mapreduce.ImportJobBase: Retrieved 21 records.
+Command exited with return code 0
+[services] 26/12/28 18:17:27 INFO impl.YarnClientImpl: Submitted application application_1798480997309_0005
+[services] 26/12/28 18:17:43 INFO mapreduce.ImportJobBase: Retrieved 7 records.
+Task exited with return code 0
+[threat_intel] 26/12/28 18:17:22 INFO impl.YarnClientImpl: Submitted application application_1798480997309_0008
+[threat_intel] 26/12/28 18:17:39 INFO mapreduce.ImportJobBase: Retrieved 64 records.
+[users] 26/12/28 18:17:27 INFO impl.YarnClientImpl: Submitted application application_1798480997309_0007
+[users] 26/12/28 18:17:50 INFO mapreduce.ImportJobBase: Retrieved 5000 records.
+
+Lignes dans PostgreSQL, pour comparaison
+services : 7
+assets : 21
+users : 5000
+threat_intel : 64
