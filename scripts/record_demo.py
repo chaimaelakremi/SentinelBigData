@@ -1,7 +1,7 @@
 """Joue Guide_Demo.md sur la plateforme en marche et l'enregistre. Rien n'est simulé : le tableau de bord est le vrai,
 et le panneau du bas affiche la sortie réelle des commandes au fur et à mesure.
 
-  record_demo.py SORTIE.webm JOURNAL.txt      (Playwright et Chromium sur l'hôte)
+  record_demo.py SORTIE.webm JOURNAL.txt      (Playwright et Chromium sur l'hôte, puis `playwright install ffmpeg`)
 """
 import datetime as dt
 import html
@@ -22,7 +22,7 @@ PAGE = f"""<!doctype html><meta charset=utf-8><style>
 iframe{{border:0;width:{W / K:.0f}px;height:{TOP / K:.0f}px;transform:scale({K});transform-origin:0 0}}
 #bas{{position:absolute;top:{TOP}px;left:0;width:{W}px;height:{H - TOP}px;display:grid;grid-template-columns:640px 1fr;background:#12161d;border-top:2px solid #2b3340}}
 #dire{{padding:20px 28px;color:#fff;font-size:23px;line-height:1.35}}#dire b{{display:block;color:#7fb4f5;font-size:16px;margin-bottom:8px}}
-#term{{margin:14px 18px 14px 0;padding:12px 16px;background:#0b0e13;border-radius:6px;color:#d6dbe3;font:15px/1.45 'DejaVu Sans Mono',monospace;white-space:pre-wrap;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}}
+#term{{margin:14px 18px 14px 0;padding:8px 16px;background:#0b0e13;border-radius:6px;color:#d6dbe3;font:15px/1.37 'DejaVu Sans Mono',monospace;white-space:pre-wrap;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}}
 </style><iframe id=f src="http://localhost:18000/#direct"></iframe><div id=bas><div id=dire></div><div id=term></div></div>"""
 t0, log = time.time(), []
 
@@ -83,7 +83,7 @@ with sync_playwright() as p:
             return False
         return pump
 
-    page.wait_for_timeout(5000)
+    say("Sentinel Lake", "Démonstration réelle sur des données simulées : aucune attaque n'a lieu, ce sont des lignes de journal.", 8)
     note("en-tête du tableau de bord : " + fr.inner_text("#situation .txt"))
     say("La situation normale", "La bande claire est la normale apprise par le batch sur 60 jours. La courbe est le présent.", 12)
     say("La frontière", "À gauche de la ligne, l'API lit la vue batch. À droite, la vue speed.", 10)
@@ -101,8 +101,9 @@ with sync_playwright() as p:
     ok = pump(40, alerted)
     if not found:
         raise SystemExit("aucune alerte : la démonstration a échoué")
-    note(f"alerte affichée {(dt.datetime.now(dt.timezone.utc) - start).total_seconds():.1f} s après le lancement de la commande : {found['explication']}")
-    say("L'alerte", "Elle est arrivée en quelques secondes. Aucune adresse n'est suspecte seule : c'est l'ensemble qui dépasse la normale.", 14)
+    delay = (dt.datetime.now(dt.timezone.utc) - start).total_seconds()
+    note(f"alerte affichée {delay:.1f} s après le lancement de la commande : {found['explication']}")
+    say("L'alerte", f"Elle est là {delay:.0f} secondes après le lancement. Aucune adresse n'est suspecte seule : c'est l'ensemble qui dépasse la normale.", 14)
     pump(50)
     page.screenshot(path=str(OUT.parent / "_demo_attaque.png"))
     say("La courbe", "Le trafic est sorti de la bande du normal.", 7)

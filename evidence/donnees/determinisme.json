@@ -1,1 +1,12 @@
-{"test":"generation deterministe","empreinte_1":"d634535d6df9d45fbd60f4553b05a1a3","empreinte_2":"d634535d6df9d45fbd60f4553b05a1a3","identique":true}
+{
+  "fichiers_compares": 539,
+  "differents": 0,
+  "octets": 1216135359,
+  "processus": [
+    8,
+    4
+  ],
+  "empreinte_en_service": "7d7d26921172d30fd88d70f0489647d7",
+  "empreinte_regeneree": "7d7d26921172d30fd88d70f0489647d7",
+  "identique": true
+}

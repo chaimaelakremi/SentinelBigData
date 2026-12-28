@@ -17,6 +17,8 @@ Total & & \vLignesBrutes & \vMoBruts\\\bottomrule
 
 Avec \vGoBruts~Go, on dépasse plus de dix fois le minimum demandé. Nous n'avons pas cherché à aller au-delà : le volume suffit à rendre visibles les effets de format et de partitionnement, et un historique plus gros aurait surtout allongé chaque essai.
 
+Le générateur part d'une graine fixe. Nous avons régénéré tout l'historique avec deux fois moins de processus : les \vDetermFichiers fichiers obtenus sont identiques aux premiers, octet pour octet (\fic{evidence/donnees/determinisme.json}). À date de fin égale, on peut donc effacer la plateforme, la reconstruire et retrouver les mêmes données. Graine, durée et volume se règlent dans \fic{.env}.
+
 \section{Un trafic normal crédible}
 
 La valeur de tout ce qui suit dépend de la qualité de ce trafic. S'il était uniforme, n'importe quel seuil détecterait les attaques. Le générateur suit donc un profil horaire tunisien, avec un creux vers trois heures du matin et des pointes en fin de matinée et en soirée, un effet de jour de semaine, et une popularité des pages et des clients en loi de Zipf : quelques-uns concentrent l'essentiel, la longue traîne se partage le reste.

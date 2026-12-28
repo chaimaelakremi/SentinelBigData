@@ -133,7 +133,7 @@ Notre fil conducteur est une seule question, et chaque choix technique y répond
 s = slide("Un pic de trafic : attaque ou promotion réussie ?", f"""Durée : 1 minute.
 Voici le problème. Le trafic triple en quelques minutes. Est-ce une attaque, ou une campagne commerciale qui marche ?
 Pour répondre il faut deux choses contradictoires. Savoir ce qui est normal pour ce service, ce jour et cette heure : cela demande des semaines d'historique. Et décider tout de suite : prévenir le lendemain qu'une base a été copiée ne sert à rien.
-Dans nos données, il y a {V['PicsNb']} vraies campagnes commerciales, placées exprès pour nous piéger. Retenez-les, j'y reviens dans les résultats.""")
+Dans nos données, il y a {V['PicsNb']} campagnes commerciales légitimes, placées exprès pour nous piéger. Retenez-les, j'y reviens dans les résultats.""")
 for x, k, h, d in ((.7, "b", "Se souvenir", "Des semaines de données pour connaître la normale de chaque service, chaque jour, chaque heure"),
                    (6.85, "s", "Décider", "Quelques secondes entre l'événement suspect et l'alerte, sinon l'alerte arrive trop tard")):
     b = box(s, x, 2.0, 5.75, 3.0, "", k)

@@ -1,4 +1,4 @@
-"""Captures réelles du tableau de bord. capture.py SORTIE vue[:theme] ..."""
+"""Captures réelles du tableau de bord. capture.py SORTIE vue[:theme] ...   HEURES=1 limite la vue Alertes à la dernière heure."""
 import os
 import sys
 from pathlib import Path
@@ -20,6 +20,9 @@ with sync_playwright() as p:
             page.add_init_script("localStorage.theme='dark'")
         page.goto(f"{base}/#{view}")
         page.wait_for_timeout(4500)
+        if view == "alertes" and os.environ.get("HEURES"):
+            page.select_option("#f-hours", os.environ["HEURES"])
+            page.wait_for_timeout(1500)
         page.screenshot(path=out / f"{view}{'-sombre' if theme else ''}{os.environ.get('TAG','')}.png", full_page=True)
         print(view, theme, "largeur de page", page.evaluate("document.documentElement.scrollWidth"), "erreurs", errs)
         page.close()

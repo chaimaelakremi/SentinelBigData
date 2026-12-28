@@ -11,7 +11,7 @@ good = s.sql(f"SELECT snapshot_id FROM {T}.snapshots").first()[0]
 
 def show(title: str, version: str = "") -> list:
     rows = s.sql(f"SELECT severity, count(*) AS n FROM {T} {version} GROUP BY 1 ORDER BY 1").collect()
-    print(f"\n>> {title}\n   " + "   ".join(f"{r.severity} : {r.n}" for r in rows), flush=True)
+    print(f"\n>> {title}\n   " + "   ".join(f"{r.severity.replace('elevee', 'élevée')} : {r.n}" for r in rows), flush=True)
     return rows
 
 

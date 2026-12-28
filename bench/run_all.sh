@@ -6,6 +6,7 @@ rc=0
 go() { local n=$1; shift; echo "== $n"; local t=$SECONDS; "$@" || { rc=1; echo "ECHEC $n"; }; echo "== $n : $((SECONDS-t)) s"; }
 want() { [ ${#SEL[@]} -eq 0 ] && return 0; for s in "${SEL[@]}"; do [ "$s" = "$1" ] && return 0; done; return 1; }
 SEL=("$@")
+want determinisme && go determinisme bash bench/determinisme.sh
 want blocage    && go blocage    bash bench/quality_gate.sh
 want resilience && go resilience python3 bench/resilience.py stream broker cassandra worker lot
 want latence    && go latence    python3 bench/latency.py 30

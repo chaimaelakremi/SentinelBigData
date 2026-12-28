@@ -71,6 +71,8 @@ def main() -> dict[str, tuple[str, str, str]]:
     put("LignesBrutes", "Lignes brutes", f, lambda: tot("lines"))
     put("MillionsLignes", "Lignes brutes (millions)", f, lambda: tot("lines") / 1e6, 1)
     put("FichiersBruts", "Fichiers bruts", f, lambda: m["files"])
+    put("DetermFichiers", "Fichiers identiques après régénération", "donnees/determinisme.json",
+        lambda: (d := js("donnees/determinisme.json"))["fichiers_compares"] - d["differents"])
     put("NbAttaques", "Attaques simulées dans l'historique", f, lambda: m["attacks"])
     put("EvtAttaques", "Événements d'attaque", f, lambda: m["attack_events"])
     put("PartAttaques", "Part des événements d'attaque (%)", f, lambda: 100 * m["attack_events"] / tot("events"), 2)
