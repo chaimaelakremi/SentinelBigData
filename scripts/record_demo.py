@@ -36,10 +36,10 @@ with sync_playwright() as p:
     tmp = OUT.parent / "video_brute"
     ctx = b.new_context(viewport={"width": W, "height": H}, record_video_dir=str(tmp), record_video_size={"width": W, "height": H})
     page = ctx.new_page()
-    host = OUT.parent / "_demo.html"
-    host.write_text(PAGE)
-    page.goto(host.as_uri())
-    fr = next(f for f in page.frames if "18000" in f.url)
+    # Même origine que le tableau de bord : un cadre d'une autre origine n'aurait pas accès au stockage du navigateur.
+    page.route("**/_demo", lambda r: r.fulfill(body=PAGE, content_type="text/html"))
+    page.goto("http://localhost:18000/_demo")
+    fr = page.query_selector("#f").content_frame()
     lines: list[str] = []
 
     def say(when: str, text: str, wait: float) -> None:
@@ -98,12 +98,12 @@ with sync_playwright() as p:
     pump(50)
     page.screenshot(path=str(OUT.parent / "_demo_attaque.png"))
     say("La courbe", "Le trafic est sorti de la bande du normal.", 7)
-    fr.evaluate("location.hash='#alertes'")
+    fr.click("#t-alertes")
     say("L'explication", "Chaque alerte dit ce qui a été vu, ce qui était attendu, et la règle qui a déclenché.", 9)
     fr.select_option("#f-rule", "credential_stuffing")
     say("Le filtre", "Une technique à la fois : les fenêtres successives d'une attaque font un seul incident.", 7)
     fr.select_option("#f-rule", "")
-    fr.evaluate("location.hash='#historique'")
+    fr.click("#t-historique")
     say("L'historique", "Tout vient ici du batch : la tendance, le rythme de la semaine, les sources les plus risquées.", 8)
     for y in (350, 700):
         fr.evaluate(f"window.scrollTo({{top:{y},behavior:'smooth'}})")
@@ -113,7 +113,8 @@ with sync_playwright() as p:
     pump = run("make voyage", lambda l: l.startswith((">>", "   ")))
     pump(120)
     page.wait_for_timeout(9000)
-    fr.evaluate("window.scrollTo(0,0);location.hash='#plateforme'")
+    fr.evaluate("window.scrollTo(0,0)")
+    fr.click("#t-plateforme")
     say("La plateforme", "Délai des jobs, âge du dernier batch, contrôles de qualité : l'outil sait dire quand il ne surveille plus.", 14)
     note("fin")
     video = page.video
@@ -121,4 +122,3 @@ with sync_playwright() as p:
     Path(video.path()).replace(OUT)
     b.close()
 LOG.write_text("\n".join(log) + "\n")
-host.unlink()

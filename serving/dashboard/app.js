@@ -133,10 +133,13 @@ $('#service').onchange = () => { connect(); refresh(); };
 for (const id of ['#f-hours', '#f-rule', '#f-sev', '#h-days']) $(id).onchange = refresh;
 let timer; $('#f-text').oninput = () => { clearTimeout(timer); timer = setTimeout(refresh, 250); };
 document.querySelectorAll('.seg button').forEach((b) => b.onclick = () => { kind = b.dataset.kind; document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', x === b)); loadRisk().catch((e) => fail(e.message)); });
-$('#theme').onclick = () => { const dark = document.documentElement.dataset.theme !== 'dark'; document.documentElement.dataset.theme = dark ? 'dark' : 'light'; $('#theme').textContent = dark ? 'Clair' : 'Sombre'; localStorage.theme = dark ? 'dark' : 'light'; refresh(); };
-if (localStorage.theme === 'dark') { document.documentElement.dataset.theme = 'dark'; $('#theme').textContent = 'Clair'; }
+// Certains navigateurs refusent le stockage local : le thème n'est alors pas retenu, et le reste fonctionne.
+const theme = (v) => { try { return v ? localStorage.theme = v : localStorage.theme; } catch { return v; } };
+$('#theme').onclick = () => { const dark = document.documentElement.dataset.theme !== 'dark'; document.documentElement.dataset.theme = dark ? 'dark' : 'light'; $('#theme').textContent = dark ? 'Clair' : 'Sombre'; theme(dark ? 'dark' : 'light'); refresh(); };
+if (theme() === 'dark') { document.documentElement.dataset.theme = 'dark'; $('#theme').textContent = 'Clair'; }
 $('#direct details').ontoggle = refresh;
 window.addEventListener('resize', () => Object.values(charts).forEach((c) => c.resize()));
+window.addEventListener('hashchange', () => show(location.hash.slice(1)));
 setInterval(() => $('#clock').textContent = hms.format(Date.now()), 1000);
 setInterval(() => ['alertes', 'plateforme'].includes(tab) && refresh(), 5000); setInterval(() => tab === 'historique' && refresh(), 60000);
 document.fonts.ready.then(() => { show(location.hash.slice(1)); connect(); });

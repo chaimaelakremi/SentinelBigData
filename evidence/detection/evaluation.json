@@ -14,7 +14,7 @@
         "fenetres_justes": 231,
         "precision": 1.0,
         "f1": 1.0,
-        "delai_median_s": 0.6,
+        "avant_premiere_fenetre_s": 0.6,
         "manquees": []
       },
       "credential_stuffing": {
@@ -25,7 +25,7 @@
         "fenetres_justes": 338,
         "precision": 1.0,
         "f1": 1.0,
-        "delai_median_s": 0.6,
+        "avant_premiere_fenetre_s": 0.6,
         "manquees": []
       },
       "scan_ports": {
@@ -36,7 +36,7 @@
         "fenetres_justes": 90,
         "precision": 0.647,
         "f1": 0.765,
-        "delai_median_s": 1.6,
+        "avant_premiere_fenetre_s": 1.6,
         "manquees": [
           {
             "id": "H-scan_ports-01",
@@ -53,7 +53,7 @@
         "fenetres_justes": 163,
         "precision": 1.0,
         "f1": 1.0,
-        "delai_median_s": 1.0,
+        "avant_premiere_fenetre_s": 1.0,
         "manquees": []
       },
       "exfiltration": {
@@ -64,7 +64,7 @@
         "fenetres_justes": 296,
         "precision": 1.0,
         "f1": 1.0,
-        "delai_median_s": 6.8,
+        "avant_premiere_fenetre_s": 6.8,
         "manquees": []
       },
       "attaque_lente": {
@@ -75,7 +75,7 @@
         "fenetres_justes": 30,
         "precision": 1.0,
         "f1": 1.0,
-        "delai_median_s": 176.7,
+        "avant_premiere_fenetre_s": 176.7,
         "manquees": []
       },
       "ecart_normale": {
@@ -111,7 +111,7 @@
         "fenetres_justes": 71,
         "precision": 1.0,
         "f1": 1.0,
-        "delai_median_s": 0.6,
+        "avant_premiere_fenetre_s": 0.6,
         "manquees": []
       },
       "credential_stuffing": {
@@ -122,7 +122,7 @@
         "fenetres_justes": 121,
         "precision": 1.0,
         "f1": 1.0,
-        "delai_median_s": 0.6,
+        "avant_premiere_fenetre_s": 0.6,
         "manquees": []
       },
       "scan_ports": {
@@ -133,7 +133,7 @@
         "fenetres_justes": 29,
         "precision": 0.644,
         "f1": 0.784,
-        "delai_median_s": 6.8,
+        "avant_premiere_fenetre_s": 6.8,
         "manquees": []
       },
       "balayage_web": {
@@ -144,7 +144,7 @@
         "fenetres_justes": 47,
         "precision": 1.0,
         "f1": 1.0,
-        "delai_median_s": 2.0,
+        "avant_premiere_fenetre_s": 2.0,
         "manquees": []
       },
       "exfiltration": {
@@ -155,7 +155,7 @@
         "fenetres_justes": 121,
         "precision": 1.0,
         "f1": 1.0,
-        "delai_median_s": 3.3,
+        "avant_premiere_fenetre_s": 3.3,
         "manquees": []
       },
       "attaque_lente": {
@@ -166,7 +166,7 @@
         "fenetres_justes": 10,
         "precision": 1.0,
         "f1": 1.0,
-        "delai_median_s": 698.3,
+        "avant_premiere_fenetre_s": 698.3,
         "manquees": []
       },
       "ecart_normale": {
@@ -225,36 +225,36 @@
         "regles": 1.0,
         "modele": 1.0
       },
-      "scan_ports": {
-        "unites": 12,
-        "regles": 0.833,
-        "modele": 0.333
+      "balayage_web": {
+        "unites": 19,
+        "regles": 0.947,
+        "modele": 0.579
       },
       "attaque_lente": {
         "unites": 506,
         "regles": 0.913,
         "modele": 0.97
       },
+      "scan_ports": {
+        "unites": 12,
+        "regles": 0.833,
+        "modele": 0.333
+      },
       "exfiltration": {
         "unites": 30,
         "regles": 0.967,
         "modele": 0.667
-      },
-      "balayage_web": {
-        "unites": 19,
-        "regles": 0.947,
-        "modele": 0.579
       }
     },
     "importance": {
       "taux_echec": 0.9127,
       "echecs_service": 0.0325,
       "echecs_6h": 0.0275,
-      "n": 0.0198,
+      "n": 0.0195,
       "injections": 0.0025,
       "octets_sortants": 0.0017,
+      "erreurs4xx": 0.0014,
       "ports": 0.001,
-      "erreurs4xx": 0.001,
       "cibles": 0.0009,
       "echecs": 0.0003,
       "comptes": 0.0,
