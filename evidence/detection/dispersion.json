@@ -1,0 +1,54 @@
+{
+  "covered_until": "2026-12-28T15:00:00",
+  "sans_troisieme_quartile": {
+    "fenetres": {
+      "credential_stuffing": 338,
+      "ecart_normale": 784,
+      "exfiltration": 1680
+    },
+    "attaques": {
+      "credential_stuffing": 15,
+      "ecart_normale": 84,
+      "exfiltration": 76
+    },
+    "exfiltrations_par_source": {
+      "10.20.7.11": 62,
+      "10.20.3.11": 2,
+      "10.20.3.12": 2,
+      "10.20.4.11": 2,
+      "10.20.6.11": 2,
+      "10.20.1.11": 1,
+      "10.20.1.13": 1,
+      "10.20.2.13": 1,
+      "10.20.4.12": 1,
+      "10.20.5.11": 1,
+      "10.20.5.12": 1
+    }
+  },
+  "version_retenue": {
+    "fenetres": {
+      "credential_stuffing": 338,
+      "ecart_normale": 697,
+      "exfiltration": 296
+    },
+    "attaques": {
+      "credential_stuffing": 15,
+      "ecart_normale": 64,
+      "exfiltration": 15
+    },
+    "exfiltrations_par_source": {
+      "10.20.3.11": 2,
+      "10.20.3.12": 2,
+      "10.20.4.11": 2,
+      "10.20.6.11": 2,
+      "10.20.1.11": 1,
+      "10.20.1.13": 1,
+      "10.20.2.13": 1,
+      "10.20.4.12": 1,
+      "10.20.5.11": 1,
+      "10.20.5.12": 1,
+      "10.20.7.11": 1
+    }
+  },
+  "exfiltrations_supprimees": 61
+}

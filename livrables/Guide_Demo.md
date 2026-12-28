@@ -58,7 +58,7 @@ make attack SCENARIO=credential_stuffing DUREE=60
 
 **Dire.** Une alerte qui n'explique rien oblige à refaire l'enquête. Celle-ci donne ce qui a été vu, ce qui était attendu et la règle qui a déclenché. Et vingt minutes d'attaque font un incident, pas vingt lignes.
 
-**Secours.** Si la liste est vide, élargir la période à 24 heures.
+**Secours.** Si la liste est vide, effacer les filtres, puis élargir la période à 7 jours.
 
 ### 5:00 à 6:30. Le retour à l'historique
 
