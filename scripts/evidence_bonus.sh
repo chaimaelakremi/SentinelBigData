@@ -7,8 +7,10 @@ AF() { docker exec sl-airflow airflow "$@" 2>/dev/null; }
 case $1 in
 airflow)
   docker compose --profile core --profile orchestration up -d --wait airflow resourcemanager nodemanager 2>&1 | tail -1
-  RUN=manuel_$(date -u +%Y%m%dT%H%M%S)
-  AF dags unpause sentinel_batch >/dev/null; AF dags trigger -r "$RUN" sentinel_batch >/dev/null
+  # Réactiver le DAG lance l'exécution de la nuit passée si elle n'a pas encore eu lieu. Sinon, on en demande une.
+  AF dags unpause sentinel_batch >/dev/null; sleep 10
+  RUN=$(AF dags list-runs -d sentinel_batch -o plain | awk '$3 == "running" || $3 == "queued" {print $2; exit}')
+  [ -n "$RUN" ] || { RUN=manuel_$(date -u +%Y%m%dT%H%M%S); AF dags trigger -r "$RUN" sentinel_batch >/dev/null; }
   for _ in $(seq 180); do
     S=$(AF dags list-runs -d sentinel_batch -o plain | grep "$RUN" | awk '{print $3}'); [[ $S == success || $S == failed ]] && break; sleep 5
   done

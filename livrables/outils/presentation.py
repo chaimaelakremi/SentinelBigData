@@ -142,7 +142,7 @@ for x, k, h, d in ((.7, "b", "Se souvenir", "Des semaines de données pour conna
 text(s, .7, 5.55, 11.9, 1.0, "Un seuil fixe, rapide mais sans mémoire, prend une promotion pour une attaque. Un batch seul prévient le lendemain.", 20, "muted")
 
 # 3. Architecture
-s = slide("Deux chemins, reliés à deux endroits", """Durée : 1 minute 30.
+s = slide("Deux chemins, reliés à deux endroits", """Durée : 1 minute 15.
 En bleu, le batch. Les fichiers et les référentiels importés par Sqoop vont dans HDFS, puis dans les trois couches Iceberg : Bronze garde tout, Silver nettoie, Gold calcule.
 En orange, le temps réel. Le producteur envoie dans Kafka, Spark Structured Streaming lit, écrit dans Bronze et, pour les agrégats et les alertes, dans Cassandra.
 Les deux chemins se rejoignent à deux endroits. D'abord la flèche en pointillés : Gold donne au streaming la référence du normal. Sans batch, le streaming n'aurait que des seuils fixes. Ensuite l'API, qui choisit pour chaque minute quelle vue croire.""")
@@ -193,7 +193,7 @@ for x, h, d in ((.7, "Pièges légitimes", "Campagnes commerciales, centre d'app
     text(s, x + .35, 5.0, 5.1, 1.2, d, 17, "muted")
 
 # 6. Batch
-s = slide("Aucune ligne ne disparaît sans être comptée", f"""Durée : 1 minute 15.
+s = slide("Aucune ligne ne disparaît sans être comptée", f"""Durée : 1 minute.
 Bronze garde la ligne telle quelle. Silver la type, la nettoie, et supprime les doublons par un MERGE sur l'identifiant : relancer le même lot ne change rien, un test le prouve. Ce qui est illisible va en quarantaine avec un motif.
 Les nombres tombent juste : {V['SilverLignes']} acceptées, plus {V['QuarLignes']} en quarantaine, plus {V['DoublonsEcartes']} doublons, redonnent exactement le total. Et ce sont exactement les défauts injectés.
 Pour ne pas nous croire sur parole, un job MapReduce en Java, qui ne partage aucun code avec Spark, recompte les fichiers bruts. Sur {V['RapCles']} couples source et jour : {V['RapEcarts']} écart.
@@ -219,7 +219,7 @@ text(s, 8.25, 2.2, 4.05, .5, "Ce que la sauvegarde nous a appris", 19, bold=True
 text(s, 8.25, 3.0, 4.05, 3.0, ["25 minutes d'activité par heure, donc une médiane nulle", f"{V['ExfSansQuartile']} exfiltrations annoncées, contre {V['ExfRetenue']} après correction", "Correction : tenir compte du troisième quartile"], 18, "muted")
 
 # 8. Speed
-s = slide("Le streaming : une seule agrégation pour six règles", f"""Durée : 1 minute 15.
+s = slide("Le streaming : une seule agrégation pour six règles", f"""Durée : 1 minute.
 Six requêtes pour six règles liraient Kafka six fois. Nous transformons chaque événement en signaux : une règle, une clé, une valeur. Une agrégation unique par minute suffit pour toutes les règles. La septième, l'attaque lente, est réservée au batch.
 Sur les garanties, soyons précis. De Kafka vers Iceberg, nous sommes exactly-once : le checkpoint fixe les messages lus, et Iceberg valide de façon atomique. De Kafka vers Cassandra, c'est au moins une fois, rendu sans effet parce que nous écrivons des valeurs absolues, jamais des additions.
 Nous l'avons vérifié en effaçant les vues et en rejouant tout le flux : {V['RejeuEvt']} événements avant, {V['RejeuEvt']} après.""")
@@ -260,7 +260,7 @@ Si la démonstration ne démarre pas, lancer livrables/Demo.mp4.""")
 picture(s, CAP / "direct.png", .7, 1.3, 11.9, 5.6)
 
 # 11. Détection
-s = slide(f"{V['DetTrouvees']} attaques sur {V['NbAttaques']}, aucune promotion signalée", f"""Durée : 1 minute 30.
+s = slide(f"{V['DetTrouvees']} attaques sur {V['NbAttaques']}, aucune promotion signalée", f"""Durée : 1 minute 15.
 Les règles trouvent {V['DetTrouvees']} attaques sur {V['NbAttaques']}, avec une précision de {V['DetPrecision']}. La seule manquée est un scan très lent, sous le seuil.
 Le point faible se voit : la précision du scan de ports est de {V['ScanPrecision']}. C'est l'inventaire réseau du lundi, un vrai scan, mais légitime. Nous aurions pu l'exclure et afficher un score presque parfait. Nous l'avons laissé, car cette exception aurait été écrite en connaissant la réponse.
 À droite, la réponse à la question du début. Un détecteur qui ne regarde que le volume alerte à tort pendant {V['PicsNaif']} minutes de campagne. Le nôtre, {V['PicsNous']}, parce qu'il regarde aussi le taux d'erreur.

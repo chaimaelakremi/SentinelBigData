@@ -4,14 +4,15 @@ Durée : 9 minutes. Une personne parle, une autre manipule. Écran partagé en d
 
 ## Avant d'entrer dans la salle
 
-Compter 5 minutes si les données existent déjà, 15 si elles ont plus de 12 heures (toute la reconstruction a pris moins de dix minutes, `evidence/depuis_zero.txt`).
+Compter 10 minutes si les données existent déjà, 15 si elles ont plus de 12 heures.
 
 ```bash
 cd sentinel-lake
 make demo          # démarre tout, puis affiche l'état
+make batch         # environ 4 minutes : ramène la frontière dans la dernière heure affichée
 ```
 
-Si l'historique a plus de 12 heures, régénérer (sinon un trou apparaît dans les courbes) :
+Si l'historique a plus de 12 heures, tout régénérer, sinon un trou apparaît dans les courbes. La séquence a pris moins de dix minutes (`evidence/depuis_zero.txt`) :
 
 ```bash
 make clean && make up && make seed && make batch && make stream
@@ -20,7 +21,7 @@ make clean && make up && make seed && make batch && make stream
 Vérifier avant de commencer :
 
 - `make status` : tous les services sont `healthy` ou `Up`, et `covered_until` affiche une date
-- <http://localhost:18000> affiche une courbe, et la pastille du flux est verte
+- <http://localhost:18000> affiche une courbe coupée par une ligne verticale marquée Frontière, et la pastille du flux est verte
 - fermer les autres applications : la plateforme demande environ 16 Go de mémoire
 - ouvrir `Demo.mp4` dans un onglet, au cas où
 
