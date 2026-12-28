@@ -1,0 +1,38 @@
+# Seuils fixés a priori, avant toute évaluation contre la vérité terrain.
+fenetre: "1 minute"
+regles:
+  force_brute:
+    libelle: Force brute sur un compte
+    gravite: elevee
+    min_echecs: 8                 # échecs par minute pour un couple (source, compte)
+  credential_stuffing:
+    libelle: Credential stuffing distribué
+    gravite: critique
+    min_comptes: 15               # comptes distincts en échec par minute
+    min_sources: 8                # adresses distinctes
+    ecart_min: 6                  # écart robuste à la normale des échecs du service
+  scan_ports:
+    libelle: Scan de ports
+    gravite: moyenne
+    min_ports: 15                 # couples (serveur, port) distincts refusés par minute
+  balayage_web:
+    libelle: Balayage d'URL et motifs d'injection
+    gravite: elevee
+    min_erreurs: 15               # réponses 4xx par minute pour une source
+    min_injections: 3
+  exfiltration:
+    libelle: Exfiltration de données
+    gravite: critique
+    min_octets: 50000000          # par minute, d'un serveur vers une adresse externe
+    ecart_min: 6
+  ecart_normale:
+    libelle: Écart à la normale avec erreurs
+    gravite: moyenne
+    ecart_min: 6                  # écart robuste du volume
+    min_taux_erreur: 0.25         # un pic sain garde un taux d'erreur normal
+  attaque_lente:                  # couche batch uniquement : exige des heures d'historique
+    libelle: Attaque lente sous les seuils
+    gravite: elevee
+    fenetre: "6 hours"
+    min_echecs: 30
+    min_taux_echec: 0.9

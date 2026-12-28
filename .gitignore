@@ -1,0 +1,15 @@
+.env
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
+mapreduce/target/
+.venv/
+*.aux
+*.log
+!evidence/**/*.log
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+livrables/Code_Source.zip

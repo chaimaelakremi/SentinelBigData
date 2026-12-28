@@ -1,0 +1,4 @@
+*
+!mapreduce/pom.xml
+!mapreduce/src
+!infra/airflow

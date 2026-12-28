@@ -1,0 +1,57 @@
+{
+  "seed": 20262027,
+  "days": 60,
+  "scale": 1.0,
+  "start": "2026-10-29T00:00:00.000Z",
+  "end": "2026-12-28T15:00:00.000Z",
+  "files": 536,
+  "bytes": 1212208996,
+  "bytes_by_source": {
+    "web_access": 686769727,
+    "auth_events": 292120076,
+    "network_flows": 233319193
+  },
+  "totals": {
+    "web_access": {
+      "events": 2696551,
+      "lines": 2723709,
+      "malformee": 5445,
+      "horodatage_invalide": 8047,
+      "champ_manquant": 13672,
+      "casse": 27228,
+      "doublon": 27158,
+      "retard": 53198
+    },
+    "auth_events": {
+      "events": 774415,
+      "lines": 782072,
+      "malformee": 1602,
+      "horodatage_invalide": 2327,
+      "champ_manquant": 3859,
+      "casse": 7924,
+      "doublon": 7657,
+      "retard": 15260
+    },
+    "network_flows": {
+      "events": 1880705,
+      "lines": 1899758,
+      "malformee": 3957,
+      "horodatage_invalide": 5576,
+      "champ_manquant": 9192,
+      "casse": 18852,
+      "doublon": 19053,
+      "retard": 37451
+    }
+  },
+  "attacks": 90,
+  "attack_events": 56806,
+  "defect_rates": {
+    "malformee": 0.002,
+    "horodatage_invalide": 0.003,
+    "champ_manquant": 0.005,
+    "casse": 0.01,
+    "doublon": 0.01,
+    "retard": 0.02
+  },
+  "generation_seconds": 18.7
+}

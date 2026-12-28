@@ -1,0 +1,518 @@
+# Sentinel Lake : plateforme Lakehouse + Lambda.
+# Profils : core (batch), speed (Kafka et streaming), serving (Cassandra, API),
+#           orchestration (Airflow), monitoring (Prometheus, Grafana).
+name: sentinel-lake
+
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "2"}
+
+x-spark: &spark
+  image: sentinel-lake/spark:1.0
+  user: root
+  networks: [sentinel]
+  logging: *logging
+  volumes: &spark-volumes
+    - ./:/app
+    - ./infra/hadoop/conf:/opt/hadoop-conf:ro
+    - ./infra/spark/conf:/opt/spark/conf:ro
+  environment: &spark-env
+    HADOOP_USER_NAME: root
+    PYTHONDONTWRITEBYTECODE: "1"
+    HOST_UID: ${HOST_UID:-1000}
+    HOST_GID: ${HOST_GID:-1000}
+    POSTGRES_USER: ${POSTGRES_USER}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    SPARK_NO_DAEMONIZE: "1"
+
+x-kafka-env: &kafka-env
+  CLUSTER_ID: c2VudGluZWwtbGFrZS0wMQ
+  KAFKA_PROCESS_ROLES: broker,controller
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+  KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+  KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+  KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-1:9093,2@kafka-2:9093,3@kafka-3:9093
+  KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:9094,CONTROLLER://:9093
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+  KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+  KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+  KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+  KAFKA_MIN_INSYNC_REPLICAS: 2
+  KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+  KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+  KAFKA_LOG_RETENTION_HOURS: 72
+  KAFKA_LOG_DIRS: /var/lib/kafka/data
+  KAFKA_HEAP_OPTS: -Xms384m -Xmx384m
+
+x-kafka: &kafka
+  image: apache/kafka:3.8.0
+  profiles: [speed]
+  networks: [sentinel]
+  logging: *logging
+  mem_limit: 900m
+  stop_grace_period: 30s
+  healthcheck:
+    test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+    interval: 15s
+    timeout: 12s
+    retries: 12
+    start_period: 20s
+
+networks:
+  sentinel:
+    name: sentinel-lake-net
+
+volumes:
+  namenode:
+  datanode:
+  postgres:
+  kafka1:
+  kafka2:
+  kafka3:
+  cassandra:
+  prometheus:
+  grafana:
+
+services:
+  # ------------------------------------------------------------------ core
+  namenode:
+    image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+    container_name: sl-namenode
+    hostname: namenode
+    profiles: [core]
+    networks: [sentinel]
+    logging: *logging
+    mem_limit: 1g
+    environment:
+      CLUSTER_NAME: sentinel
+      HADOOP_CONF_DIR: /opt/hadoop-conf
+      HADOOP_HEAPSIZE_MAX: 512m
+    volumes:
+      - namenode:/hadoop/dfs/name
+      - ./infra/hadoop/conf:/opt/hadoop-conf:ro
+    ports: ["127.0.0.1:${PORT_NAMENODE}:9870"]
+    healthcheck:
+      # Sain seulement quand le mode sans échec est quitté : avant, HDFS refuse les écritures.
+      test: ["CMD-SHELL", "hdfs --config /opt/hadoop-conf dfsadmin -safemode get | grep -q OFF"]
+      interval: 10s
+      timeout: 15s
+      retries: 20
+      start_period: 15s
+
+  datanode:
+    image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
+    container_name: sl-datanode
+    hostname: datanode
+    profiles: [core]
+    networks: [sentinel]
+    logging: *logging
+    mem_limit: 1g
+    environment:
+      HADOOP_CONF_DIR: /opt/hadoop-conf
+      SERVICE_PRECONDITION: "namenode:9870"
+      HADOOP_HEAPSIZE_MAX: 512m
+    volumes:
+      - datanode:/hadoop/dfs/data
+      - ./infra/hadoop/conf:/opt/hadoop-conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9864/ >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  resourcemanager:
+    image: bde2020/hadoop-resourcemanager:2.0.0-hadoop3.2.1-java8
+    container_name: sl-resourcemanager
+    hostname: resourcemanager
+    profiles: [core]
+    networks: [sentinel]
+    logging: *logging
+    mem_limit: 1g
+    environment:
+      HADOOP_CONF_DIR: /opt/hadoop-conf
+      HADOOP_HEAPSIZE_MAX: 512m
+    volumes: ["./infra/hadoop/conf:/opt/hadoop-conf:ro"]
+    ports: ["127.0.0.1:${PORT_YARN}:8088"]
+    depends_on:
+      namenode: {condition: service_healthy}
+      datanode: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://resourcemanager:8088/ws/v1/cluster/info >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  nodemanager:
+    image: bde2020/hadoop-nodemanager:2.0.0-hadoop3.2.1-java8
+    container_name: sl-nodemanager
+    hostname: nodemanager
+    profiles: [core]
+    networks: [sentinel]
+    logging: *logging
+    mem_limit: 4g
+    environment:
+      HADOOP_CONF_DIR: /opt/hadoop-conf
+      HADOOP_HEAPSIZE_MAX: 512m
+    volumes: ["./infra/hadoop/conf:/opt/hadoop-conf:ro"]
+    depends_on:
+      resourcemanager: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8042/ws/v1/node/info >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  postgres:
+    image: postgres:14
+    container_name: sl-postgres
+    hostname: postgres
+    profiles: [core, orchestration]
+    networks: [sentinel]
+    logging: *logging
+    mem_limit: 512m
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: medinapay
+      HIVE_DB_PASSWORD: ${HIVE_DB_PASSWORD}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./infra/postgres:/docker-entrypoint-initdb.d:ro
+    ports: ["127.0.0.1:${PORT_POSTGRES}:5432"]
+    healthcheck:
+      # -h localhost : ignore le serveur temporaire de l'initialisation, qui n'écoute que sur socket.
+      test: ["CMD-SHELL", "pg_isready -h localhost -U ${POSTGRES_USER} -d medinapay"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  hive-metastore:
+    build: ./infra/hive
+    image: sentinel-lake/hive:1.0
+    container_name: sl-hive-metastore
+    hostname: hive-metastore
+    profiles: [core]
+    networks: [sentinel]
+    logging: *logging
+    mem_limit: 1200m
+    environment:
+      SERVICE_NAME: metastore
+      DB_DRIVER: postgres
+      HADOOP_CONF_DIR: /opt/hadoop-conf
+      HIVE_CUSTOM_CONF_DIR: /hive_custom_conf
+      HADOOP_CLIENT_OPTS: -Xmx768m
+      SERVICE_OPTS: >-
+        -Djavax.jdo.option.ConnectionDriverName=org.postgresql.Driver
+        -Djavax.jdo.option.ConnectionURL=jdbc:postgresql://postgres:5432/metastore
+        -Djavax.jdo.option.ConnectionUserName=hive
+        -Djavax.jdo.option.ConnectionPassword=${HIVE_DB_PASSWORD}
+    volumes:
+      - ./infra/hive/conf:/hive_custom_conf:ro
+      - ./infra/hadoop/conf:/opt/hadoop-conf:ro
+    depends_on:
+      postgres: {condition: service_healthy}
+      namenode: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/9083'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  hive-server:
+    image: sentinel-lake/hive:1.0
+    container_name: sl-hive-server
+    hostname: hive-server
+    profiles: [core]
+    networks: [sentinel]
+    logging: *logging
+    mem_limit: 2200m
+    environment:
+      SERVICE_NAME: hiveserver2
+      IS_RESUME: "true"
+      HADOOP_CONF_DIR: /opt/hadoop-conf
+      HIVE_CUSTOM_CONF_DIR: /hive_custom_conf
+      HADOOP_CLIENT_OPTS: -Xmx1536m
+      SERVICE_OPTS: -Dhive.metastore.uris=thrift://hive-metastore:9083
+    volumes:
+      - ./infra/hive/conf:/hive_custom_conf:ro
+      - ./infra/hadoop/conf:/opt/hadoop-conf:ro
+      - ./:/app:ro
+    ports: ["127.0.0.1:${PORT_HIVE}:10000"]
+    depends_on:
+      hive-metastore: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/10000'"]
+      interval: 10s
+      timeout: 5s
+      retries: 40
+      start_period: 30s
+
+  spark-master:
+    <<: *spark
+    build:
+      context: .
+      dockerfile: infra/spark/Dockerfile
+    container_name: sl-spark-master
+    hostname: spark-master
+    profiles: [core]
+    mem_limit: 768m
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master", "--host", "spark-master"]
+    ports: ["127.0.0.1:${PORT_SPARK_MASTER}:8080"]
+    healthcheck: &spark-health
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8080'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  spark-worker-1: &spark-worker
+    <<: *spark
+    container_name: sl-spark-worker-1
+    hostname: spark-worker-1
+    profiles: [core]
+    mem_limit: 6g
+    environment:
+      <<: *spark-env
+      SPARK_WORKER_CORES: 8
+      SPARK_WORKER_MEMORY: 5g
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077", "--webui-port", "8080", "--work-dir", "/tmp/spark-work"]
+    depends_on:
+      spark-master: {condition: service_healthy}
+    healthcheck: *spark-health
+
+  spark-worker-2:
+    <<: *spark-worker
+    container_name: sl-spark-worker-2
+    hostname: spark-worker-2
+
+  # Passerelle : hdfs, yarn, sqoop, spark-submit. Aucun service, uniquement un point d'exécution.
+  gateway:
+    <<: *spark
+    container_name: sl-gateway
+    hostname: gateway
+    profiles: [core]
+    init: true
+    mem_limit: 3g
+    command: ["sleep", "infinity"]
+    depends_on:
+      spark-worker-1: {condition: service_healthy}
+      hive-metastore: {condition: service_healthy}
+      nodemanager: {condition: service_healthy}
+
+  # ----------------------------------------------------------------- speed
+  kafka-1:
+    <<: *kafka
+    container_name: sl-kafka-1
+    hostname: kafka-1
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 1
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-1:9092,EXTERNAL://localhost:${PORT_KAFKA_1}
+    ports: ["127.0.0.1:${PORT_KAFKA_1}:9094"]
+    volumes: ["kafka1:/var/lib/kafka/data"]
+  kafka-2:
+    <<: *kafka
+    container_name: sl-kafka-2
+    hostname: kafka-2
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 2
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-2:9092,EXTERNAL://localhost:${PORT_KAFKA_2}
+    ports: ["127.0.0.1:${PORT_KAFKA_2}:9094"]
+    volumes: ["kafka2:/var/lib/kafka/data"]
+  kafka-3:
+    <<: *kafka
+    container_name: sl-kafka-3
+    hostname: kafka-3
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 3
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-3:9092,EXTERNAL://localhost:${PORT_KAFKA_3}
+    ports: ["127.0.0.1:${PORT_KAFKA_3}:9094"]
+    volumes: ["kafka3:/var/lib/kafka/data"]
+
+  kafka-init:
+    image: apache/kafka:3.8.0
+    container_name: sl-kafka-init
+    profiles: [speed]
+    networks: [sentinel]
+    logging: *logging
+    volumes: ["./infra/kafka:/scripts:ro"]
+    command: ["bash", "/scripts/create-topics.sh"]
+    depends_on:
+      kafka-1: {condition: service_healthy}
+      kafka-2: {condition: service_healthy}
+      kafka-3: {condition: service_healthy}
+
+  # Deux drivers séparés : une panne de la détection n'arrête pas l'écriture dans Bronze.
+  stream-bronze: &stream
+    <<: *spark
+    container_name: sl-stream-bronze
+    hostname: stream-bronze
+    profiles: [speed]
+    init: true
+    mem_limit: 1600m
+    restart: on-failure
+    command: ["bash", "scripts/stream_submit.sh", "bronze"]
+    ports: ["127.0.0.1:${PORT_STREAM_BRONZE}:4040"]
+    depends_on:
+      kafka-init: {condition: service_completed_successfully}
+  stream-speed:
+    <<: *stream
+    container_name: sl-stream-speed
+    hostname: stream-speed
+    command: ["bash", "scripts/stream_submit.sh", "speed"]
+    ports: ["127.0.0.1:${PORT_STREAM_SPEED}:4040"]
+    depends_on:
+      kafka-init: {condition: service_completed_successfully}
+      cassandra: {condition: service_healthy}
+
+  producer:
+    build: ./infra/python
+    image: sentinel-lake/python:1.0
+    container_name: sl-producer
+    profiles: [speed]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    init: true
+    networks: [sentinel]
+    logging: *logging
+    mem_limit: 512m
+    restart: on-failure
+    volumes: ["./:/app"]
+    environment: &python-env
+      KAFKA_BOOTSTRAP: kafka-1:9092,kafka-2:9092,kafka-3:9092
+      CASSANDRA_HOST: cassandra
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+    command: ["python", "-m", "generator.live"]
+    depends_on:
+      kafka-init: {condition: service_completed_successfully}
+
+  # --------------------------------------------------------------- serving
+  cassandra:
+    image: cassandra:5.0.2
+    container_name: sl-cassandra
+    hostname: cassandra
+    profiles: [serving, speed]
+    networks: [sentinel]
+    logging: *logging
+    mem_limit: 2500m
+    environment:
+      CASSANDRA_CLUSTER_NAME: sentinel
+      CASSANDRA_DC: dc1
+      CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+      MAX_HEAP_SIZE: 1G
+      HEAP_NEWSIZE: 256M
+      JVM_EXTRA_OPTS: ${CASSANDRA_JVM_EXTRA:-}
+    volumes:
+      - cassandra:/var/lib/cassandra
+      - ./serving/cassandra:/schema:ro
+      - ./monitoring/jmx:/jmx:ro
+    ports: ["127.0.0.1:${PORT_CASSANDRA}:9042"]
+    healthcheck:
+      # Le schéma fait partie de l'état sain : personne n'écrit avant qu'il existe.
+      test: ["CMD-SHELL", "cqlsh -e 'DESCRIBE KEYSPACE sentinel' >/dev/null 2>&1 || cqlsh -f /schema/schema.cql >/dev/null"]
+      interval: 10s
+      timeout: 20s
+      retries: 30
+      start_period: 40s
+
+  api:
+    image: sentinel-lake/python:1.0
+    build: ./infra/python
+    container_name: sl-api
+    profiles: [serving]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    init: true
+    networks: [sentinel]
+    logging: *logging
+    mem_limit: 512m
+    restart: unless-stopped
+    volumes: ["./:/app:ro"]
+    environment: *python-env
+    command: ["uvicorn", "serving.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports: ["127.0.0.1:${PORT_API}:8000"]
+    depends_on:
+      cassandra: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  # --------------------------------------------------------- orchestration
+  airflow:
+    <<: *spark
+    build:
+      context: .
+      dockerfile: infra/airflow/Dockerfile
+    image: sentinel-lake/airflow:1.0
+    container_name: sl-airflow
+    hostname: airflow
+    profiles: [orchestration]
+    init: true
+    mem_limit: 3500m
+    environment:
+      <<: *spark-env
+      AIRFLOW_HOME: /opt/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__PARALLELISM: 4
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /app/orchestration/dags
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/airflow
+      AIRFLOW__WEBSERVER__WORKERS: 1
+      AIRFLOW__WEBSERVER__SECRET_KEY: demo-locale
+      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD}
+    command: ["bash", "/app/infra/airflow/start.sh"]
+    ports: ["127.0.0.1:${PORT_AIRFLOW}:8080"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/health | grep -q healthy"]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+      start_period: 40s
+
+  # ------------------------------------------------------------ monitoring
+  kafka-exporter:
+    image: danielqsj/kafka-exporter:v1.8.0
+    container_name: sl-kafka-exporter
+    profiles: [monitoring]
+    networks: [sentinel]
+    logging: *logging
+    mem_limit: 128m
+    restart: on-failure
+    command: ["--kafka.server=kafka-1:9092", "--kafka.server=kafka-2:9092", "--kafka.server=kafka-3:9092"]
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    container_name: sl-prometheus
+    profiles: [monitoring]
+    networks: [sentinel]
+    logging: *logging
+    mem_limit: 512m
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/rules.yml:/etc/prometheus/rules.yml:ro
+      - prometheus:/prometheus
+    ports: ["127.0.0.1:${PORT_PROMETHEUS}:9090"]
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: sl-grafana
+    profiles: [monitoring]
+    networks: [sentinel]
+    logging: *logging
+    mem_limit: 384m
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+    ports: ["127.0.0.1:${PORT_GRAFANA}:3000"]

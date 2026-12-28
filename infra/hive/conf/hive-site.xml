@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <property><name>hive.metastore.uris</name><value>thrift://hive-metastore:9083</value></property>
+  <property><name>hive.metastore.warehouse.dir</name><value>hdfs://namenode:9000/warehouse</value></property>
+  <property><name>hive.metastore.warehouse.external.dir</name><value>hdfs://namenode:9000/warehouse</value></property>
+  <property><name>hive.execution.engine</name><value>tez</value></property>
+  <property><name>tez.local.mode</name><value>true</value></property>
+  <property><name>tez.runtime.optimize.local.fetch</name><value>true</value></property>
+  <property><name>hive.server2.enable.doAs</name><value>false</value></property>
+  <property><name>hive.server2.tez.initialize.default.sessions</name><value>false</value></property>
+  <property><name>hive.exec.scratchdir</name><value>/tmp/hive</value></property>
+  <property><name>hive.user.install.directory</name><value>/tmp/hive-user</value></property>
+  <property><name>hive.metastore.event.db.notification.api.auth</name><value>false</value></property>
+  <property><name>hive.support.concurrency</name><value>false</value></property>
+  <property><name>hive.vectorized.execution.enabled</name><value>false</value></property>
+  <property><name>tez.runtime.io.sort.mb</name><value>64</value></property>
+</configuration>

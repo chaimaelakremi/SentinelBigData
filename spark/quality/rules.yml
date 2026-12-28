@@ -1,0 +1,42 @@
+# Contrôles déclaratifs. `sql` rend une valeur unique, comparée à `seuil`.
+# {bronze}, {silver}, {gold} sont remplacés par les espaces de noms réels.
+# critique: true => un échec bloque la promotion vers la couche suivante.
+bronze:
+  - {nom: bronze_non_vide, dimension: completude, table: web_access, critique: true, seuil: ">= 1",
+     sql: "SELECT least((SELECT count(*) FROM {bronze}.web_access), (SELECT count(*) FROM {bronze}.auth_events), (SELECT count(*) FROM {bronze}.network_flows))"}
+  - {nom: lignes_vides, dimension: completude, table: toutes, critique: true, seuil: "== 0",
+     sql: "SELECT count(*) FROM (SELECT raw FROM {bronze}.web_access UNION ALL SELECT raw FROM {bronze}.auth_events UNION ALL SELECT raw FROM {bronze}.network_flows) WHERE raw IS NULL OR trim(raw) = ''"}
+  - {nom: position_kafka_unique, dimension: unicite, table: toutes, critique: true, seuil: "== 0",
+     sql: "SELECT count(*) - count(DISTINCT kafka_topic, kafka_partition, kafka_offset) FROM (SELECT kafka_topic, kafka_partition, kafka_offset FROM {bronze}.web_access WHERE origin='kafka' UNION ALL SELECT kafka_topic, kafka_partition, kafka_offset FROM {bronze}.auth_events WHERE origin='kafka' UNION ALL SELECT kafka_topic, kafka_partition, kafka_offset FROM {bronze}.network_flows WHERE origin='kafka')"}
+  - {nom: referentiels_presents, dimension: completude, table: ref_*, critique: true, seuil: ">= 1",
+     sql: "SELECT least((SELECT count(*) FROM {silver}.dim_assets), (SELECT count(*) FROM {silver}.dim_users), (SELECT count(*) FROM {silver}.dim_threat_intel))"}
+silver:
+  - {nom: event_id_unique, dimension: unicite, table: security_events, critique: true, seuil: "== 0",
+     sql: "SELECT count(*) - count(DISTINCT event_id) FROM {silver}.security_events"}
+  - {nom: champs_obligatoires, dimension: completude, table: security_events, critique: true, seuil: "== 0",
+     sql: "SELECT count(*) FROM {silver}.security_events WHERE event_id IS NULL OR event_time IS NULL OR src_ip IS NULL OR source_type IS NULL"}
+  - {nom: codes_http_valides, dimension: validite, table: security_events, critique: true, seuil: "== 0",
+     sql: "SELECT count(*) FROM {silver}.security_events WHERE source_type='web_access' AND NOT status_code BETWEEN 100 AND 599"}
+  - {nom: casse_normalisee, dimension: validite, table: security_events, critique: true, seuil: "== 0",
+     sql: "SELECT count(*) FROM {silver}.security_events WHERE (source_type='web_access' AND action <> upper(action)) OR (source_type='auth_events' AND outcome <> lower(outcome)) OR (source_type='network_flows' AND protocol <> upper(protocol))"}
+  - {nom: volumes_positifs, dimension: validite, table: security_events, critique: true, seuil: "== 0",
+     sql: "SELECT count(*) FROM {silver}.security_events WHERE bytes < 0 OR latency_ms < 0 OR duration_ms < 0"}
+  - {nom: taux_quarantaine, dimension: validite, table: quarantine, critique: true, seuil: "<= 0.03",
+     sql: "SELECT (SELECT count(*) FROM {silver}.quarantine) / ((SELECT count(*) FROM {silver}.quarantine) + (SELECT count(*) FROM {silver}.security_events))"}
+  - {nom: conservation_des_lignes, dimension: coherence, table: security_events, critique: true, seuil: ">= 0",
+     sql: "SELECT (SELECT count(*) FROM {bronze}.web_access) + (SELECT count(*) FROM {bronze}.auth_events) + (SELECT count(*) FROM {bronze}.network_flows) - (SELECT count(*) FROM {silver}.quarantine) - (SELECT count(*) FROM {silver}.security_events)"}
+  - {nom: serveur_connu, dimension: integrite, table: security_events, critique: false, seuil: "<= 0.001",
+     sql: "SELECT avg(CASE WHEN a.asset_id IS NULL THEN 1.0 ELSE 0.0 END) FROM {silver}.security_events e LEFT JOIN {silver}.dim_assets a ON e.asset_id = a.asset_id"}
+  - {nom: compte_connu, dimension: integrite, table: security_events, critique: false, seuil: "<= 0.001",
+     sql: "SELECT avg(CASE WHEN u.account IS NULL THEN 1.0 ELSE 0.0 END) FROM {silver}.security_events e LEFT JOIN {silver}.dim_users u ON e.account = u.account WHERE e.account IS NOT NULL"}
+gold:
+  - {nom: minutes_egales_silver, dimension: coherence, table: traffic_minute, critique: true, seuil: "== 0",
+     sql: "SELECT (SELECT sum(events) FROM {gold}.traffic_minute) - (SELECT count(*) FROM {silver}.security_events WHERE service IS NOT NULL AND event_time < TIMESTAMP '{covered_until}')"}
+  - {nom: heures_egales_minutes, dimension: coherence, table: traffic_hourly, critique: true, seuil: "== 0",
+     sql: "SELECT (SELECT sum(events) FROM {gold}.traffic_hourly) - (SELECT sum(events) FROM {gold}.traffic_minute)"}
+  - {nom: reference_complete, dimension: completude, table: activity_baseline, critique: true, seuil: "== 4704",
+     sql: "SELECT count(*) FROM {gold}.activity_baseline"}
+  - {nom: scores_bornes, dimension: validite, table: source_risk_daily, critique: true, seuil: "== 0",
+     sql: "SELECT count(*) FROM {gold}.source_risk_daily WHERE score NOT BETWEEN 0 AND 100"}
+  - {nom: fraicheur_heures, dimension: fraicheur, table: traffic_minute, critique: false, seuil: "<= 26",
+     sql: "SELECT (unix_timestamp(current_timestamp()) - unix_timestamp(max(minute))) / 3600 FROM {gold}.traffic_minute"}
