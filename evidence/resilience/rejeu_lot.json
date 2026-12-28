@@ -1,0 +1,47 @@
+{
+  "scenario": "rejeu_lot",
+  "debut": "2026-12-28T17:47:22.192635+00:00",
+  "avant": {
+    "fichiers": {
+      "auth_events": [
+        766627,
+        0
+      ],
+      "network_flows": [
+        1861980,
+        308260287825
+      ],
+      "web_access": [
+        2669387,
+        16533385948
+      ],
+      "quarantaine": 53677
+    },
+    "doublons_event_id": 0
+  },
+  "secondes": 146.0,
+  "journal": [
+    "{\"ts\": \"2026-12-28T17:50:13Z\", \"event\": \"etape_terminee\", \"step\": \"silver\", \"batch_id\": \"res-rejeu_lot\", \"seconds\": 141.8, \"lues\": \"5435940\", \"ajoutees\": \"22775\", \"quarantaine\": \"0\", \"total_silver\": \"5328322\", \"doublons_ecartes\": \"5413165\"}",
+    "{\"ts\": \"2026-12-28T17:50:13Z\", \"event\": \"etape_terminee\", \"step\": \"silver\", \"batch_id\": \"res-rejeu_lot\", \"seconds\": 141.8, \"lues\": \"5435940\", \"ajoutees\": \"22775\", \"quarantaine\": \"0\", \"total_silver\": \"5328322\", \"doublons_ecartes\": \"5413165\"}"
+  ],
+  "apres": {
+    "fichiers": {
+      "auth_events": [
+        766627,
+        0
+      ],
+      "network_flows": [
+        1861980,
+        308260287825
+      ],
+      "web_access": [
+        2669387,
+        16533385948
+      ],
+      "quarantaine": 53677
+    },
+    "doublons_event_id": 0
+  },
+  "fin": "2026-12-28T17:50:34.256185+00:00",
+  "sans_perte_ni_double": true
+}

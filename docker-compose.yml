@@ -461,7 +461,7 @@ services:
       AIRFLOW__CORE__DAGS_FOLDER: /app/orchestration/dags
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/airflow
       AIRFLOW__WEBSERVER__WORKERS: 1
-      AIRFLOW__WEBSERVER__SECRET_KEY: demo-locale
+      AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY}
       AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD}
     command: ["bash", "/app/infra/airflow/start.sh"]
     ports: ["127.0.0.1:${PORT_AIRFLOW}:8080"]
