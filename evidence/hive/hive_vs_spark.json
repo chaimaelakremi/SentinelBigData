@@ -1,0 +1,81 @@
+{
+  "requetes": 5,
+  "identiques": 5,
+  "detail": [
+    {
+      "requete": "SELECT service, count(*) n, sum(events) e, sum(errors) r FROM gold.traffic_hourly WHERE hour < '2100-01-01' GROUP BY service ORDER BY service",
+      "lignes": 7,
+      "identique": true,
+      "hive": [
+        "api-paiement\t1457\t1076662\t45466",
+        "authentification\t1457\t989405\t74330",
+        "back-office\t1457\t407134\t15656"
+      ],
+      "spark": [
+        "api-paiement\t1457\t1076662\t45466",
+        "authentification\t1457\t989405\t74330",
+        "back-office\t1457\t407134\t15656"
+      ]
+    },
+    {
+      "requete": "SELECT rule, count(*) n, sum(windows) w, max(duration_min) d FROM gold.attack_summary GROUP BY rule ORDER BY rule",
+      "lignes": 7,
+      "identique": true,
+      "hive": [
+        "attaque_lente\t17\t30\t678",
+        "balayage_web\t15\t163\t19",
+        "credential_stuffing\t15\t338\t30"
+      ],
+      "spark": [
+        "attaque_lente\t17\t30\t678",
+        "balayage_web\t15\t163\t19",
+        "credential_stuffing\t15\t338\t30"
+      ]
+    },
+    {
+      "requete": "SELECT service, dow, hour, median, sigma FROM gold.activity_baseline WHERE metric = 'events' AND dow = 1 AND hour IN (2, 14) ORDER BY service, hour",
+      "lignes": 14,
+      "identique": true,
+      "hive": [
+        "api-paiement\t1\t2\t2.0\t1.4826",
+        "api-paiement\t1\t14\t20.0\t5.930318754633062",
+        "authentification\t1\t2\t1.0\t2.965159377316531"
+      ],
+      "spark": [
+        "api-paiement\t1\t2\t2.0\t1.4826",
+        "api-paiement\t1\t14\t20.0\t5.930318754633062",
+        "authentification\t1\t2\t1.0\t2.965159377316531"
+      ]
+    },
+    {
+      "requete": "SELECT asset_id, sum(hostile_events) h, max(criticality) c FROM gold.asset_exposure_daily GROUP BY asset_id ORDER BY h DESC, asset_id LIMIT 10",
+      "lignes": 10,
+      "identique": true,
+      "hive": [
+        "authentification-01\t15302\t5",
+        "authentification-02\t15012\t5",
+        "authentification-03\t14886\t5"
+      ],
+      "spark": [
+        "authentification-01\t15302\t5",
+        "authentification-02\t15012\t5",
+        "authentification-03\t14886\t5"
+      ]
+    },
+    {
+      "requete": "SELECT src_ip, max(score) s, sum(failures) f FROM gold.source_risk_daily GROUP BY src_ip ORDER BY s DESC, f DESC, src_ip LIMIT 10",
+      "lignes": 10,
+      "identique": true,
+      "hive": [
+        "198.51.100.82\t88.8\t298",
+        "198.51.100.124\t88.6\t58",
+        "192.0.2.20\t88.4\t83"
+      ],
+      "spark": [
+        "198.51.100.82\t88.8\t298",
+        "198.51.100.124\t88.6\t58",
+        "192.0.2.20\t88.4\t83"
+      ]
+    }
+  ]
+}

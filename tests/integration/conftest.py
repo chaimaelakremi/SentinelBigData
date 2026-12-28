@@ -3,6 +3,8 @@ import os
 import tempfile
 
 os.environ["SENTINEL_SUFFIX"] = "_test"
+# Trois suites tournent en même temps dans la passerelle : chaque JVM doit rester petite.
+os.environ["PYSPARK_SUBMIT_ARGS"] = "--driver-memory 700m pyspark-shell"
 os.environ["SENTINEL_RAW"] = tempfile.mkdtemp()
 
 import pytest  # noqa: E402
