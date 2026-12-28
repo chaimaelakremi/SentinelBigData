@@ -15,4 +15,6 @@ want hive       && go hive       bash bench/hive_vs_spark.sh
 want stockage   && go stockage   bash scripts/sub.sh 6 bench/storage.py
 want mapreduce  && go mapreduce  bash bench/mr_vs_spark.sh
 want detection  && go detection  env SUB_MEM=2200m bash scripts/sub.sh 6 spark/ml/evaluate.py
+want dispersion && go dispersion bash scripts/sub.sh 6 bench/dispersion.py
+want memoire    && go memoire    python3 bench/memory.py
 exit $rc

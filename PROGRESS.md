@@ -12,9 +12,10 @@ Une étape par ligne : ce qui est fait, où est la preuve. La prochaine commande
 | 6. Kafka, streaming, détection | fait | `evidence/resilience/rejeu_speed_*.json` |
 | 7. Cassandra, fusion, API, tableau de bord | fait | `evidence/tests/` |
 | 8. Évaluation de la détection et modèle | fait | `evidence/detection/evaluation.json` |
-| 8. Hive, blocage qualité, résilience, latence, débit | en cours | |
-| 9. Airflow, Prometheus, Grafana | en cours | |
+| 8. Hive, blocage qualité, résilience, latence, partition chaude | fait | `evidence/hive/`, `evidence/qualite/`, `evidence/resilience/`, `evidence/performances/` |
+| 8. Débit (nouveau critère), dispersion | en cours | `evidence/performances/debit.json`, `evidence/detection/dispersion.json` |
+| 9. Airflow, Prometheus, Grafana | en cours | `evidence/orchestration/`, `evidence/monitoring/` |
 | 10. Livrables | en cours | `livrables/` |
-| 11. Vérification depuis zéro | à faire | |
+| 11. Vérification depuis zéro | en cours | `evidence/depuis_zero.txt` |
 
-Prochaine commande : `bash bench/hive_vs_spark.sh`
+Prochaine commande : `END=2026-12-28T15:00:00Z bash scripts/verify_from_zero.sh`, puis `bash scripts/test.sh`, `scripts/evidence_bonus.sh monitoring`, `scripts/evidence_bonus.sh airflow`, `bash scripts/docs.sh strict`.

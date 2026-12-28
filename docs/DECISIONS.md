@@ -57,3 +57,5 @@ Format : contexte, options, choix, conséquence. Les dates sont celles du projet
 **D-26 Deux tâches par exécuteur.** Avec 1,8 Go pour trois tâches simultanées, la relecture complète de Silver manquait de mémoire (codes 52 et 137) et n'avançait plus quand un worker était tué. Choix : deux tâches par exécuteur, quatre cœurs au total, et des lignes intermédiaires gardées sur disque. Coût : un batch plus lent, qui se termine.
 
 **D-27 Alerte de retard refaite.** Elle portait sur le retard Kafka en messages, nul tant qu'un micro-lot n'atteint pas son plafond de 60 000 messages (D-23). Un job devenu lent sous un trafic ordinaire ne la déclenchait pas. Elle porte désormais sur le délai p95 entre émission et écriture (plus de 15 s pendant 2 minutes). `monitoring/rules_test.yml` vérifie que les cinq alertes se déclenchent, et qu'aucune ne le fait en temps normal.
+
+**D-28 Service `generator`.** `make seed` lançait huit processus dans le conteneur du producteur, limité à 512 Mo. La génération passait ou échouait selon l'instant ; la vérification depuis zéro l'a révélé. Un service ponctuel de 3 Go la prend en charge, ainsi que la charge des bancs.

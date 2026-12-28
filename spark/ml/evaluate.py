@@ -65,6 +65,7 @@ def incident_report(dets: list[dict], attacks: list[dict]) -> dict:
             hits = [d for d in dets if matches(d, a) and d["rule"] != "ecart_normale"]
             if hits:
                 found += 1
+                # Part de l'attaque écoulée avant la première fenêtre signalée. Ce n'est pas un délai d'alerte : il se mesure en direct (bench/latency.py).
                 delays.setdefault(sc, []).append(max(0, (min(d["first_event"] for d in hits).timestamp() * 1000 - a["start_ms"]) / 1000))
         ws = [d for d in dets if d["rule"] == sc]
         ok = sum(any(matches(d, a) for a in attacks) for d in ws)
@@ -73,7 +74,7 @@ def incident_report(dets: list[dict], attacks: list[dict]) -> dict:
                   if not any(matches(d, a) and d["rule"] != "ecart_normale" for d in dets)]
         per[sc] = {"attaques": len(mine), "detectees": found, "rappel": round(r, 3), "fenetres": len(ws), "fenetres_justes": ok,
                    "precision": round(p, 3), "f1": round(2 * p * r / (p + r), 3) if p + r else 0.0,
-                   "delai_median_s": round(sorted(delays[sc])[len(delays[sc]) // 2], 1) if delays.get(sc) else None, "manquees": missed}
+                   "avant_premiere_fenetre_s": round(sorted(delays[sc])[len(delays[sc]) // 2], 1) if delays.get(sc) else None, "manquees": missed}
     ws = [d for d in dets if d["rule"] == "ecart_normale"]
     per["ecart_normale"] = {"fenetres": len(ws), "fenetres_justes": sum(any(matches(d, a) for a in attacks) for d in ws)}
     tot, ok = sum(v["fenetres"] for v in per.values()), sum(v["fenetres_justes"] for v in per.values())

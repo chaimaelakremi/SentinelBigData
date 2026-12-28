@@ -22,8 +22,8 @@ up: env ## Démarre Hadoop, Hive, Spark, Kafka et Cassandra
 down: ## Arrête tout, conserve les données
 	$(DC) $(ALL) down
 seed: env ## Génère 60 jours d'historique et les référentiels PostgreSQL
-	$(DC) run --rm --no-deps -T producer python -m generator.history --seed $(GEN_SEED) --days $(GEN_DAYS) --scale $(GEN_SCALE) $(if $(END),--end $(END))
-	$(DC) run --rm --no-deps -T producer python -m generator.reference > data/reference.sql
+	$(DC) run --rm --no-deps -T generator python -m generator.history --seed $(GEN_SEED) --days $(GEN_DAYS) --scale $(GEN_SCALE) $(if $(END),--end $(END))
+	$(DC) run --rm --no-deps -T generator python -m generator.reference > data/reference.sql
 	docker exec -i sl-postgres psql -q -v ON_ERROR_STOP=1 -U $(POSTGRES_USER) -d medinapay < data/reference.sql
 batch: ## Lance la chaîne batch complète jusqu'à Cassandra
 	docker exec sl-gateway bash scripts/batch.sh all 2>&1 | grep -E '"event"|Error|Exception|jours copiés'; exit $${PIPESTATUS[0]}
@@ -37,7 +37,7 @@ voyage: ## Démonstration du voyage dans le temps d'Iceberg (environ 25 s)
 	@SUB_MEM=1200m bash scripts/sub.sh 2 spark/batch/demo_voyage.py | grep -vE '^\{'
 test: ## Lance toutes les suites de tests
 	bash scripts/test.sh
-bench: ## Rejoue les mesures (environ 15 minutes)
+bench: ## Rejoue les mesures (environ 35 minutes)
 	bash bench/run_all.sh
 airflow: ## Démarre Airflow (profil orchestration)
 	$(DC) --profile orchestration up -d --build airflow

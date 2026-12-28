@@ -31,7 +31,7 @@ Scénarios : `force_brute`, `credential_stuffing`, `scan_ports`, `balayage_web`,
 | Commande | Effet |
 |---|---|
 | `make test` | toutes les suites de tests |
-| `make bench` | rejoue les mesures |
+| `make bench` | rejoue les mesures, environ 35 min |
 | `make airflow` | orchestration, <http://localhost:18085> |
 | `make monitoring` | Grafana, <http://localhost:13000> |
 | `make down` | arrête en gardant les données |

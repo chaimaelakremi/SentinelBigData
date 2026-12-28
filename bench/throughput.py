@@ -9,7 +9,8 @@ import subprocess
 import time
 from pathlib import Path
 
-LEVELS, SECS = [2000, 4000, 8000, 16000], 60
+LEVELS, SECS = [4000, 8000, 16000], 45     # assez long pour voir l'attente se stabiliser ou dériver
+OUT = Path("evidence/performances/debit.json")
 
 
 def sh(c, check=True):
@@ -34,11 +35,17 @@ try:
         if "streaming_demarre" in sh("docker logs sl-bench-speed 2>&1"):
             break
     time.sleep(12)
-    sh("docker compose run --rm --no-deps -T producer python bench/load.py 200 15")     # échauffement
+    sh("docker compose run --rm --no-deps -T generator python bench/load.py 200 15")     # échauffement
     out = []
     for lv in LEVELS:
         t0 = time.time()
-        gen = json.loads(sh(f"docker compose run --rm --no-deps -T producer python bench/load.py {lv} {SECS}").splitlines()[-1])
+        res = sh(f"docker compose run --rm --no-deps -T generator python bench/load.py {lv} {SECS}", False).splitlines()
+        if not res or not res[-1].startswith("{"):      # le générateur a échoué : ce n'est pas une limite du job, on le note et on s'arrête
+            out.append({"debit_vise": lv, "echec": "générateur de charge interrompu"})
+            OUT.write_text(json.dumps(out, indent=2))
+            print(out[-1], flush=True)
+            break
+        gen = json.loads(res[-1])
         rows = json.loads(sh(f"docker exec -e SENTINEL_KEYSPACE=sentinel_bench sl-api python bench/health_since.py {t0}").splitlines()[-1])
         time.sleep(12)
         med = lambda v: sorted(v)[len(v) // 2] if v else None  # noqa: E731
@@ -48,6 +55,7 @@ try:
         out.append({**gen, "attente_p95_ms": {"troisieme_quart": p3, "dernier_quart": p4}, "retard_max": max(r["lag"] for v in rows.values() for r in v),
                     "micro_lot_ms_median": {j: med(part(j, "ms", .5, 1.05)) for j in rows}, "soutenable": ok,
                     "micro_lots": [[round(r["ts"] - t0, 1), r["ms"], r["rows"], r["p95"]] for r in rows["detection"]]})
+        OUT.write_text(json.dumps(out, indent=2))
         print({k: v for k, v in out[-1].items() if k != "micro_lots"}, flush=True)
 finally:
     logs = sh("docker logs sl-bench-speed 2>&1", False)
@@ -57,4 +65,4 @@ finally:
         sh(f"{K} --delete --topic bench-{t}", False)
     sh("docker exec sl-cassandra cqlsh -e 'DROP KEYSPACE IF EXISTS sentinel_bench'", False)
     sh("docker compose --profile speed up -d stream-speed producer")
-Path("evidence/performances/debit.json").write_text(json.dumps(out, indent=2))
+raise SystemExit(any("echec" in x for x in out))

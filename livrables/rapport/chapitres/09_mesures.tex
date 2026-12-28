@@ -38,11 +38,11 @@ Ce chiffre flatte un peu le système, puisqu'il ne compte pas le temps nécessai
 \section{Débit soutenable}\label{sec:debit}
 
 \begin{figure}[ht]\centering\includegraphics[width=\textwidth]{gen/debit.pdf}
-\caption{Job de détection sous charge constante, par paliers de soixante secondes.}\label{fig:debit}\end{figure}
+\caption{Job de détection sous charge constante, par paliers de quarante-cinq secondes.}\label{fig:debit}\end{figure}
 
 La mesure a été faite sur une copie isolée du job, avec ses propres sujets Kafka. Notre premier critère, le retard en messages, s'est révélé inutile : chaque micro-lot prend tout ce qui est disponible, donc le retard vaut zéro même quand le job s'essouffle. Un job dépassé se reconnaît à des micro-lots qui s'allongent. Nous avons refait la mesure en déclarant un palier soutenu si le débit visé est atteint et si l'attente cesse de croître pendant son dernier quart.
 
-Le dernier palier soutenu est de \vDebitMax événements par seconde (figure~\ref{fig:debit}). Le trafic normal de MedinaPay est de l'ordre d'un événement par seconde : la marge est grande, y compris pendant une attaque.
+Chaque palier n'a été joué qu'une fois ; il donne un ordre de grandeur, pas une limite fine. Le dernier palier soutenu est de \vDebitMax événements par seconde (figure~\ref{fig:debit}). Le trafic normal de MedinaPay est de l'ordre d'un événement par seconde : la marge est grande, y compris pendant une attaque.
 
 \section{Partition chaude}\label{sec:chaude}
 

@@ -7,10 +7,10 @@ cd "$(dirname "$0")/.."
 OUT=evidence/depuis_zero.txt; T0=$SECONDS; : > "$OUT"
 run() {
   echo "\$ $*" | tee -a "$OUT"; local t=$SECONDS
-  "$@" > /tmp/sentinel_step.log 2>&1; local rc=$?
-  grep -E '"event": ?"(batch_termine|promotion_bloquee|publish|silver|gold)|octets|lignes|error|Error' /tmp/sentinel_step.log | tail -4 | cut -c1-300 | tee -a "$OUT"
+  "$@" > .verification.log 2>&1; local rc=$?
+  grep -E '"event": ?"(batch_termine|promotion_bloquee|publish|silver|gold)|octets|lignes|error|Error' .verification.log | tail -4 | cut -c1-300 | tee -a "$OUT"
   echo "  code $rc, $((SECONDS-t)) s" | tee -a "$OUT"
-  [ $rc -eq 0 ] || { tail -30 /tmp/sentinel_step.log; exit $rc; }
+  [ $rc -eq 0 ] || { tail -30 .verification.log; exit $rc; }
 }
 run make clean
 { echo "Volumes restants du projet : $(docker volume ls -q | grep -c '^sentinel-lake')"; } | tee -a "$OUT"
@@ -18,7 +18,7 @@ run make build
 run make up
 run make seed ${END:+END=$END}
 run make batch
-grep batch_termine /tmp/sentinel_step.log | tail -1 | sed 's/.*{"event"/{"event"/' > evidence/donnees/batch_complet.json
+grep batch_termine .verification.log | tail -1 | sed 's/.*{"event"/{"event"/' > evidence/donnees/batch_complet.json
 run make stream
 sleep 60
 make status 2>&1 | tee -a "$OUT"
