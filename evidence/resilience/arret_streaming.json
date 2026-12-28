@@ -1,0 +1,22 @@
+{
+  "scenario": "arret_streaming",
+  "traceur": "arret_streaming172644",
+  "debut": "2026-12-28T17:26:44.732260+00:00",
+  "avant": "sl-api Up 24 minutes (healthy)\nsl-cassandra Up 34 minutes (healthy)\nsl-datanode Up About an hour (healthy)\nsl-gateway Up 13 minutes\nsl-hive-metastore Up About an hour (healthy)\nsl-kafka-1 Up About an hour (healthy)\nsl-kafka-2 Up About an hour (healthy)\nsl-kafka-3 Up About an hour (healthy)\nsl-namenode Up About an hour (healthy)\nsl-nodemanager Up 13 minutes (healthy)\nsl-postgres Up About an hour (healthy)\nsl-producer Up 3 seconds\nsl-resourcemanager Up 14 minutes (healthy)\nsl-spark-master Up 24 minutes (healthy)\nsl-spark-worker-1 Up 24 minutes (healthy)\nsl-spark-worker-2 Up 24 minutes (healthy)\nsl-stream-bronze Up 11 minutes\nsl-stream-speed Up 3 seconds",
+  "panne": {
+    "commande": "docker kill sl-stream-bronze sl-stream-speed",
+    "heure": "2026-12-28T17:26:52.872847+00:00"
+  },
+  "reprise": {
+    "commande": "docker start sl-stream-bronze sl-stream-speed",
+    "heure": "2026-12-28T17:27:05.514433+00:00"
+  },
+  "envoyes": 370,
+  "vue_speed": 370,
+  "bronze": {
+    "lignes": 370,
+    "distincts": 370
+  },
+  "sans_perte_ni_double": true,
+  "fin": "2026-12-28T17:28:18.968231+00:00"
+}

@@ -1,0 +1,117 @@
+\chapter{Couche batch}\label{ch:batch}
+
+\section{Du fichier à la vue de service}
+
+Le batch enchaîne huit étapes : dépôt des fichiers dans HDFS et import Sqoop, qui sont indépendants et s'exécutent ensemble, puis référentiels, Bronze, Silver, Gold et publication, avec un contrôle de qualité après chaque couche. Le premier passage sur les soixante jours a pris \vBatchTotal~secondes. Les suivants ne traitent que ce qui est nouveau.
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[b] (r) at (0,0) {Brut\\\vLignesBrutes\\lignes};
+\node[bb] (b) at (3.6,0) {Bronze\\\vLignesBrutes\\lignes};
+\node[bb] (s) at (7.6,0) {Silver\\\vSilverLignes\\événements};
+\node[bb] (g) at (11.6,0) {Gold\\références, agrégats,\\attaques, risques};
+\node[b] (q) at (5.6,-2.1) {Quarantaine\\\vQuarLignes lignes\\avec motif};
+\node[b] (d) at (9.3,-2.1) {Doublons écartés\\\vDoublonsEcartes};
+\draw[fb] (r) -- node[l,above]{tel quel} (b); \draw[fb] (b) -- node[l,above]{typage,\\fusion} (s); \draw[fb] (s) -- node[l,above]{calcul} (g);
+\draw[f] (b) -- (q); \draw[f] (s) -- (d);
+\end{tikzpicture}
+\caption{Ce que devient chaque ligne brute de l'historique. Aucune ne disparaît sans être comptée.}\label{fig:medaillon}
+\end{figure}
+
+\subsection{Bronze garde tout}
+
+Bronze reçoit la ligne telle qu'elle est arrivée, accompagnée de sa provenance : nom du fichier, ou sujet, partition et position dans Kafka. On aurait pu analyser les lignes dès ce stade et économiser une étape. Nous avons préféré garder l'original, parce qu'une erreur dans l'analyse se corrige alors en relisant Bronze, sans redemander les données à la source. L'espace supplémentaire est le prix de cette assurance.
+
+Pour savoir quels fichiers ont déjà été chargés, le job interroge Bronze lui-même plutôt qu'une table d'état séparée. Les données et la connaissance de leur chargement changent dans la même validation. Il n'existe aucun instant où l'une est à jour et l'autre non.
+
+\subsection{Silver, une fusion et une quarantaine}
+
+Silver ramène les trois sources à une seule table, \fic{security\_events}, partitionnée par jour. L'étape corrige la casse, convertit les types, rattache chaque événement à son serveur, à la criticité de celui-ci et au rôle du compte. Une ligne qui ne peut pas être comprise part dans une table de quarantaine avec un motif, \fic{malformee} ou \fic{horodatage\_invalide} par exemple. Rien n'est jeté en silence.
+
+L'écriture se fait par \fic{MERGE INTO} sur l'identifiant de l'événement :
+
+\begin{lstlisting}[language=SQL]
+MERGE INTO silver.security_events t USING lot s
+ON t.event_id = s.event_id AND t.event_time BETWEEN <min du lot> AND <max du lot>
+WHEN NOT MATCHED THEN INSERT (...)
+\end{lstlisting}
+
+Un événement déjà présent n'est pas réinséré, qu'il s'agisse d'un doublon du même lot, d'un doublon arrivé trois jours plus tard ou du même lot lancé deux fois. La borne de temps ne change pas le résultat, elle permet à Iceberg de ne lire que les jours concernés de la table cible.
+
+L'étape ne relit pas tout Bronze. Iceberg numérote ses versions, et Silver demande ce qui a été ajouté depuis la dernière version traitée. Si celle-ci a été supprimée par la maintenance, le job relit l'ensemble : c'est plus long, et la fusion garantit que le résultat est le même. Un test provoque ce cas.
+
+\subsection{Gold, ce que l'on a appris}
+
+Gold contient les réponses. La plus importante est \fic{activity\_baseline}, la normale de chaque service pour chacune des 168 heures de la semaine et quatre mesures : événements, erreurs, échecs de connexion, octets sortants.
+
+Une moyenne et un écart type auraient été naturels, et faux. L'historique contient des attaques ; quelques minutes à mille échecs suffisent à tirer la moyenne vers le haut et à rendre la prochaine attaque ordinaire. Nous utilisons la médiane, et pour la dispersion l'écart absolu médian (\emph{Median Absolute Deviation}, MAD), que des valeurs extrêmes en minorité ne déplacent pas~\cite{rousseeuw} :
+\[ \sigma = \max\left(1{,}4826 \times \mathrm{MAD},\; \frac{Q_3 - \text{médiane}}{0{,}6745},\; \text{plancher}\right) \]
+Les deux constantes ramènent ces mesures à l'échelle d'un écart type quand les données suivent une loi normale. Le plancher évite de crier à l'anomalie quand un service presque muet reçoit trois requêtes au lieu d'une.
+
+Le terme en $Q_3$, le troisième quartile, a une histoire. La sauvegarde quotidienne occupe vingt-cinq minutes de l'heure où elle tourne. La médiane de cette heure est donc nulle, la dispersion aussi, et la première version de la règle d'exfiltration signalait la sauvegarde chaque nuit, soixante-deux fois en tout. Nous l'avons vu en lisant les alertes produites, sans ouvrir la vérité terrain, et avons ajouté le troisième quartile, qui voit une activité occupant plus du quart de l'heure. C'est une correction faite après observation des données. Elle est légitime, puisqu'une équipe réelle ferait de même, mais elle doit être connue du lecteur qui jugera nos résultats.
+
+Les autres tables portent le trafic par minute (\vGoldMinutes lignes) et par heure, les fenêtres d'alerte, les attaques reconstituées, et trois classements de risque par source, par compte et par serveur. Le score d'un serveur est pondéré par sa criticité : une même attaque pèse davantage sur l'API de paiement que sur le blog.
+
+\section{Ce qu'apporte Iceberg}\label{sec:iceberg}
+
+Le script \fic{spark/batch/iceberg\_demo.py} exerce chaque fonction sur des copies de tables réelles. Sa sortie complète est dans \fic{evidence/iceberg/demonstration.txt}.
+
+Iceberg~\cite{iceberg} propose d'abord un \nom{partitionnement caché}, qui découpe la table par jour à partir de l'instant de l'événement. Personne n'a besoin de connaître l'existence d'une colonne de partition : un filtre sur \fic{event\_time} suffit pour qu'un seul des trois fichiers de la copie soit lu. Avec Hive classique, oublier de filtrer sur la bonne colonne provoque la lecture de toute la table.
+
+L'\nom{évolution de schéma} a servi pour de vrai. Quand le producteur est passé en version~2, la colonne \fic{country} a été ajoutée sans réécrire un seul fichier ; les anciennes lignes rendent une valeur vide. L'\nom{évolution de partition} permet de même d'ajouter une répartition par adresse source pour les nouvelles données seulement, les deux découpages cohabitant dans la table.
+
+Le \nom{voyage dans le temps} et le \nom{retour en arrière} sont la meilleure réponse à une erreur humaine. Dans la démonstration, une mise à jour sans filtre correct marque tous les événements comme réussis. Les 326\,917 lignes de la copie sont touchées, les échecs ont disparu. La version précédente reste interrogeable avec \fic{VERSION AS OF}, et une commande la rétablit, sans restauration de sauvegarde :
+
+\begin{lstlisting}[language=SQL]
+UPDATE lab.evenements SET outcome = 'success' WHERE outcome IS NOT NULL;   -- l'erreur
+SELECT outcome, count(*) FROM lab.evenements VERSION AS OF 9113198530835071976 GROUP BY 1;
+CALL lake.system.rollback_to_snapshot('lab.evenements', 9113198530835071976);
+\end{lstlisting}
+
+La \nom{compaction} répond à un effet secondaire du streaming, qui écrit un petit fichier par source toutes les quinze secondes. Sur \fic{bronze.web\_access}, elle a ramené 99 fichiers à un seul. L'\nom{expiration} supprime ensuite les vieux instantanés. Les deux forment la dernière étape du batch planifié ; sans elles, la table ralentirait de semaine en semaine.
+
+\section{Hive et Spark, un seul catalogue}
+
+Les tables Gold sont lisibles en HiveQL depuis Beeline. Cinq requêtes ont été exécutées par les deux moteurs, avec agrégations, tris et filtres, et leurs résultats comparés ligne à ligne : \vHiveIdentiques sur 5 sont identiques (\fic{evidence/hive/hive\_vs\_spark.json}). Hive n'intervient pas dans la chaîne ; il donne aux personnes qui connaissent SQL (\emph{Structured Query Language}) un accès standard aux résultats, et prouve que les données ne sont pas prisonnières de Spark.
+
+\section{MapReduce comme contre-expertise}\label{sec:reconciliation}
+
+Un job MapReduce~\cite{dean} en Java compte les événements bruts par source et par jour, directement dans HDFS. Il ne partage aucune ligne de code avec Spark : l'extraction de la date y est réécrite. C'est tout son intérêt. Si Spark lisait mal un format, un second programme Spark se tromperait de la même façon.
+
+La comparaison porte sur \vRapCles couples formés d'une source et d'un jour. Entre MapReduce, Spark et Bronze, le nombre d'écarts est de~\vRapEcarts. Le tableau~\ref{tab:rapprochement} poursuit jusqu'à Silver.
+
+\begin{table}[ht]\small\centering
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Source & MapReduce & Bronze & Silver & Quarantaine & Doublons\\\midrule
+\fic{web\_access} & \vLignesWeb & \vLignesWeb & \vSilverWeb & \vQuarWeb & \vDoubWeb\\
+\fic{auth\_events} & \vLignesAuth & \vLignesAuth & \vSilverAuth & \vQuarAuth & \vDoubAuth\\
+\fic{network\_flows} & \vLignesNet & \vLignesNet & \vSilverNet & \vQuarNet & \vDoubNet\\\midrule
+Total & \vLignesBrutes & \vLignesBrutes & \vSilverLignes & \vQuarLignes & \vDoublonsEcartes\\\bottomrule
+\end{tabular}
+\caption{Rapprochement des comptages sur l'historique. Pour chaque source, Silver, quarantaine et doublons redonnent exactement Bronze.}\label{tab:rapprochement}
+\end{table}
+
+Les \vQuarLignes lignes en quarantaine sont la somme exacte des lignes malformées, des horodatages invalides et des champs manquants injectés par le générateur, et les \vDoublonsEcartes doublons écartés sont ceux qu'il avait créés (section~\ref{sec:defauts}). Les contrôles ne se contentent donc pas de passer : ils retrouvent ce qu'on avait caché.
+
+Le \nom{combiner} fait additionner les comptes sur chaque machine avant l'envoi au réducteur. C'est permis parce que l'addition est associative et commutative. Il réduit \vLignesBrutes couples à \vCombinerSortie, et le volume transféré de \vShuffleSansMo~Mo à \vShuffleAvec~octets. L'effet sur la durée est étudié en section~\ref{sec:mr}.
+
+\section{Qualité des données}\label{sec:qualite}
+
+Les contrôles sont écrits dans un fichier YAML (un format de configuration lisible), \fic{spark/quality/rules.yml}. Chaque règle porte un nom, une dimension, une requête, un seuil et un caractère critique ou non. Ajouter un contrôle ne demande pas de toucher au code. Le tableau~\ref{tab:qualite} en montre un par dimension.
+
+\begin{table}[ht]\small\centering
+\begin{tabularx}{\textwidth}{@{}llYl@{}}\toprule
+Dimension & Couche & Règle & Critique\\\midrule
+Complétude & Silver & aucun champ obligatoire vide & oui\\
+Unicité & Silver & un identifiant n'apparaît qu'une fois & oui\\
+Validité & Silver & au plus 3~\% de lignes en quarantaine & oui\\
+Cohérence & Gold & la somme des minutes égale le nombre d'événements de Silver & oui\\
+Intégrité & Silver & au plus un serveur inconnu sur mille & non\\
+Fraîcheur & Gold & la dernière minute a moins de 26 heures & non\\\bottomrule
+\end{tabularx}
+\caption{Un contrôle par dimension, parmi les \vNbControles exécutés à chaque batch.}\label{tab:qualite}
+\end{table}
+
+Sur le dernier batch, \vNbControlesOK contrôles sur \vNbControles passent. Les résultats sont ajoutés à une table Iceberg, ce qui permet de suivre leur évolution, et copiés dans Cassandra pour l'affichage.
+
+Une règle critique en échec arrête la chaîne : la couche suivante n'est pas calculée, l'ancienne vue reste servie. Nous l'avons vérifié en imposant une règle impossible à satisfaire. Le contrôle échoue, le programme sort avec le code~3 et l'étape Silver n'est jamais lancée (\fic{evidence/qualite/blocage.txt}). Nous avons préféré une donnée ancienne et juste à une donnée fraîche et douteuse ; dans un outil de sécurité, la première se remarque, la seconde trompe.

@@ -1,0 +1,65 @@
+\chapter{Correspondance entre exigences et preuves}\label{an:exigences}
+\begin{small}\setlength{\LTleft}{0pt}
+\begin{longtable}{@{}P{54mm}P{24mm}P{72mm}@{}}\toprule
+Exigence & Rapport & Preuve\\\midrule\endhead\bottomrule\endfoot
+Application fictive et problématique & chapitre 1 & \fic{generator/model.py}\\
+Cluster Docker Compose reproductible & chapitre \ref{ch:deploiement} & \fic{docker-compose.yml}, \fic{evidence/depuis\_zero.txt}\\
+Hadoop, Hive, Spark, Kafka, Cassandra, PostgreSQL & chapitre \ref{ch:deploiement} & \fic{evidence/depuis\_zero.txt}\\
+100 Mo de données brutes au moins & section 3.1 & \fic{evidence/donnees/manifest.json}\\
+Flux temps réel & chapitre \ref{ch:speed} & \fic{evidence/performances/debit.json}\\
+Import des référentiels par Sqoop & section 3.6 & \fic{ingestion/sqoop/import.sh}\\
+Couches Bronze, Silver, Gold en Iceberg & chapitre \ref{ch:batch} & \fic{evidence/donnees/couches.json}\\
+Contrôles de qualité, blocage & section \ref{sec:qualite} & \fic{evidence/qualite/blocage.txt}\\
+Rapprochement des comptages & section \ref{sec:reconciliation} & \fic{evidence/donnees/rapprochement.json}\\
+Lakehouse alimenté aussi en temps réel & section \ref{sec:garanties} & \fic{evidence/resilience/arret\_streaming.json}\\
+Fonctions d'Iceberg & section \ref{sec:iceberg} & \fic{evidence/iceberg/demonstration.txt}\\
+Hive lit Gold comme Spark & chapitre \ref{ch:batch} & \fic{evidence/hive/hive\_vs\_spark.json}\\
+MapReduce sur YARN & section \ref{sec:mr} & \fic{evidence/mapreduce/}\\
+Tableau de bord relié à Cassandra & chapitre \ref{ch:serving} & \fic{evidence/captures/}\\
+Fusion exacte à la frontière & section \ref{sec:fusion} & \fic{tests/unit/test\_fusion.py}, \fic{evidence/tests/}\\
+Retard corrigé par le batch & section \ref{sec:retard} & \fic{evidence/resilience/retard\_*.json}\\
+Choix techniques justifiés & chapitre \ref{ch:architecture} & \fic{docs/DECISIONS.md}\\
+Mesures de performance (facultatif) & chapitre \ref{ch:mesures} & \fic{evidence/performances/}\\
+Résilience & section \ref{sec:resilience} & \fic{evidence/resilience/}\\
+Bonus : détection d'anomalies & chapitre \ref{ch:detection} & \fic{evidence/detection/evaluation.json}\\
+Bonus : Airflow & chapitre \ref{ch:exploitation} & \fic{evidence/orchestration/}\\
+Bonus : Prometheus et Grafana & chapitre \ref{ch:exploitation} & \fic{evidence/monitoring/}\\
+Bonus : apprentissage automatique & section \ref{sec:modele} & \fic{evidence/detection/evaluation.json}\\
+\end{longtable}\end{small}
+
+\chapter{Versions et commandes}
+\begin{table}[ht]\small\centering
+\begin{tabular}{@{}llll@{}}\toprule
+Composant & Version & Composant & Version\\\midrule
+Hadoop & 3.2.1 & Kafka & 3.8.0\\
+Hive & 4.0.1 & Cassandra & 5.0.2\\
+Spark & 3.5.3 & PostgreSQL & 14\\
+Iceberg & 1.6.1 & Airflow & 2.10.4\\
+Connecteur Spark-Cassandra & 3.5.1 & Prometheus & 3.1.0\\
+Sqoop & 1.4.7 & Grafana & 11.4.0\\\bottomrule
+\end{tabular}\caption{Versions figées.}\end{table}
+\begin{lstlisting}
+make build && make up      # images, puis Hadoop, Hive, Spark, Kafka, Cassandra, API
+make seed && make batch    # 60 jours d'historique, puis chaîne complète
+make stream                # jobs de streaming et producteur
+make attack SCENARIO=force_brute
+make test ; make bench ; make airflow ; make monitoring ; make docs ; make clean
+\end{lstlisting}
+
+\chapter{Extraits de code}
+\section{Règle de fusion}
+\lstinputlisting[language=Python,firstline=\PlanDebut,lastline=\PlanFin]{../../serving/api/fusion.py}
+\section{Écriture des alertes}
+\lstinputlisting[language=Python,firstline=\AlertDebut,lastline=\AlertFin]{../../spark/streaming/speed.py}
+\section{Compteur indépendant en MapReduce}
+\lstinputlisting[language=Java,firstline=\JourDebut,lastline=\JourFin]{../../mapreduce/src/main/java/tn/enit/sentinel/DayExtractor.java}
+\section{Règles de détection}
+\lstinputlisting{../../spark/common/detection.yml}
+
+\chapter{Origine de chaque chiffre}\label{an:chiffres}
+Ce tableau est produit par \fic{livrables/outils/chiffres.py} à partir des fichiers cités, relatifs à \fic{evidence/}. Les mêmes valeurs alimentent le texte du rapport.
+\begin{footnotesize}\setlength{\LTleft}{0pt}
+\begin{longtable}{@{}P{68mm}>{\raggedleft\arraybackslash}p{24mm}P{60mm}@{}}\toprule
+Grandeur & Valeur & Fichier\\\midrule\endhead\bottomrule\endfoot
+\input{gen/index_chiffres}
+\end{longtable}\end{footnotesize}

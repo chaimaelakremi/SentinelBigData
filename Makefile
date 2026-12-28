@@ -7,7 +7,7 @@ SCENARIO ?= force_brute
 DUREE ?= 120
 include $(wildcard .env)
 .DEFAULT_GOAL := help
-.PHONY: help env build up down seed batch stream demo attack test bench status clean airflow monitoring docs logs
+.PHONY: voyage help env build up down seed batch stream demo attack test bench status clean airflow monitoring docs logs
 
 help: ## Affiche cette aide
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
@@ -33,6 +33,8 @@ demo: up stream status ## Tout démarre, puis affiche les adresses utiles
 	@echo "Tableau de bord : http://localhost:$(PORT_API)"
 attack: ## Lance une attaque simulée : make attack SCENARIO=exfiltration DUREE=120
 	docker exec sl-producer python -m generator.attack $(SCENARIO) --duration $(DUREE)
+voyage: ## Démonstration du voyage dans le temps d'Iceberg (environ 25 s)
+	@SUB_MEM=1200m bash scripts/sub.sh 2 spark/batch/demo_voyage.py | grep -vE '^\{'
 test: ## Lance toutes les suites de tests
 	bash scripts/test.sh
 bench: ## Rejoue les mesures (environ 15 minutes)

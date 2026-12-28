@@ -77,7 +77,8 @@ def main(batch_id: str, full: bool = False) -> None:
             snaps[f"silver_from_{s}"] = snap
     metrics = {"lues": 0}
     if parts:
-        df = reduce(DataFrame.unionByName, parts).persist(StorageLevel.MEMORY_AND_DISK)
+        # Sur disque seulement : une relecture complète dépasse la mémoire des exécuteurs, et le SSD suffit pour deux lectures.
+        df = reduce(DataFrame.unionByName, parts).persist(StorageLevel.DISK_ONLY)
         metrics["lues"] = df.count()
         merge_quarantine(spark, df.where("reason IS NOT NULL"))
         merge_events(spark, enrich(spark, df.where("reason IS NULL")))

@@ -1,0 +1,22 @@
+{
+  "scenario": "redemarrage_cassandra",
+  "traceur": "redemarrage_cassandra172944",
+  "debut": "2026-12-28T17:29:44.010951+00:00",
+  "avant": "sl-api Up 27 minutes (healthy)\nsl-cassandra Up 37 minutes (healthy)\nsl-datanode Up 2 hours (healthy)\nsl-gateway Up 16 minutes\nsl-hive-metastore Up 2 hours (healthy)\nsl-kafka-1 Up 2 hours (healthy)\nsl-kafka-2 Up 51 seconds (healthy)\nsl-kafka-3 Up 2 hours (healthy)\nsl-namenode Up 2 hours (healthy)\nsl-nodemanager Up 16 minutes (healthy)\nsl-postgres Up 2 hours (healthy)\nsl-producer Up 3 minutes\nsl-resourcemanager Up 17 minutes (healthy)\nsl-spark-master Up 27 minutes (healthy)\nsl-spark-worker-1 Up 27 minutes (healthy)\nsl-spark-worker-2 Up 27 minutes (healthy)\nsl-stream-bronze Up 2 minutes\nsl-stream-speed Up 2 minutes",
+  "panne": {
+    "commande": "docker restart sl-cassandra",
+    "heure": "2026-12-28T17:29:52.133316+00:00"
+  },
+  "reprise": {
+    "commande": "true",
+    "heure": "2026-12-28T17:30:22.254195+00:00"
+  },
+  "envoyes": 500,
+  "vue_speed": 500,
+  "bronze": {
+    "lignes": 500,
+    "distincts": 500
+  },
+  "sans_perte_ni_double": true,
+  "fin": "2026-12-28T17:31:40.858235+00:00"
+}

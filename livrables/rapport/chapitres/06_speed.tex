@@ -1,0 +1,56 @@
+\chapter{Couche speed}\label{ch:speed}
+
+\section{Kafka}
+
+Dans Kafka~\cite{kafka}, chaque source a son sujet, découpé en six partitions. Un quatrième, \fic{dead-letter}, reçoit les messages illisibles. La clé de partition est l'adresse IP (\emph{Internet Protocol}) source : tous les événements d'une même adresse arrivent dans l'ordre, au même endroit. Le revers est prévisible, puisqu'un attaquant très actif concentre sa charge sur une seule partition. La section~\ref{sec:chaude} mesure cet effet au lieu de le supposer.
+
+\section{Deux jobs, cinq requêtes d'écriture}
+
+Un premier job recopie Kafka dans les tables Bronze toutes les quinze secondes et détourne les messages illisibles vers \fic{dead-letter}. Un second calcule les agrégats par minute toutes les cinq secondes et la détection toutes les deux secondes. Les séparer permet de redémarrer l'un sans toucher à l'autre, et évite que l'écriture dans HDFS retarde une alerte.
+
+Spark Structured Streaming~\cite{armbrust,spark} travaille par micro-lots. Flink, qui traite événement par événement, descendrait sous la seconde. Nous avons gardé Spark parce que le batch l'utilise déjà et que le code partagé entre les deux chemins vaut plus, dans ce projet, que deux secondes gagnées. Un analyste met de toute façon plus longtemps que cela à lire une alerte.
+
+\section{Le temps de l'événement}
+
+Selon la distinction posée par le modèle Dataflow~\cite{akidau}, les fenêtres d'une minute sont calculées sur l'instant où l'événement s'est produit et non sur celui de son arrivée. Il faut alors décider combien de temps attendre les retardataires. Le \emph{watermark}, la limite au-delà de laquelle Spark cesse d'attendre, est fixé à dix minutes derrière l'événement le plus récent. Plus court, on perdrait davantage de retards ; plus long, l'état gardé en mémoire grossirait. Les événements plus tardifs ne sont pas perdus pour la plateforme, puisque Bronze les reçoit et que le batch suivant les compte.
+
+La déduplication sur l'identifiant utilise la même limite. L'état est conservé dans RocksDB, une base embarquée qui le garde hors de la mémoire Java, avec un journal de modifications dans HDFS.
+
+\section{Une seule agrégation pour toutes les règles}
+
+Écrire une requête de streaming par règle est la solution évidente. Elle lirait Kafka six fois et maintiendrait six états. Nous avons retourné le problème (figure~\ref{fig:signaux}) : chaque événement est d'abord transformé en zéro, un ou plusieurs \nom{signaux}, un signal étant un triplet règle, clé, valeur. Une connexion échouée produit un signal pour la force brute, dont la clé est le couple adresse et compte, un pour le credential stuffing, dont la clé est le service, et un pour l'écart à la normale. Une unique agrégation par minute, règle et clé suffit ensuite à toutes les règles. En ajouter une septième revient à ajouter une ligne de signaux et une condition.
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[b] (e) at (0,0) {Échec de\\connexion};
+\node[bs] (s1) at (4.1,1.2) {force\_brute\\adresse | compte};
+\node[bs] (s2) at (4.1,0) {credential\_stuffing\\service};
+\node[bs] (s3) at (4.1,-1.2) {ecart\_normale\\service};
+\node[bs] (a) at (8.2,0) {Agrégation unique\\par minute,\\règle et clé};
+\node[bs] (v) at (11.6,0) {Évaluation\\des seuils};
+\node[bb] (n) at (11.6,1.9) {Référence\\du normal};
+\node[b] (c) at (14.2,0) {Alerte};
+\draw[fs](e.east)--(s1.west);\draw[fs](e)--(s2);\draw[fs](e.east)--(s3.west);\draw[fs](s1.east)--(a.west);\draw[fs](s2)--(a);\draw[fs](s3.east)--(a.west);\draw[fs](a)--(v);\draw[fb,dashed](n)--(v);\draw[fs](v)--(c);
+\end{tikzpicture}
+\caption{Un événement devient plusieurs signaux, agrégés ensemble puis comparés aux seuils et à la normale.}\label{fig:signaux}
+\end{figure}
+
+La référence du normal est rechargée depuis Gold toutes les cinq minutes sans interrompre le job. Si Gold est indisponible, l'ancienne reste en usage.
+
+\section{Où s'arrête l'exactly-once}\label{sec:garanties}
+
+L'expression \emph{exactly-once}, traiter chaque message une et une seule fois, est souvent employée comme une propriété globale. Elle ne vaut que pour un trajet précis.
+
+De Kafka vers Iceberg, elle est tenue. Le point de reprise (\emph{checkpoint}) fixe la plage de messages de chaque micro-lot avant son exécution, et Iceberg inscrit le numéro du micro-lot dans la même validation atomique que les données. Un micro-lot rejoué après une panne est reconnu et ignoré.
+
+De Kafka vers Cassandra, elle n'est pas possible : Cassandra n'offre pas de transaction qui engloberait nos écritures et la position de lecture. La garantie est \emph{au moins une fois}. Nous rendons la répétition sans effet en écrivant des valeurs absolues sous une clé calculée. On n'écrit jamais \emph{ajoute 12}, mais \emph{la minute 14~h~05 de l'API de paiement vaut 312}. Écrire cela deux fois ne change rien. Les compteurs de Cassandra, tentants pour cet usage, auraient doublé les totaux à chaque reprise.
+
+Nous l'avons vérifié en effaçant les vues speed et le point de reprise, puis en relisant tout Kafka depuis le début : les totaux sont revenus à l'identique, \vRejeuEvt événements avant comme après.
+
+Restent deux trous, connus. Un producteur relancé peut renvoyer un message déjà livré ; Kafka y voit deux messages, et c'est la déduplication sur \fic{event\_id} qui tranche. Et la file \fic{dead-letter} est elle aussi au moins une fois : un message illisible peut y figurer en double après une reprise.
+
+\section{Un défaut trouvé par la mesure}\label{sec:defaut-lwt}
+
+Chaque alerte conserve l'instant de sa première détection, base du calcul de latence. Il est écrit par une insertion conditionnelle, \fic{IF NOT EXISTS}, pour ne jamais être remplacé par les mises à jour suivantes. Dans la première version, l'insertion conditionnelle et la mise à jour partaient en parallèle. Avec une attaque isolée, la première arrivait presque toujours en tête, et tous les tests passaient.
+
+La mesure de latence a lancé trente attaques rapprochées. Toutes ont produit une alerte, mais la plupart sans heure de détection : la mise à jour était arrivée d'abord, la ligne existait déjà, et la condition a fait renoncer l'insertion sans aucune erreur. La correction tient en une ligne d'ordonnancement, écrire l'une puis l'autre. Un test lance désormais six attaques simultanées et exige que chaque alerte porte son heure. Nous gardons cet épisode dans le rapport parce qu'il montre ce qu'une mesure sous charge apporte à des tests qui passent.

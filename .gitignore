@@ -13,3 +13,4 @@ mapreduce/target/
 *.fls
 *.fdb_latexmk
 livrables/Code_Source.zip
+livrables/rapport/gen/

@@ -1,0 +1,101 @@
+{"ts": "2026-12-28T17:20:59Z", "event": "reference_chargee", "lignes": 4704}
+{"ts": "2026-12-28T17:21:02Z", "event": "streaming_demarre", "requetes": ["agregats", "detection"]}
+{"ts": "2026-12-28T17:21:26Z", "event": "alertes", "micro_lot": 3, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:21:29Z", "event": "alertes", "micro_lot": 4, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:21:32Z", "event": "alertes", "micro_lot": 5, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:21:34Z", "event": "alertes", "micro_lot": 6, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:21:36Z", "event": "alertes", "micro_lot": 7, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:21:37Z", "event": "alertes", "micro_lot": 8, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:21:42Z", "event": "alertes", "micro_lot": 10, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:21:44Z", "event": "alertes", "micro_lot": 11, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:21:46Z", "event": "alertes", "micro_lot": 12, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:21:48Z", "event": "alertes", "micro_lot": 13, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:21:50Z", "event": "alertes", "micro_lot": 14, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:21:52Z", "event": "alertes", "micro_lot": 15, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:21:53Z", "event": "alertes", "micro_lot": 16, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:21:55Z", "event": "alertes", "micro_lot": 17, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:21:57Z", "event": "alertes", "micro_lot": 18, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:21:59Z", "event": "alertes", "micro_lot": 19, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:22:01Z", "event": "alertes", "micro_lot": 20, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:22:08Z", "event": "alertes", "micro_lot": 23, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:22:10Z", "event": "alertes", "micro_lot": 24, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:22:12Z", "event": "alertes", "micro_lot": 25, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:22:13Z", "event": "alertes", "micro_lot": 26, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:22:15Z", "event": "alertes", "micro_lot": 27, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:22:17Z", "event": "alertes", "micro_lot": 28, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:22:19Z", "event": "alertes", "micro_lot": 29, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:22:21Z", "event": "alertes", "micro_lot": 30, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:22:23Z", "event": "alertes", "micro_lot": 31, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:22:26Z", "event": "alertes", "micro_lot": 32, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:22:28Z", "event": "alertes", "micro_lot": 33, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:22:30Z", "event": "alertes", "micro_lot": 34, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:22:34Z", "event": "alertes", "micro_lot": 35, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:22:36Z", "event": "alertes", "micro_lot": 36, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:22:47Z", "event": "alertes", "micro_lot": 38, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:22:49Z", "event": "alertes", "micro_lot": 39, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:22:52Z", "event": "alertes", "micro_lot": 40, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:22:53Z", "event": "alertes", "micro_lot": 41, "fenetres": 2, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:22:55Z", "event": "alertes", "micro_lot": 42, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:22:57Z", "event": "alertes", "micro_lot": 43, "fenetres": 3, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:23:00Z", "event": "alertes", "micro_lot": 44, "fenetres": 3, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:23:01Z", "event": "alertes", "micro_lot": 45, "fenetres": 2, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:23:03Z", "event": "alertes", "micro_lot": 46, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:23:05Z", "event": "alertes", "micro_lot": 47, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:23:08Z", "event": "alertes", "micro_lot": 48, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:23:10Z", "event": "alertes", "micro_lot": 49, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:23:11Z", "event": "alertes", "micro_lot": 50, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:23:13Z", "event": "alertes", "micro_lot": 51, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:23:15Z", "event": "alertes", "micro_lot": 52, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:23:17Z", "event": "alertes", "micro_lot": 53, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:23:19Z", "event": "alertes", "micro_lot": 54, "fenetres": 2, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:23:21Z", "event": "alertes", "micro_lot": 55, "fenetres": 2, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:23:23Z", "event": "alertes", "micro_lot": 56, "fenetres": 3, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:23:26Z", "event": "alertes", "micro_lot": 57, "fenetres": 3, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:23:27Z", "event": "alertes", "micro_lot": 58, "fenetres": 3, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:23:29Z", "event": "alertes", "micro_lot": 59, "fenetres": 4, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:23:32Z", "event": "alertes", "micro_lot": 60, "fenetres": 4, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:23:34Z", "event": "alertes", "micro_lot": 61, "fenetres": 4, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:23:37Z", "event": "alertes", "micro_lot": 62, "fenetres": 3, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:23:39Z", "event": "alertes", "micro_lot": 63, "fenetres": 4, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:23:42Z", "event": "alertes", "micro_lot": 64, "fenetres": 4, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:23:44Z", "event": "alertes", "micro_lot": 65, "fenetres": 5, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:23:50Z", "event": "alertes", "micro_lot": 66, "fenetres": 6, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:23:52Z", "event": "alertes", "micro_lot": 67, "fenetres": 2, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:02Z", "event": "alertes", "micro_lot": 69, "fenetres": 6, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:04Z", "event": "alertes", "micro_lot": 70, "fenetres": 2, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:24:06Z", "event": "alertes", "micro_lot": 71, "fenetres": 2, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:08Z", "event": "alertes", "micro_lot": 72, "fenetres": 2, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:10Z", "event": "alertes", "micro_lot": 73, "fenetres": 2, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:12Z", "event": "alertes", "micro_lot": 74, "fenetres": 2, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:15Z", "event": "alertes", "micro_lot": 75, "fenetres": 3, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:17Z", "event": "alertes", "micro_lot": 76, "fenetres": 4, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:19Z", "event": "alertes", "micro_lot": 77, "fenetres": 4, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:22Z", "event": "alertes", "micro_lot": 78, "fenetres": 3, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:24Z", "event": "alertes", "micro_lot": 79, "fenetres": 4, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:26Z", "event": "alertes", "micro_lot": 80, "fenetres": 5, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:28Z", "event": "alertes", "micro_lot": 81, "fenetres": 6, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:32Z", "event": "alertes", "micro_lot": 82, "fenetres": 5, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:35Z", "event": "alertes", "micro_lot": 83, "fenetres": 8, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:38Z", "event": "alertes", "micro_lot": 84, "fenetres": 8, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:40Z", "event": "alertes", "micro_lot": 85, "fenetres": 8, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:43Z", "event": "alertes", "micro_lot": 86, "fenetres": 10, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:46Z", "event": "alertes", "micro_lot": 87, "fenetres": 11, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:49Z", "event": "alertes", "micro_lot": 88, "fenetres": 12, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:52Z", "event": "alertes", "micro_lot": 89, "fenetres": 10, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:55Z", "event": "alertes", "micro_lot": 90, "fenetres": 11, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:24:58Z", "event": "alertes", "micro_lot": 91, "fenetres": 10, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:25:05Z", "event": "alertes", "micro_lot": 92, "fenetres": 11, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:25:07Z", "event": "alertes", "micro_lot": 93, "fenetres": 3, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:25:18Z", "event": "alertes", "micro_lot": 95, "fenetres": 1, "regles": ["credential_stuffing"]}
+{"ts": "2026-12-28T17:25:20Z", "event": "alertes", "micro_lot": 96, "fenetres": 2, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:25:23Z", "event": "alertes", "micro_lot": 97, "fenetres": 3, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:25:27Z", "event": "alertes", "micro_lot": 98, "fenetres": 4, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:25:30Z", "event": "alertes", "micro_lot": 99, "fenetres": 6, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:25:34Z", "event": "alertes", "micro_lot": 100, "fenetres": 6, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:25:39Z", "event": "alertes", "micro_lot": 101, "fenetres": 9, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:25:44Z", "event": "alertes", "micro_lot": 102, "fenetres": 13, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:25:49Z", "event": "alertes", "micro_lot": 103, "fenetres": 17, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:25:56Z", "event": "alertes", "micro_lot": 104, "fenetres": 21, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:26:09Z", "event": "alertes", "micro_lot": 105, "fenetres": 24, "regles": ["balayage_web", "credential_stuffing"]}
+{"ts": "2026-12-28T17:26:11Z", "event": "reference_chargee", "lignes": 4704}
+{"ts": "2026-12-28T17:26:21Z", "event": "alertes", "micro_lot": 106, "fenetres": 32, "regles": ["balayage_web", "credential_stuffing"]}

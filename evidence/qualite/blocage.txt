@@ -1,0 +1,4 @@
+$ QUALITY_RULES=data/rules_block.yml : quality-bronze puis silver
+{"ts": "2026-12-28T17:14:33Z", "event": "controle", "couche": "bronze", "regle": "volume_minimal_irréaliste", "observe": 2729922.0, "seuil": ">= 999999999", "ok": false, "critique": true}
+{"ts": "2026-12-28T17:14:33Z", "event": "promotion_bloquee", "couche": "bronze", "regles": ["volume_minimal_irréaliste"]}
+code de sortie : 3

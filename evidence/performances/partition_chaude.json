@@ -1,0 +1,51 @@
+{
+  "debit_attaque_par_minute": 6000,
+  "duree_s": 40,
+  "phases": [
+    {
+      "phase": "calme",
+      "messages_par_partition": [
+        2,
+        2,
+        1,
+        0,
+        1,
+        2
+      ],
+      "total": 8,
+      "part_de_la_plus_chargee": 0.25,
+      "retard_max_messages": 0,
+      "micro_lot_ms_max": 3750
+    },
+    {
+      "phase": "force_brute, une seule adresse",
+      "messages_par_partition": [
+        2,
+        2,
+        1,
+        3,
+        4033,
+        2
+      ],
+      "total": 4043,
+      "part_de_la_plus_chargee": 0.998,
+      "retard_max_messages": 0,
+      "micro_lot_ms_max": 3809
+    },
+    {
+      "phase": "credential_stuffing, adresses multiples",
+      "messages_par_partition": [
+        707,
+        564,
+        843,
+        656,
+        717,
+        527
+      ],
+      "total": 4014,
+      "part_de_la_plus_chargee": 0.21,
+      "retard_max_messages": 0,
+      "micro_lot_ms_max": 3633
+    }
+  ]
+}

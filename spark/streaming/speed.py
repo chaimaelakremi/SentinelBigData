@@ -77,6 +77,10 @@ class AlertSink:
     def __init__(self, baseline: Baseline, rules: dict):
         self.baseline, self.rules, self.session = baseline, rules, None
 
+    def _run(self, statement, params: list[tuple]) -> None:
+        for f in [self.session.execute_async(statement, p) for p in params]:
+            f.result()    # une erreur fait échouer le micro-lot, qui sera rejoué à l'identique
+
     def __call__(self, agg: DataFrame, batch_id: int) -> None:
         rows = evaluate(agg, self.baseline.get(), self.rules).limit(2000).collect()
         if not rows:
@@ -90,12 +94,10 @@ class AlertSink:
                 f"INSERT INTO alerts_by_day (day, window_start, alert_id, updated_at, {', '.join(ALERT_COLS)}) "
                 f"VALUES (?,?,?,?,{','.join('?' * len(ALERT_COLS))})")
         now = dt.datetime.utcnow()
-        futures = [self.session.execute_async(self.first, (r.window_start.date(), r.window_start, r.alert_id, now, r.last_ingest))
-                   for r in rows]
-        futures += [self.session.execute_async(self.upsert, (r.window_start.date(), r.window_start, r.alert_id, now,
-                                                             *[r[c] for c in ALERT_COLS])) for r in rows]
-        for f in futures:
-            f.result()    # une erreur fait échouer le micro-lot, qui sera rejoué à l'identique
+        # Dans cet ordre, et pas ensemble : si la mise à jour arrivait la première, la ligne existerait déjà,
+        # IF NOT EXISTS n'écrirait rien et l'heure de première détection serait perdue.
+        self._run(self.first, [(r.window_start.date(), r.window_start, r.alert_id, now, r.last_ingest) for r in rows])
+        self._run(self.upsert, [(r.window_start.date(), r.window_start, r.alert_id, now, *[r[c] for c in ALERT_COLS]) for r in rows])
         log("alertes", micro_lot=batch_id, fenetres=len(rows), regles=sorted({r.rule for r in rows}))
 
 

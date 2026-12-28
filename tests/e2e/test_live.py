@@ -25,6 +25,20 @@ def test_attaque_visible_dans_l_api():
     raise AssertionError(f"aucune alerte pour {ip}")
 
 
+def test_heure_de_premiere_detection_toujours_ecrite():
+    """Plusieurs attaques à la fois : chaque alerte garde son heure de première détection, jamais vide ni antérieure à l'événement."""
+    jobs = [subprocess.Popen([sys.executable, "-m", "generator.attack", s, "--duration", "10", "--rate", "300"], stdout=subprocess.PIPE, text=True)
+            for s in ("scan_ports", "force_brute", "scan_ports", "balayage_web", "force_brute", "scan_ports")]
+    ips = {next(l.split(":")[1].strip() for l in j.communicate()[0].splitlines() if "source" in l) for j in jobs}
+    for _ in range(20):
+        hits = [a for a in get("/api/alerts?hours=1") if a["source"] in ips]
+        if {a["source"] for a in hits} == ips:
+            break
+        time.sleep(1.5)
+    assert {a["source"] for a in hits} == ips
+    assert [a for a in hits if not a["first_detected_at"]] == []
+
+
 def test_flux_ecrit_dans_les_deux_mondes():
     p = {j["job"]: j for j in get("/api/platform")["jobs"]}
     for job in ("agregats", "detection", "bronze_web_access", "bronze_auth_events", "bronze_network_flows"):

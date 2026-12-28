@@ -1,0 +1,69 @@
+\chapter{Détection et évaluation}\label{ch:detection}
+
+\section{Sept règles}
+
+\begin{table}[ht]\small\centering
+\begin{tabularx}{\textwidth}{@{}P{30mm}Yll@{}}\toprule
+Technique & Condition, par fenêtre d'une minute & Normale & Gravité\\\midrule
+Force brute & 8 échecs ou plus pour un couple adresse et compte & non & élevée\\
+Credential stuffing & 15 comptes en échec, 8 adresses, et écart d'au moins 6~$\sigma$ & oui & critique\\
+Scan de ports & 15 ports refusés à une même adresse & non & moyenne\\
+Balayage web & 15 erreurs 4xx, ou 3 motifs d'injection & non & élevée\\
+Exfiltration & 50~Mo vers une adresse externe et écart d'au moins 6~$\sigma$ & oui & critique\\
+Écart à la normale & volume à 6~$\sigma$ et au moins 25~\% d'erreurs & oui & moyenne\\
+Attaque lente & 30 échecs en 6 heures, dont 90~\% d'échec & batch seul & élevée\\\bottomrule
+\end{tabularx}
+\caption{Règles de détection, définies dans \fic{spark/common/detection.yml}.}\label{tab:regles}
+\end{table}
+
+Les seuils ont été fixés avant toute évaluation. La force brute, le scan et le balayage portent sur une adresse isolée : aucun client normal ne se fait refuser quinze ports en une minute, un seuil fixe suffit. Le stuffing et l'exfiltration n'ont de sens que relativement à l'habitude du service, et c'est là qu'intervient la référence produite par le batch. L'écart à la normale est un filet pour ce que les autres règles ne nomment pas ; il exige un taux d'erreur élevé, car un pic sain garde un taux d'erreur ordinaire. L'attaque lente n'existe que dans le batch, qui peut regarder six heures d'un coup.
+
+\section{Méthode d'évaluation}
+
+La vérité terrain donne la source, la cible, le début et la fin de chaque attaque. Nous mesurons le \nom{rappel} par attaque, soit la part des attaques qui ont produit au moins une alerte juste, et la \nom{précision} par fenêtre d'alerte, soit la part des alertes qui correspondent à une attaque réelle. La mesure F1 est la moyenne harmonique des deux. Les deux unités diffèrent, et c'est voulu : une personne de garde veut savoir si l'attaque a été vue, et combien d'alertes inutiles elle a dû lire.
+
+\section{Résultats des règles}
+
+\begin{figure}[ht]\centering\includegraphics{gen/detection.pdf}
+\caption{Rappel par attaque et précision par fenêtre, sur les soixante jours.}\label{fig:detection}\end{figure}
+
+Sur l'historique complet, \vDetTrouvees attaques sur \vNbAttaques sont détectées, pour une précision de \vDetPrecision et une mesure F1 de \vDetFun (figure~\ref{fig:detection}). Les \vDetFausses fausses fenêtres ont presque toutes la même origine : \vScanInventaire viennent de l'inventaire réseau du lundi, qui fait tomber la précision du scan de ports à \vScanPrecision. Le reste vient de la règle d'écart à la normale. Nous aurions pu inscrire l'adresse de l'inventaire dans une liste d'exceptions et afficher un score presque parfait. Une équipe réelle le ferait après avoir vérifié. Nous l'avons laissée, parce que cette liste aurait été écrite en connaissant la réponse.
+
+La seule attaque manquée est un scan de vingt-cinq événements au rythme de huit par minute, sous le seuil de quinze. C'est un cas que le générateur a produit exprès. Abaisser le seuil le ferait apparaître, avec une part croissante du trafic ordinaire.
+
+Un score aussi élevé doit rendre méfiant, et la section~\ref{sec:limites-eval} y revient.
+
+\section{Les pics légitimes}
+
+C'est le test qui répond directement à la problématique. L'historique contient \vPicsNb campagnes commerciales, soit \vPicsMinutes minutes pendant lesquelles le trafic est multiplié sans aucune attaque. Nous avons comparé deux détecteurs. Le premier se fie au volume et signale tout écart de 6~$\sigma$ à la normale. Le second est le nôtre.
+
+Le premier déclenche à tort pendant \vPicsNaif minutes, le second pendant \vPicsNous. La différence ne vient pas d'un seuil mieux réglé mais d'une question mieux posée : une foule qui achète et une foule qui échoue ont le même volume, pas le même taux d'erreur.
+
+\section{Un modèle appris est-il meilleur ?}\label{sec:modele}
+
+Nous avons entraîné un modèle supervisé avec la bibliothèque d'apprentissage de Spark, MLlib : quarante arbres de décision construits par \emph{gradient boosting}. L'unité est une adresse source observée pendant cinq minutes, décrite par douze variables calculées sur le présent et le passé seulement.
+
+Le découpage est chronologique : quarante-deux jours pour apprendre, dont les neuf derniers servent à choisir le seuil de décision, et les jours suivants pour tester. Un tirage au hasard aurait mis des minutes de la même attaque des deux côtés, et le modèle aurait reconnu au lieu de prévoir. Les attaques ne représentent que \vModPrevalence~\% des \vModUnites unités de test ; un modèle qui répondrait toujours non aurait plus de 99~\% d'exactitude. Nous regardons donc la précision et le rappel, sous-échantillonnons les cas normaux à l'apprentissage et donnons plus de poids aux attaques.
+
+\begin{table}[ht]\small\centering
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+ & Précision & Rappel & F1 & Faux positifs & Manqués\\\midrule
+Règles & \vRegP & \vRegR & \vRegF & \vRegFP & \vRegFN\\
+Modèle & \vModP & \vModR & \vModF & \vModFP & \vModFN\\
+Règles ou modèle & \vUnionP & \vUnionR & \vUnionF & \vUnionFP & \vUnionFN\\\bottomrule
+\end{tabular}
+\caption{Comparaison sur la période de test, par unité de cinq minutes. L'aire sous la courbe précision-rappel du modèle est de \vModAUC.}\label{tab:modele}
+\end{table}
+
+Le tableau~\ref{tab:modele} donne un match nul. L'écart de F1 entre les deux est d'un millième, bien trop faible pour désigner un gagnant. Il cache cependant deux comportements différents, visibles sur la figure~\ref{fig:modele}.
+
+\begin{figure}[ht]\centering\includegraphics[width=\textwidth]{gen/modele.pdf}
+\caption{À gauche, précision et rappel du modèle selon le seuil, et position des règles. À droite, rappel par technique.}\label{fig:modele}\end{figure}
+
+Le modèle voit mieux l'attaque lente, minute après minute, là où la règle attend d'avoir assez de recul. Il est nettement moins bon sur le scan, le balayage et l'exfiltration. L'explication est dans les effectifs : le credential stuffing, qui mobilise des dizaines d'adresses, fournit \vModStuffing~\% des unités positives. Le modèle a appris ce qu'il a vu le plus, et \vModImportance~\% de l'importance de ses variables tient au seul taux d'échec. Les autres techniques n'ont pesé presque rien dans son apprentissage.
+
+Nous gardons donc les règles en production. Elles détectent aussi bien, s'expliquent en une phrase et n'ont pas besoin d'exemples étiquetés, qui n'existent pas dans une entreprise réelle. Réunir les deux réduit les attaques manquées de \vRegFN à \vUnionFN unités, au prix de quelques fausses alertes de plus ; ce serait la piste à suivre, en équilibrant d'abord les techniques à l'apprentissage.
+
+\section{Ce que ces chiffres ne prouvent pas}\label{sec:limites-eval}
+
+Nous avons écrit le générateur d'attaques et les règles. Même en fixant les seuils d'avance, nous savions à quoi ressemblerait une force brute. Un attaquant réel s'adapte, change d'adresse, imite un navigateur, s'arrête quand on le bloque. La difficulté est documentée depuis longtemps~\cite{sommer}. Nos résultats montrent que la chaîne fonctionne, que la référence robuste écarte les pics sains et que les défauts de la méthode sont là où on les attend. Ils ne prédisent pas le taux de détection sur un vrai réseau. Pour l'approcher, il faudrait des journaux réels anonymisés, ou un jeu de données public produit par d'autres que nous.

@@ -1,0 +1,50 @@
+\chapter{Données}
+
+\section{Trois journaux, trois formats}
+
+L'historique couvre soixante jours et se termine le 28 décembre 2026. Le générateur écrit trois sources dans trois formats différents, parce qu'une plateforme réelle ne parle jamais d'une seule voix. Le tableau~\ref{tab:sources} en donne la taille.
+
+\begin{table}[ht]\small\centering
+\begin{tabular}{@{}llrr@{}}\toprule
+Source & Format & Lignes & Volume (Mo)\\\midrule
+\fic{web\_access} & texte, proche du \emph{Combined Log Format} & \vLignesWeb & \vMoWeb\\
+\fic{auth\_events} & JSON, un objet par ligne & \vLignesAuth & \vMoAuth\\
+\fic{network\_flows} & CSV sans en-tête & \vLignesNet & \vMoNet\\\midrule
+Total & & \vLignesBrutes & \vOctetsBruts octets\\\bottomrule
+\end{tabular}
+\caption{Volume brut mesuré. JSON désigne la notation d'objets de JavaScript (\emph{JavaScript Object Notation}), CSV des valeurs séparées par des virgules (\emph{Comma-Separated Values}).}\label{tab:sources}
+\end{table}
+
+Avec \vGoBruts~Go, on dépasse plus de dix fois le minimum demandé. Nous n'avons pas cherché à aller au-delà : le volume suffit à rendre visibles les effets de format et de partitionnement, et un historique plus gros aurait surtout allongé chaque essai.
+
+\section{Un trafic normal crédible}
+
+La valeur de tout ce qui suit dépend de la qualité de ce trafic. S'il était uniforme, n'importe quel seuil détecterait les attaques. Le générateur suit donc un profil horaire tunisien, avec un creux vers trois heures du matin et des pointes en fin de matinée et en soirée, un effet de jour de semaine, et une popularité des pages et des clients en loi de Zipf : quelques-uns concentrent l'essentiel, la longue traîne se partage le reste.
+
+Il contient surtout des comportements légitimes qui ressemblent à des attaques. Des campagnes commerciales multiplient le trafic par un facteur de 2,5 à 4 pendant une à trois heures. Les paiements de fin de mois l'augmentent de 70~\%. Un centre d'appels entier se connecte depuis une seule adresse. Un robot d'indexation suit des liens morts et accumule les erreurs 404. Un inventaire réseau interne interroge les serveurs chaque lundi, et une sauvegarde quotidienne envoie de gros volumes vers l'extérieur. Un système de détection qui ne serait jamais mis en difficulté par ses propres données d'essai n'apprendrait rien à personne.
+
+Le même code produit l'historique et le flux. C'est délibéré : la normale apprise sur le passé n'a de sens que si le présent suit la même loi.
+
+\section{Six familles d'attaques}
+
+Quinze attaques de chaque type sont réparties dans l'historique, soit \vNbAttaques au total et \vEvtAttaques événements, \vPartAttaques~\% de l'ensemble. La force brute essaie des mots de passe sur un compte depuis une adresse. Le \emph{credential stuffing} teste des couples volés ailleurs, sur beaucoup de comptes et depuis quarante à cent cinquante adresses à la fois. Le scan de ports cherche des services ouverts. Le balayage web demande des chemins sensibles et glisse des motifs d'injection. L'exfiltration envoie de gros volumes vers une adresse externe. L'attaque lente est une force brute étalée sur six à douze heures.
+
+L'intensité de chaque attaque est tirée dans une plage large qui descend volontairement sous les seuils de détection. Une fois sur deux, l'adresse de l'attaquant appartient à la même plage que les clients ordinaires, pour que l'adresse seule ne trahisse rien.
+
+Tout cela reste du texte. Le générateur écrit des lignes de journal, aucun paquet n'est envoyé à quiconque. Les adresses externes appartiennent aux plages réservées à la documentation et aux essais~\cite{rfc} (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24 et 198.18.0.0/15), les adresses internes aux plages privées.
+
+\section{La vérité terrain, tenue à l'écart}
+
+La liste exacte des attaques est écrite dans un répertoire séparé, \fic{data/ground\_truth/}. Aucun événement ne porte de marque. Seul le programme d'évaluation ouvre ce répertoire ; ni les règles, ni le streaming, ni les tables Gold ne le lisent. Nous avons aussi vérifié une fuite plus discrète : la table de renseignement sur les menaces, \fic{threat\_intel}, est tirée au hasard sans regarder les attaques. Si nous l'avions remplie avec les adresses attaquantes, les scores de risque auraient été excellents et sans valeur.
+
+\section{Des défauts connus d'avance}\label{sec:defauts}
+
+Des journaux réels arrivent abîmés. Le générateur injecte donc des défauts à taux fixé et en consigne le nombre exact : \vDefDoublons doublons, \vDefRetards événements livrés en retard, \vDefManquants champs manquants, \vDefHorodatages horodatages invalides, \vDefMalformees lignes malformées et \vDefCasse valeurs à la casse incohérente. Comme le nombre est connu, on peut vérifier que la chaîne les retrouve tous, et c'est ce que fait la section~\ref{sec:reconciliation}.
+
+\section{Référentiels et flux}
+
+Quatre tables de référence vivent dans PostgreSQL : les services, les serveurs avec leur criticité de 1 à 5, les comptes avec leur rôle, et le renseignement sur les menaces. Sqoop les copie vers HDFS.
+
+Le flux est produit par un programme Python fondé sur \fic{confluent-kafka}, vers un sujet Kafka par source. Il attend l'accusé de réception de toutes les répliques synchronisées, active l'idempotence et compresse les messages. Au démarrage, il rattrape l'intervalle écoulé depuis la fin de l'historique, si bien que les courbes ne présentent pas de trou entre passé et présent. Le schéma de \fic{auth\_events} passe en version~2 dans le flux, avec un champ \fic{country} absent de l'historique : une évolution de schéma réelle, que la chaîne doit absorber.
+
+Tous les événements portent un identifiant, l'instant où ils se sont produits, l'instant où ils ont été émis, leur source et leur version de schéma. La distinction entre les deux instants paraît anodine ; tout le traitement des retards repose dessus.

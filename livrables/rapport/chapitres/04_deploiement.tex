@@ -1,0 +1,37 @@
+\chapter{Déploiement}\label{ch:deploiement}
+
+\section{Une commande par étape}
+
+La plateforme se construit et se lance avec un \fic{Makefile} qui n'a besoin que de Docker : \fic{make build}, \fic{up}, \fic{seed}, \fic{batch}, \fic{stream}. Chaque version est figée ; aucune image ne porte l'étiquette \fic{latest}. Les bibliothèques Java sont téléchargées à la construction et non au lancement, si bien qu'une fois les images prêtes tout fonctionne sans connexion. C'est une exigence de la démonstration autant qu'une bonne habitude.
+
+\begin{table}[ht]\small\centering
+\begin{tabularx}{\textwidth}{@{}P{24mm}YP{42mm}@{}}\toprule
+Profil & Services & Rôle\\\midrule
+\fic{core} & NameNode, DataNode, ResourceManager, NodeManager, PostgreSQL, Metastore, HiveServer2, Spark (maître et 2 workers), passerelle & Stockage et traitement par lots\\
+\fic{speed} & Kafka (3), 2 jobs de streaming, producteur & Temps réel\\
+\fic{serving} & Cassandra, API & Lecture\\
+\fic{orchestration} & Airflow & Planification du batch\\
+\fic{monitoring} & Prometheus, Grafana, exportateur Kafka & Supervision technique\\\bottomrule
+\end{tabularx}
+\caption{Profils Docker Compose. Les deux derniers sont facultatifs et peuvent rester éteints.}
+\end{table}
+
+Chaque conteneur a une limite de mémoire et, lorsque cela a un sens, un test de santé. Les dépendances portent sur la santé et non sur le démarrage : Hive attend que PostgreSQL réponde, pas seulement que son processus existe. La passerelle est le seul conteneur depuis lequel on lance des traitements. Elle contient le client Hadoop, Spark, Sqoop et le job MapReduce.
+
+\section{Trois courtiers, un seul disque}\label{sec:rf}
+
+Avec 31~Go de mémoire, nous avons retenu trois courtiers Kafka, avec une réplication de~3 et au moins deux répliques synchronisées exigées à l'écriture. La panne d'un courtier est donc réellement supportée, et mesurée au chapitre~\ref{ch:mesures}. Kafka fonctionne sans ZooKeeper : les courtiers élisent eux-mêmes leur contrôleur par le protocole KRaft (\emph{Kafka Raft}).
+
+HDFS et Cassandra, eux, n'ont qu'un nœud, avec un facteur de réplication de~1. Il faut le dire clairement : si ce nœud disparaît, ses données aussi. Trois DataNodes sur le même disque auraient donné l'illusion d'une tolérance aux pannes sans en apporter aucune, tout en triplant l'espace occupé. En production, on placerait trois répliques sur des machines et si possible des baies différentes.
+
+\section{Une incompatibilité entre versions}\label{sec:metastore}
+
+La difficulté d'assemblage la plus instructive est venue du catalogue. Spark~3.5 embarque un client Hive~2.3 qui appelle une fonction, \fic{get\_table}, supprimée du Metastore~4. La création de la moindre table échoue. Remplacer toutes les bibliothèques Hive de Spark par celles de Hive~4 déplace le problème : Iceberg~1.6.1 lit une constante de configuration, \fic{METASTOREURIS}, renommée entre-temps.
+
+Trois sorties étaient possibles : redescendre à Hive~3, passer à un catalogue qui ne soit pas Hive, ou remplacer uniquement ce qui parle au Metastore. Nous avons choisi la dernière. Deux bibliothèques sont échangées, le client du Metastore et Thrift, le reste de Hive~2.3 demeure en place. Hive et Spark partagent ainsi un seul catalogue. En contrepartie, Spark ne sait plus gérer de tables Hive classiques, dont le projet n'a pas l'usage.
+
+Ce problème est apparu le premier jour parce que nous avions commencé par un parcours minimal de bout en bout, avec quelques lignes traversant toutes les briques. Découvert après l'écriture des traitements, il aurait coûté bien plus cher.
+
+\section{La mémoire, contrainte réelle}
+
+Le premier réglage donnait 6~Go à chaque worker Spark et dix cœurs au batch. Sur le papier, cela tenait. En pratique, la machine portait aussi un navigateur, un éditeur et d'autres conteneurs ; la mémoire d'échange s'est remplie, la charge a dépassé 400 et des tâches ont échoué avant d'être reprises. Nous avons réduit les workers à 4,5~Go, le batch à six cœurs, et rendu Hive et YARN (\emph{Yet Another Resource Negotiator}, le gestionnaire de ressources de Hadoop) arrêtables quand rien ne les utilise. Le batch est plus lent, la machine reste utilisable, et les mesures faites pendant la saturation ont été jetées puis refaites.

@@ -6,8 +6,8 @@ cd /app
 BATCH_ID=${BATCH_ID:-b$(date -u +%Y%m%dT%H%M%S)}
 export BATCH_ID
 submit() {
-  spark-submit --master "${SPARK_MASTER:-spark://spark-master:7077}" --total-executor-cores "${BATCH_CORES:-6}" \
-    --executor-cores 3 --executor-memory "${BATCH_MEM:-1800m}" --driver-memory 1g \
+  spark-submit --master "${SPARK_MASTER:-spark://spark-master:7077}" --total-executor-cores "${BATCH_CORES:-4}" \
+    --executor-cores 2 --executor-memory "${BATCH_MEM:-1800m}" --driver-memory 1g \
     --conf spark.driver.host="$(hostname)" "$@"
 }
 step() {

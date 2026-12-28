@@ -1,0 +1,68 @@
+\documentclass[11pt,a4paper]{report}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{charter}
+\usepackage[scaled=.92]{helvet}
+\usepackage{lmodern}\renewcommand{\rmdefault}{bch}\renewcommand{\sfdefault}{phv}
+\usepackage[a4paper,margin=2.5cm,headheight=14pt]{geometry}
+\usepackage{microtype,xspace,graphicx,booktabs,longtable,tabularx,array,caption,enumitem,xcolor,fancyhdr,titlesec,listings,amsmath,needspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,decorations.pathreplacing}
+\usepackage[hidelinks,pdftitle={Sentinel Lake},pdfauthor={Projet Big Data ENIT}]{hyperref}
+\definecolor{encre}{HTML}{191919}\definecolor{gris}{HTML}{666666}\definecolor{trait}{HTML}{C9C9C9}
+\definecolor{batch}{HTML}{257DE0}\definecolor{speed}{HTML}{D9581A}\definecolor{fond}{HTML}{F6F7F9}
+\frenchsetup{StandardLists=true}
+\setlist{itemsep=2pt,topsep=4pt}
+\titleformat{\chapter}[hang]{\sffamily\bfseries\LARGE\color{encre}}{\thechapter}{.7em}{}
+\titlespacing*{\chapter}{0pt}{-12pt}{18pt}
+\titleformat{\section}{\sffamily\bfseries\large\color{encre}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{encre}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{gris}Sentinel Lake}\fancyhead[R]{\small\sffamily\color{gris}\nouppercase{\leftmark}}\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\captionsetup{font=small,labelfont={bf,sf},margin=8pt}
+\setlength{\parskip}{4pt}
+\emergencystretch=2em
+\lstset{basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{fond},frame=single,rulecolor=\color{trait},breaklines=true,showstringspaces=false,columns=fullflexible,keepspaces=true,
+ aboveskip=8pt,belowskip=8pt,xleftmargin=4pt,xrightmargin=4pt,
+ literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {à}{{\`a}}1 {ù}{{\`u}}1 {ç}{{\c c}}1 {ô}{{\^o}}1 {î}{{\^i}}1 {û}{{\^u}}1 {É}{{\'E}}1 {À}{{\`A}}1 {â}{{\^a}}1 {−}{{-}}1}
+\newcommand{\fic}[1]{\texttt{\small #1}}
+\newcommand{\nom}[1]{\textbf{#1}}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+\tikzset{b/.style={draw=trait,fill=white,rounded corners=2pt,align=center,font=\sffamily\footnotesize,minimum height=8mm,inner sep=4pt},
+ bb/.style={b,draw=batch,fill=batch!8},bs/.style={b,draw=speed,fill=speed!9},f/.style={-{Stealth[length=2mm]},draw=gris,line width=.6pt},
+ fb/.style={f,draw=batch,line width=.9pt},fs/.style={f,draw=speed,line width=.9pt},l/.style={font=\sffamily\scriptsize,text=gris,align=center}}
+\AddToHook{env/lstlisting/before}{\needspace{6\baselineskip}}
+\input{gen/chiffres}
+\input{gen/equipe}
+\begin{document}
+\begin{titlepage}\sffamily\setlength{\parindent}{0pt}
+{\large \Ecole\par}\vspace{1mm}{\color{gris}Cours \Cours, année universitaire \Annee\par}
+\vspace{38mm}
+{\fontsize{34}{38}\selectfont\bfseries Sentinel Lake\par}\vspace{6mm}
+{\LARGE\color{gris} Une plateforme Lakehouse et Lambda temps réel\\[2pt] pour surveiller un service de paiement\par}
+\vspace{12mm}{\color{batch}\rule{28mm}{2pt}}{\color{speed}\rule{28mm}{2pt}}\par
+\vspace{16mm}{\large Rapport de projet\par}
+\vfill
+\begin{tabular}{@{}p{75mm}p{70mm}@{}}{\color{gris}Réalisé par} & {\color{gris}Enseignante}\\[2pt] \begin{tabular}[t]{@{}l@{}}\Membres\end{tabular} & \Enseignante\end{tabular}
+\vspace{10mm}\par{\small\color{gris} MedinaPay est une entreprise fictive. Toutes les données, attaques comprises, sont des lignes de journal générées par programme ; aucun système réel n'a été sollicité.\par}
+\end{titlepage}
+\setcounter{tocdepth}{1}\pagenumbering{roman}\tableofcontents\clearpage\pagenumbering{arabic}
+\input{chapitres/01_contexte}
+\input{chapitres/02_architecture}
+\input{chapitres/03_donnees}
+\input{chapitres/04_deploiement}
+\input{chapitres/05_batch}
+\input{chapitres/06_speed}
+\input{chapitres/07_serving}
+\input{chapitres/08_detection}
+\input{chapitres/09_mesures}
+\input{chapitres/10_exploitation}
+\input{chapitres/11_limites}
+\input{chapitres/12_biblio}
+\appendix
+\input{chapitres/annexes}
+\end{document}

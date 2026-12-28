@@ -1,0 +1,62 @@
+[
+  {
+    "debit_vise": 500,
+    "debit_reel": 500,
+    "envoyes": 29999,
+    "latence_p95_ms_mediane": 3851.0,
+    "retard_max": {
+      "detection": 0,
+      "agregats": 0
+    },
+    "micro_lot_ms_median": {
+      "detection": 1927,
+      "agregats": 1546
+    },
+    "soutenable": true
+  },
+  {
+    "debit_vise": 2000,
+    "debit_reel": 2000,
+    "envoyes": 119983,
+    "latence_p95_ms_mediane": 3930.0,
+    "retard_max": {
+      "detection": 0,
+      "agregats": 0
+    },
+    "micro_lot_ms_median": {
+      "detection": 1903,
+      "agregats": 1434
+    },
+    "soutenable": true
+  },
+  {
+    "debit_vise": 4000,
+    "debit_reel": 3999,
+    "envoyes": 239996,
+    "latence_p95_ms_mediane": 5710.0,
+    "retard_max": {
+      "detection": 0,
+      "agregats": 0
+    },
+    "micro_lot_ms_median": {
+      "detection": 2810,
+      "agregats": 2165
+    },
+    "soutenable": true
+  },
+  {
+    "debit_vise": 8000,
+    "debit_reel": 7997,
+    "envoyes": 479927,
+    "latence_p95_ms_mediane": 11511.0,
+    "retard_max": {
+      "detection": 0,
+      "agregats": 0
+    },
+    "micro_lot_ms_median": {
+      "detection": 6295,
+      "agregats": 4924
+    },
+    "soutenable": true
+  }
+]

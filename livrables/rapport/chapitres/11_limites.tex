@@ -1,0 +1,29 @@
+\chapter{Limites et passage en production}\label{ch:limites}
+
+\section{Ce que ce projet n'est pas}
+
+La limite la plus importante a été dite en section~\ref{sec:limites-eval} : la détection est évaluée sur des données que nous avons fabriquées. Les autres sont techniques.
+
+Tout tourne sur une seule machine. Les comparaisons de durée restent instructives, parce que les solutions comparées subissent les mêmes conditions, mais aucune ne prédit le comportement d'un cluster : le réseau entre les nœuds, principal coût d'un calcul distribué, est ici un transfert en mémoire. HDFS et Cassandra n'ont qu'un exemplaire de leurs données. Le NameNode et le maître Spark sont uniques, et leur panne arrête le batch.
+
+La frontière de fusion est commune à tous les services. Si une source prend du retard, elle retient les autres. Le batch fait avancer la frontière jusqu'à l'instant où toutes les sources sont complètes, ce qui est prudent mais grossier.
+
+L'historique et le flux partagent le même modèle de trafic. La normale apprise convient donc bien au présent, par construction. Une activité réelle dérive : nouveaux services, fêtes mobiles, croissance. Le mois de ramadan, qui déplace l'activité vers la nuit, ferait mentir pendant des semaines une référence fondée sur le jour et l'heure. Il faudrait pondérer le passé récent et tenir un calendrier.
+
+Le jeu de données s'arrête à un instant fixe. Le producteur comble l'écart jusqu'à douze heures ; au-delà, un trou apparaît dans les courbes et il faut régénérer l'historique.
+
+\section{Ce qu'il faudrait pour la production}
+
+Le premier chantier est la \nom{sécurité}. Rien n'est authentifié ni chiffré ici, ce qui se défend sur un portable dont les ports n'écoutent que localement, et nulle part ailleurs. Il faudrait chiffrer les échanges, authentifier les services auprès de Kafka, HDFS et Cassandra, gérer les secrets hors des fichiers de configuration et ouvrir le tableau de bord par compte. Les journaux contiennent des adresses et des identifiants, qui sont des données personnelles : leur durée de conservation et leur accès doivent être décidés avant le déploiement.
+
+Le second est la \nom{redondance} : trois répliques pour HDFS et Cassandra sur des machines distinctes, avec une lecture et une écriture à la majorité, deux NameNodes, et un ordonnanceur comme Kubernetes à la place de Docker Compose. Le code changerait peu, l'exploitation beaucoup.
+
+Le troisième est la \nom{boucle de retour}. Un analyste qui classe une alerte comme fausse détient l'information qui manque le plus à cette plateforme. La recueillir fournirait à la fois les exceptions, celle de l'inventaire en premier, et les exemples étiquetés dont le modèle a besoin. Un assistant fondé sur un modèle de langage pourrait aussi résumer un incident à partir des tables Gold ; nous l'avons écarté, car il aurait dépendu d'un service payant et introduit des réponses impossibles à vérifier dans un outil qui doit justifier chaque alerte.
+
+\chapter{Conclusion}
+
+La question de départ opposait deux exigences, décider en quelques secondes et se souvenir de plusieurs semaines. Sentinel Lake y répond en donnant chaque exigence à un chemin différent, puis en les reliant à deux endroits précis : la référence du normal, que le batch transmet au streaming, et la frontière, qui dit à l'API lequel des deux croire.
+
+Le résultat le plus parlant n'est pas le taux de détection. C'est l'écart entre \vPicsNaif et \vPicsNous minutes de fausse alerte pendant les campagnes commerciales. Un système rapide mais sans mémoire aurait crié pendant chaque promotion ; un système à mémoire mais sans flux aurait prévenu le lendemain.
+
+Le projet nous a surtout appris où se cachent les erreurs. Peu d'entre elles étaient dans les algorithmes. Elles étaient dans une bibliothèque dont une fonction avait disparu entre deux versions, dans une médiane nulle parce qu'une sauvegarde ne dure que vingt-cinq minutes, dans deux écritures envoyées ensemble dont l'une annulait l'autre sans erreur. Aucune n'aurait été trouvée en relisant le code. Elles l'ont été en comptant, en comparant à une source indépendante, et en poussant le système assez fort pour qu'il se trompe.

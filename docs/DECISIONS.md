@@ -45,3 +45,13 @@ Format : contexte, options, choix, conséquence. Les dates sont celles du projet
 **D-20 Fin de l'historique.** L'historique s'arrête à l'heure ronde où `make seed` est lancé et le producteur rattrape l'écart jusqu'à 12 heures. Au-delà, un trou apparaît dans les courbes : il faut relancer `make clean` puis la séquence complète avant une démonstration tardive.
 
 **D-21 Marqueur `complete_until.txt`.** Spark ignore les fichiers dont le nom commence par un tiret bas ; le nom initial a dû être changé. Ce fichier accompagne le dépôt des données et ne contient aucune information sur les attaques.
+
+**D-22 Ordre des écritures d'une alerte.** L'heure de première détection (`IF NOT EXISTS`) et la mise à jour partaient en parallèle. Sous trente attaques rapprochées, la mise à jour arrivait souvent la première et l'heure n'était jamais écrite (`evidence/performances/defaut_premiere_detection.txt`). Choix : la première écriture se termine avant que la seconde parte. Coût : un aller-retour de plus par micro-lot. Un test de bout en bout lance six attaques simultanées.
+
+**D-23 Critère de débit.** Le retard Kafka vaut zéro par construction, car chaque micro-lot prend tout ce qui est disponible. Le critère porte désormais sur la dérive de l'attente. La première mesure a été écartée.
+
+**D-24 `google-re2` 1.1 dans Airflow.** La version épinglée par Airflow 2.10.4 n'a pas de paquet précompilé utilisable sous Python 3.8 et ne se compile pas. La 1.1 satisfait la contrainte d'Airflow (`>= 1.0`).
+
+**D-25 Mémoire des tests.** Trois suites d'intégration tournent ensemble dans la passerelle. Leurs JVM sont bornées à 700 Mo et la limite du conteneur passe à 4 Go, après qu'une suite a été tuée faute de mémoire.
+
+**D-26 Deux tâches par exécuteur.** Avec 1,8 Go pour trois tâches simultanées, la relecture complète de Silver manquait de mémoire (codes 52 et 137) et n'avançait plus quand un worker était tué. Choix : deux tâches par exécuteur, quatre cœurs au total, et des lignes intermédiaires gardées sur disque. Coût : un batch plus lent, qui se termine.

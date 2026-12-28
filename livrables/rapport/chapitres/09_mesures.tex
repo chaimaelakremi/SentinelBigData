@@ -1,0 +1,72 @@
+\chapter{Mesures}\label{ch:mesures}
+
+\section{Protocole}
+
+Le protocole a été écrit avant les mesures (\fic{docs/PROTOCOLE\_MESURES.md}). Chaque cas de lecture ou de calcul est exécuté trois fois ; nous donnons la médiane, et l'étendue entre le minimum et le maximum apparaît en trait fin sur les figures. Une exécution d'échauffement, non comptée, précède chaque série Spark. Les bancs tournent l'un après l'autre.
+
+La machine est un portable à processeur Intel Core~7 240H, seize fils d'exécution, 31~Go de mémoire, sous Linux. Trois répétitions sur une machine partagée avec d'autres programmes ne permettent pas de discuter des écarts de quelques pour cent, et nous ne le ferons pas.
+
+\section{Stockage et lecture}
+
+\begin{figure}[ht]\centering\includegraphics[width=\textwidth]{gen/stockage.pdf}
+\caption{Même contenu (\fic{web\_access}) sous trois formats : taille, lecture d'une journée, lecture de toute la période.}\label{fig:stockage}\end{figure}
+
+Les journaux web occupent \vTailleBrut~Mo en texte et \vTailleIceberg~Mo en Iceberg, soit \vGainTaille fois moins (figure~\ref{fig:stockage}). Le gain vient de Parquet, qui range les valeurs par colonne et les comprime ; Iceberg, qui l'utilise, n'ajoute presque rien. La lecture complète passe de \vReqBrutTout~s à moins d'une seconde, parce que le moteur ne lit plus que les colonnes demandées et n'a plus de texte à analyser.
+
+Sur la lecture complète, Iceberg est \emph{plus lent} que Parquet seul : \vReqIcebergTout~s contre \vReqParquetTout~s. Il lit d'abord ses métadonnées, puis \vElagTotal fichiers au lieu de quelques-uns. Sur une seule journée, les deux se valent à la dispersion près, bien qu'Iceberg n'ouvre que \vElagLus fichier sur \vElagTotal. À cette taille, les statistiques internes de Parquet suffisent à écarter les blocs inutiles. L'élagage par partition paierait sur une table cent fois plus grosse ; ici, il se voit dans le nombre de fichiers lus et dans le plan d'exécution (\fic{evidence/performances/explain.txt}), pas dans la durée. Nous n'avons donc pas choisi Iceberg pour sa vitesse, mais pour ce que Parquet ne sait pas faire : fusionner, revenir en arrière, servir un lecteur pendant qu'on écrit.
+
+La compaction, elle, a un effet net. Une table découpée en \vCompAvantFichiers petits fichiers se lit en \vCompAvantTemps~s ; ramenée à un seul, en \vCompApresTemps~s.
+
+\section{MapReduce et Spark}\label{sec:mr}
+
+\begin{figure}[ht]\centering\includegraphics{gen/mapreduce.pdf}
+\caption{Comptage des événements par source et par jour, soumission comprise.}\label{fig:mr}\end{figure}
+
+Pour le même comptage sur les mêmes fichiers, Spark met \vMRSpark~s et MapReduce \vMRAvec~s avec combiner, \vMRSans~s sans (figure~\ref{fig:mr}). L'écart est loin des facteurs dix ou cent qu'on lit souvent. Ceux-ci concernent des calculs itératifs, où Spark garde les données en mémoire d'une étape à l'autre. Un comptage lit tout une fois et n'itère pas ; chacun des deux moteurs passe son temps à lire et à découper du texte, et une part fixe à démarrer.
+
+Le combiner divise le transfert par plus de vingt mille et ne gagne pourtant que quelques secondes. Le réseau, ici, est la mémoire de la machine. Sur un vrai cluster, \vShuffleSansMo~Mo de transfert évités compteraient davantage.
+
+\section{Latence de l'alerte}\label{sec:latence}
+
+\begin{figure}[ht]\centering\includegraphics{gen/latence.pdf}
+\caption{Répartition du délai entre le dernier événement ayant contribué au déclenchement et l'enregistrement de l'alerte.}\label{fig:latence}\end{figure}
+
+Nous avons lancé \vLatAttaques attaques courtes et rapprochées, de cinq types. Le délai mesuré (figure~\ref{fig:latence}) part de l'émission du dernier événement qui a contribué au déclenchement et s'arrête à la première écriture de l'alerte. Sa médiane est de \vLatMediane~s, le 95\ieme~centile de \vLatQuatrevingtquinze~s et le maximum de \vLatMax~s. L'essentiel est l'attente du prochain micro-lot et sa durée d'exécution.
+
+Ce chiffre flatte un peu le système, puisqu'il ne compte pas le temps nécessaire à l'attaque pour franchir le seuil. Mesuré depuis son tout premier événement, le délai médian est de \vLatDebut~s et le 95\ieme~centile de \vLatDebutHaut~s. Les attaques par credential stuffing sont écartées de ce second calcul : lancées à la suite, elles partagent la même clé, et l'alerte de la première vaut pour les suivantes. Sur les \vLatAttaques attaques, \vLatDetectees ont été détectées.
+
+\section{Débit soutenable}\label{sec:debit}
+
+\begin{figure}[ht]\centering\includegraphics[width=\textwidth]{gen/debit.pdf}
+\caption{Job de détection sous charge constante, par paliers de soixante secondes.}\label{fig:debit}\end{figure}
+
+La mesure a été faite sur une copie isolée du job, avec ses propres sujets Kafka. Notre premier critère, le retard en messages, s'est révélé inutile : chaque micro-lot prend tout ce qui est disponible, donc le retard vaut zéro même quand le job s'essouffle. Un job dépassé se reconnaît à des micro-lots qui s'allongent. Nous avons refait la mesure en déclarant un palier soutenu si le débit visé est atteint et si l'attente cesse de croître pendant son dernier quart.
+
+Le dernier palier soutenu est de \vDebitMax événements par seconde (figure~\ref{fig:debit}). Le trafic normal de MedinaPay est de l'ordre d'un événement par seconde : la marge est grande, y compris pendant une attaque.
+
+\section{Partition chaude}\label{sec:chaude}
+
+\begin{figure}[ht]\centering\includegraphics[width=\textwidth]{gen/partition.pdf}
+\caption{Répartition des messages de \fic{auth-events} entre les six partitions, pendant quarante secondes.}\label{fig:partition}\end{figure}
+
+La clé étant l'adresse source, une force brute venue d'une seule adresse envoie \vPartBrute~\% des messages dans une seule partition (figure~\ref{fig:partition}). Le même débit venu de dizaines d'adresses se répartit presque également. Au rythme de l'essai, cent messages par seconde, le déséquilibre n'a créé aucun retard. Il fixerait en revanche un plafond à plus grande échelle : une partition n'est lue que par une tâche à la fois, et ajouter des machines n'y changerait rien. Le remède connu est d'ajouter un suffixe tournant à la clé des adresses très actives, au prix de l'ordre par adresse, dont nos règles n'ont pas besoin puisqu'elles comptent par minute.
+
+\section{Résilience}\label{sec:resilience}
+
+Pour chaque panne, un traceur envoie dix événements numérotés par seconde, avant, pendant et après l'arrêt. Il suffit ensuite de compter. Une ligne manquante trahirait une perte, une ligne en trop un double traitement.
+
+\begin{table}[ht]\small\centering
+\begin{tabular}{@{}lrrr@{}}\toprule
+Panne & Envoyés & Bronze & Vue speed\\\midrule
+Arrêt brutal des deux jobs de streaming & \vResStreamEnv & \vResStreamBronze & \vResStreamSpeed\\
+Arrêt d'un courtier Kafka sur trois & \vResBrokerEnv & \vResBrokerBronze & \vResBrokerSpeed\\
+Redémarrage de Cassandra pendant l'écriture & \vResCassEnv & \vResCassBronze & \vResCassSpeed\\\bottomrule
+\end{tabular}
+\caption{Événements du traceur retrouvés après chaque panne (\fic{evidence/resilience/}).}\label{tab:resilience}
+\end{table}
+
+Les jobs de streaming ont été tués sans préavis, avec \fic{docker kill}. À la reprise, ils ont relu leur point de reprise et rejoué le micro-lot interrompu ; ni Bronze ni Cassandra n'en portent la trace (tableau~\ref{tab:resilience}). L'arrêt d'un courtier a provoqué l'élection de nouveaux responsables de partition parmi les répliques restantes. Le redémarrage de Cassandra a fait échouer des écritures, donc des micro-lots, que Spark a rejoués.
+
+Deux pannes portent sur le batch. Un premier essai a échoué d'une façon utile : les exécuteurs, trop à l'étroit avec 1,8~Go pour trois tâches, manquaient de mémoire dès qu'un worker disparaissait, et le lot n'avançait plus. Nous sommes passés à deux tâches par exécuteur et avons gardé les lignes intermédiaires sur disque. Avec ce réglage, un worker Spark tué pendant la relecture complète de Silver a perdu ses tâches, reprises par l'autre ; le lot s'est terminé en \vResWorkerSec~s avec des comptages identiques et \vResWorkerDoublons doublon. Le même lot, relancé sans panne, a relu tout Bronze en \vResRejeuSec~s et n'a rien changé, avec \vResRejeuDoublons doublon. C'est l'effet de la fusion sur l'identifiant.
+
+Ces essais ne couvrent pas la perte du DataNode ni celle de Cassandra avec son disque : un seul exemplaire des données existe, et aucun mécanisme ne les ferait revenir (section~\ref{sec:rf}).

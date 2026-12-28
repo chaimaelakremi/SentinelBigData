@@ -1,0 +1,33 @@
+\chapter{Contexte et problématique}
+
+\section{Une plateforme de paiement à surveiller}
+
+\nom{MedinaPay} est une entreprise inventée pour ce projet. Elle encaisse des paiements en ligne pour des marchands tunisiens au moyen d'un site public, d'une interface de programmation ouverte aux applications marchandes, d'un portail de gestion et de quelques services internes : authentification, base de données, stockage de fichiers. Vingt et un serveurs portent ces sept services, cinq mille comptes les utilisent.
+
+Une telle plateforme laisse des traces en permanence. Chaque page servie produit une ligne de journal, chaque connexion un enregistrement, chaque échange réseau un flux. Une attaque laisse des traces au même endroit et sous la même forme que l'activité ordinaire. Il n'existe pas de champ \fic{attaque=oui}. Dix échecs de connexion en une minute peuvent venir d'un programme qui essaie des mots de passe, ou d'un centre d'appels où cinquante employés partagent une adresse. Un triplement du trafic peut être une attaque, ou une campagne commerciale réussie.
+
+La difficulté tient donc moins à la collecte qu'à la comparaison. Pour juger qu'une minute est anormale, il faut savoir à quoi ressemble une minute normale, pour ce service, ce jour de la semaine et cette heure. Cette connaissance demande des semaines de données. La décision, elle, doit tomber en quelques secondes : prévenir le lendemain qu'une base a été copiée ne sert plus à grand-chose.
+
+\begin{quote}\itshape
+Comment détecter en quelques secondes une activité malveillante sur la plateforme, tout en s'appuyant sur des semaines d'historique pour distinguer une attaque d'un pic d'activité normal ?
+\end{quote}
+
+Tout le projet découle de cette question et de la tension qu'elle contient entre deux échelles de temps.
+
+\section{Ce que la plateforme doit savoir répondre}
+
+Nous avons traduit la problématique en cinq questions, posées du point de vue d'une personne assise devant l'écran de supervision. Quelles sources attaquent en ce moment, avec quelle technique et contre quelle cible ? L'activité présente d'un service s'écarte-t-elle de sa normale ? Quels serveurs et quels comptes concentrent le risque depuis un mois ? Combien de temps s'écoule entre un événement et son alerte ? Quelle part des attaques est vue, et au prix de combien de fausses alertes ? Les trois premières ont dicté les tables de service (chapitre~\ref{ch:serving}), les deux dernières ont dicté les mesures (chapitres~\ref{ch:detection} et~\ref{ch:mesures}).
+
+\section{Contraintes}
+
+Le cahier des charges impose un ensemble de technologies : Hadoop, Hive, Spark, Kafka, Cassandra, PostgreSQL et le format de table Iceberg, manipulés pendant les travaux pratiques du cours~\cite{tp1}, le tout déployé avec Docker Compose. Il demande au moins 100~Mo de données brutes traitées par lots, un flux temps réel qui alimente le même Lakehouse, des couches Bronze, Silver et Gold contrôlées en qualité, et un tableau de bord branché sur Cassandra.
+
+À cela s'ajoute une contrainte de fait : tout tourne sur un seul ordinateur portable de 31~Go de mémoire et seize fils d'exécution, qui sert aussi à travailler. Cette limite a pesé sur plusieurs décisions, et nous disons à chaque fois ce que serait le choix sur un vrai cluster.
+
+L'informatique en nuage, Kubernetes, l'authentification, le chiffrement et la gouvernance avancée sont hors du périmètre. Ils réapparaissent au chapitre~\ref{ch:limites}, parce qu'aucun système de ce type ne pourrait s'en passer en production.
+
+\section{Résultats en bref}
+
+La plateforme traite \vGoBruts~Go de journaux bruts, soit \vLignesBrutes lignes sur soixante jours, et un flux continu. Sur les \vNbAttaques attaques simulées dans l'historique, les règles en trouvent \vDetTrouvees, avec une précision de \vDetPrecision par fenêtre d'alerte. En direct, le délai médian entre l'événement déclencheur et l'alerte est de \vLatMediane~secondes, et 95~\% des alertes arrivent en \vLatQuatrevingtquinze~secondes au plus. Ces chiffres sont ceux d'une simulation dont nous avons écrit les deux côtés, l'attaque et la défense ; la section~\ref{sec:limites-eval} explique ce qu'on peut et ce qu'on ne peut pas en conclure.
+
+Chaque valeur mesurée citée dans ce rapport est extraite par programme d'un fichier du répertoire \fic{evidence/}. L'annexe~\ref{an:chiffres} donne la liste complète avec le fichier d'origine, et l'annexe~\ref{an:exigences} fait correspondre chaque exigence du cahier des charges à sa preuve.
