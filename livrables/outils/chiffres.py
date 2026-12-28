@@ -175,7 +175,15 @@ def main() -> dict[str, tuple[str, str, str]]:
     put("LatDebut", "Début d'attaque vers alerte, médiane (s)", f, lambda: js(f)["debut_attaque_vers_alerte_s"]["p50"], 1)
     put("LatDebutHaut", "Début d'attaque vers alerte, p95 (s)", f, lambda: js(f)["debut_attaque_vers_alerte_s"]["p95"], 1)
     f = "performances/debit.json"
-    put("DebitMax", "Dernier palier soutenu (événements/s)", f, lambda: max(x["debit_vise"] for x in js(f) if x.get("soutenable")))
+    held = lambda: [x for x in js(f) if x.get("soutenable")]  # noqa: E731
+    wait = lambda x: x["attente_p95_ms"]["dernier_quart"] / 1000  # noqa: E731
+    put("DebitMax", "Dernier palier soutenu (événements/s)", f, lambda: max(x["debit_vise"] for x in held()))
+    lost = lambda: next(x for x in js(f) if not x.get("soutenable"))  # noqa: E731
+    put("DebitRompu", "Premier palier non soutenu (événements/s)", f, lambda: lost()["debit_vise"])
+    put("DebitRetard", "Messages en attente au palier non soutenu", f, lambda: lost()["retard_max"])
+    put("DebitMin", "Premier palier joué (événements/s)", f, lambda: js(f)[0]["debit_vise"])
+    put("DebitAttenteMin", "Attente p95 au premier palier (s)", f, lambda: wait(js(f)[0]), 1)
+    put("DebitAttenteMax", "Attente p95 au dernier palier soutenu (s)", f, lambda: wait(max(held(), key=lambda x: x["debit_vise"])), 1)
     f = "performances/partition_chaude.json"
     for i, n in enumerate(("Calme", "Brute", "Stuffing")):
         put(f"Part{n}", f"Part de la partition la plus chargée, phase {i + 1} (%)", f, lambda i=i: 100 * js(f)["phases"][i]["part_de_la_plus_chargee"])

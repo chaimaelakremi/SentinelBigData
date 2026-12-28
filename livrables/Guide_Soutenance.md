@@ -165,7 +165,7 @@ Pour un service et une minute, ils viennent d'un calcul approché de Spark. Réu
 Cassandra parcourrait toutes les partitions. Si on en a besoin, c'est qu'il manque une table.
 
 **31. Pourquoi FastAPI et pas Spring Boot, vu en TP ?**
-Même langage que le reste, mêmes outils de test, WebSocket natif, beaucoup moins de mémoire. On y perd la vérification des types à la compilation.
+Même langage que le reste, mêmes outils de test, WebSocket natif, moins de 100 Mo de mémoire. On y perd la vérification des types à la compilation.
 
 ### Détection
 

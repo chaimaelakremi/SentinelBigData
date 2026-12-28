@@ -26,7 +26,7 @@ La figure~\ref{fig:archi} suit les données de gauche à droite. Le chemin du ha
 \draw[f] (ca) -- (api); \draw[f] (api) -- node[l,left]{WebSocket} (db);
 \begin{scope}[on background layer]\node[fit=(br)(si)(go),fill=fond,rounded corners,inner sep=6pt,label={[l]above:Tables Iceberg, catalogue Hive Metastore}] {};\end{scope}
 \end{tikzpicture}
-\caption{Architecture de Sentinel Lake. En bleu le chemin par lots, en orange le chemin temps réel. La flèche en pointillés est le lien qui donne son sens au projet : le batch apprend la normale, le streaming s'y compare.}\label{fig:archi}
+\caption{Architecture de Sentinel Lake. La flèche en pointillés donne son sens au projet : le batch apprend la normale, le streaming s'y compare.}\label{fig:archi}
 \end{figure}
 
 La flèche en pointillés mérite qu'on s'y arrête. Dans beaucoup d'architectures à deux chemins, le batch et le temps réel calculent la même chose à deux vitesses, et ne se rencontrent qu'à l'affichage. Ici, le second dépend du premier. Le job de détection charge toutes les cinq minutes la table \fic{gold.activity\_baseline}, qui contient pour chaque service, jour de semaine et heure la valeur habituelle et sa dispersion. Sans batch, le streaming ne connaîtrait que des seuils fixes.
@@ -39,7 +39,7 @@ L'argument de Kappa est sérieux. Deux chemins, ce sont deux programmes à écri
 
 La première tient à la nature du calcul de référence. Une médiane par service, jour et heure sur soixante jours est un calcul d'ensemble. Le tenir à jour dans l'état d'un job de streaming demanderait de garder en mémoire la distribution de chaque case, pour un résultat qui n'a pas besoin de changer plus d'une fois par jour. La deuxième est l'attaque lente : une tentative toutes les deux ou trois minutes pendant des heures reste sous tout seuil raisonnable à la minute, et se repère en regardant six heures d'un coup. La troisième est la correction des retards. Un événement qui arrive après la fermeture de sa fenêtre est perdu pour le streaming ; le batch le reprend, sans rejeu.
 
-Restait le reproche de la double implémentation, que nous avons traité dans le code. La lecture des messages, les agrégats par minute et les règles de détection sont écrits une seule fois, dans \fic{spark/common/}, et importés par les deux chemins. Spark s'y prête, puisque la même expression s'applique à une table et à un flux. Un test d'intégration vérifie qu'un même événement, reçu par fichier ou par Kafka, produit exactement la même ligne dans Silver.
+Restait le reproche de la double implémentation. La lecture des messages, les agrégats par minute et les règles de détection sont écrits une seule fois, dans \fic{spark/common/}, et importés par les deux chemins. Spark s'y prête, puisque la même expression s'applique à une table et à un flux. Un test d'intégration vérifie qu'un même événement, reçu par fichier ou par Kafka, produit exactement la même ligne dans Silver.
 
 Le coût qui demeure est réel : deux jobs permanents en plus du batch, et une règle de fusion à la lecture qui doit être juste à la minute près. La section~\ref{sec:fusion} lui est consacrée.
 
@@ -65,4 +65,4 @@ Ordonnancement & cron, Oozie & Airflow & Environ \vMemAirflow~Go de mémoire, do
 
 \paragraph{Pourquoi Cassandra et pas Hive pour le tableau de bord.} Hive traduit chaque requête en un calcul distribué. C'est excellent pour parcourir des millions de lignes et inadapté pour en lire soixante, toutes les secondes, en quelques millisecondes. Cassandra fait l'inverse : elle retrouve très vite une partition connue d'avance et ne sait presque rien faire d'autre. Le tableau de bord pose toujours les mêmes questions ; c'est le cas d'usage pour lequel ce compromis est bon.
 
-\paragraph{Pourquoi FastAPI.} Le TP4 propose Spring Boot. Notre interface de programmation (\emph{Application Programming Interface}, API) fait peu de chose : lire Cassandra, appliquer la règle de fusion, pousser le résultat au navigateur. En Python, elle reste dans le langage du reste du projet, se teste avec les mêmes outils, gère nativement les WebSocket et occupe \vMemApi~Mo de mémoire, là où une machine virtuelle Java en demanderait plusieurs fois plus.
+\paragraph{Pourquoi FastAPI.} Le TP4 propose Spring Boot. Notre interface de programmation (\emph{Application Programming Interface}, API) fait peu de chose : lire Cassandra, appliquer la règle de fusion, pousser le résultat au navigateur. En Python, elle reste dans le langage du reste du projet, se teste avec les mêmes outils, gère nativement les WebSocket et n'occupe que \vMemApi~Mo de mémoire.

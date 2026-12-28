@@ -2,10 +2,12 @@
 import datetime as dt
 
 import pytest
+from cassandra.util import Date
 from fastapi.testclient import TestClient
 
 from serving.api import main
 from serving.api.fusion import MINUTE, floor_minute
+from serving.api.store import aware
 
 U = dt.timezone.utc
 
@@ -80,3 +82,8 @@ def test_websocket_envoie_puis_signale_la_panne(client):
         assert ws.receive_json()["data"]["open_incidents"] == 1
         s.down = True
         assert ws.receive_json()["ok"] is False
+
+
+def test_types_de_cassandra_rendus_en_types_python():
+    r = aware({"day": Date(dt.date(2026, 12, 28)), "ts": dt.datetime(2026, 12, 28, 14, 5), "events": 3})
+    assert r == {"day": dt.date(2026, 12, 28), "ts": dt.datetime(2026, 12, 28, 14, 5, tzinfo=U), "events": 3}

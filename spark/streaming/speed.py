@@ -72,7 +72,7 @@ def write_minutes(df: DataFrame, _: int) -> None:
 
 
 class AlertSink:
-    """Écrit les alertes. La première détection est posée une seule fois, le reste est réécrit à chaque passage."""
+    """Écrit les alertes. La première détection n'est posée qu'une fois, le reste est réécrit."""
 
     def __init__(self, baseline: Baseline, rules: dict):
         self.baseline, self.rules, self.session = baseline, rules, None
@@ -94,7 +94,7 @@ class AlertSink:
                 f"INSERT INTO alerts_by_day (day, window_start, alert_id, updated_at, {', '.join(ALERT_COLS)}) "
                 f"VALUES (?,?,?,?,{','.join('?' * len(ALERT_COLS))})")
         now = dt.datetime.utcnow()
-        # Dans cet ordre, et pas ensemble : si la mise à jour arrivait la première, la ligne existerait déjà,
+        # Dans cet ordre, pas ensemble : si la mise à jour passait devant, la ligne existerait et
         # IF NOT EXISTS n'écrirait rien et l'heure de première détection serait perdue.
         self._run(self.first, [(r.window_start.date(), r.window_start, r.alert_id, now, r.last_ingest) for r in rows])
         self._run(self.upsert, [(r.window_start.date(), r.window_start, r.alert_id, now, *[r[c] for c in ALERT_COLS]) for r in rows])

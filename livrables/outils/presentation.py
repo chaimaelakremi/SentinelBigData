@@ -284,7 +284,7 @@ text(s, .7, 6.1, 11.9, .8, [[("F1 : ", {}), (f"règles {V['RegF']}", dict(bold=T
 # 13. Performances
 s = slide("Ce que nous avons mesuré", f"""Durée : 1 minute.
 En direct, la moitié des alertes arrivent en moins de {V['LatMediane']} secondes, 95 % en moins de {V['LatQuatrevingtquinze']}. C'est mesuré sur {V['LatAttaques']} attaques lancées.
-Le flux tient {V['DebitMax']} événements par seconde sans que l'attente s'allonge, sur ce portable.
+Le flux tient {V['DebitMax']} événements par seconde sur ce portable. Au double, il décroche. Tenir a déjà un prix : l'attente passe de {V['DebitAttenteMin']} à {V['DebitAttenteMax']} secondes. Notre trafic normal est autour d'un événement par seconde.
 Iceberg occupe {V['GainTaille']} fois moins que le texte. En lecture complète il est un peu plus lent que Parquet seul, {V['ReqIcebergTout']} contre {V['ReqParquetTout']} seconde : c'est le prix de ses métadonnées. Il apporte la correction, l'historique et l'atomicité.
 Spark est plus rapide que MapReduce, {V['MRSpark']} contre {V['MRAvec']} secondes, mais l'écart est modeste sur ce volume.
 Tout vient d'une seule machine : cela compare des solutions, cela ne prédit pas un cluster.""")

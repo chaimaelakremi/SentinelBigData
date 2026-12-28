@@ -234,6 +234,10 @@ services:
       HIVE_CUSTOM_CONF_DIR: /hive_custom_conf
       HADOOP_CLIENT_OPTS: -Xmx1g
       SERVICE_OPTS: -Dhive.metastore.uris=thrift://hive-metastore:9083
+      # Hive écrit son numéro de processus dans un fichier et refuse de démarrer s'il le retrouve. Gardé dans le conteneur,
+      # ce fichier empêcherait tout redémarrage après un arrêt ; en mémoire, il disparaît avec le processus.
+      HIVESERVER2_PID_DIR: /run/hive
+    tmpfs: ["/run/hive"]
     volumes:
       - ./infra/hive/conf:/hive_custom_conf:ro
       - ./infra/hadoop/conf:/opt/hadoop-conf:ro

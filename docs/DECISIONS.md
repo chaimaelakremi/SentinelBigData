@@ -48,7 +48,7 @@ Format : contexte, options, choix, conséquence. Les dates sont celles du projet
 
 **D-22 Ordre des écritures d'une alerte.** L'heure de première détection (`IF NOT EXISTS`) et la mise à jour partaient en parallèle. Sous trente attaques rapprochées, la mise à jour arrivait souvent la première et l'heure n'était jamais écrite (`evidence/performances/defaut_premiere_detection.txt`). Choix : la première écriture se termine avant que la seconde parte. Coût : un aller-retour de plus par micro-lot. Un test de bout en bout lance six attaques simultanées.
 
-**D-23 Critère de débit.** Le retard Kafka vaut zéro tant que le micro-lot n'atteint pas son plafond, car il prend tout ce qui est disponible. Le critère porte désormais sur la dérive de l'attente. La première mesure a été écartée.
+**D-23 Critère de débit.** Le retard Kafka vaut zéro tant que le micro-lot n'atteint pas son plafond, car il prend tout ce qui est disponible. Le critère porte désormais sur la dérive de l'attente. La première mesure a été écartée. Le banc relève aussi ce plafond de 60 000 à 200 000 messages ; en service il reste à 60 000, pour qu'un redémarrage après une longue panne ne remplisse pas la mémoire.
 
 **D-24 `google-re2` 1.1 dans Airflow.** La version épinglée par Airflow 2.10.4 n'a pas de paquet précompilé utilisable sous Python 3.8 et ne se compile pas. La 1.1 satisfait la contrainte d'Airflow (`>= 1.0`).
 
@@ -61,3 +61,5 @@ Format : contexte, options, choix, conséquence. Les dates sont celles du projet
 **D-28 Service `generator`.** `make seed` lançait huit processus dans le conteneur du producteur, limité à 512 Mo. La génération passait ou échouait selon l'instant ; la vérification depuis zéro l'a révélé. Un service ponctuel de 3 Go la prend en charge, ainsi que la charge des bancs.
 
 **D-29 Comptes distincts estimés.** Compter exactement les ports ou les comptes différents d'une fenêtre oblige à garder chaque valeur dans l'état du streaming. Choix : l'estimation de Spark (HyperLogLog, erreur de 3 % environ), dont la taille ne dépend pas du volume. Une capture montrait 49 ports pour 48 événements : l'estimation est désormais plafonnée au nombre d'événements de la fenêtre, dans les deux couches.
+
+**D-30 Reprise après un arrêt.** HiveServer2 4 inscrit son numéro de processus dans un fichier et refuse de démarrer s'il y retrouve un processus vivant. Dans un conteneur, ce numéro est le même à chaque démarrage : après un simple arrêt, le service ne repartait plus et `make demo` échouait avec lui. La vérification depuis zéro ne pouvait pas le voir, puisqu'elle crée des conteneurs neufs. Choix : ce fichier est placé en mémoire et disparaît à l'arrêt. `scripts/verify_restart.sh` arrête toute la plateforme, la relance et compare les totaux (`evidence/arret_reprise.txt`).

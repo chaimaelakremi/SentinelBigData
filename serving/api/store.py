@@ -9,14 +9,22 @@ import time
 from cassandra.cluster import EXEC_PROFILE_DEFAULT, Cluster, ExecutionProfile
 from cassandra.policies import DCAwareRoundRobinPolicy, ExponentialReconnectionPolicy
 from cassandra.query import dict_factory
+from cassandra.util import Date
 
 UTC = dt.timezone.utc
 SERVICES = ["site-web", "api-paiement", "portail-marchand", "back-office", "authentification", "base-donnees", "stockage-fichiers"]
 STREAM_JOBS = ["agregats", "detection", "bronze_web_access", "bronze_auth_events", "bronze_network_flows", "dead_letter"]
 
 
+def plain(v):
+    """Le pilote rend des instants sans fuseau et un type Date à lui, que JSON écrirait comme un objet."""
+    if isinstance(v, Date):
+        return v.date()
+    return v.replace(tzinfo=UTC) if isinstance(v, dt.datetime) and v.tzinfo is None else v
+
+
 def aware(row: dict) -> dict:
-    return {k: v.replace(tzinfo=UTC) if isinstance(v, dt.datetime) and v.tzinfo is None else v for k, v in row.items()}
+    return {k: plain(v) for k, v in row.items()}
 
 
 def days_between(start: dt.datetime, end: dt.datetime) -> list[dt.date]:

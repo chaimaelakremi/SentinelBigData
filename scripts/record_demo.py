@@ -5,10 +5,12 @@ et le panneau du bas affiche la sortie réelle des commandes au fur et à mesure
 """
 import datetime as dt
 import html
+import json
 import subprocess
 import sys
 import threading
 import time
+import urllib.request
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -23,6 +25,11 @@ iframe{{border:0;width:{W / K:.0f}px;height:{TOP / K:.0f}px;transform:scale({K})
 #term{{margin:14px 18px 14px 0;padding:12px 16px;background:#0b0e13;border-radius:6px;color:#d6dbe3;font:15px/1.45 'DejaVu Sans Mono',monospace;white-space:pre-wrap;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}}
 </style><iframe id=f src="http://localhost:18000/#direct"></iframe><div id=bas><div id=dire></div><div id=term></div></div>"""
 t0, log = time.time(), []
+
+# La démonstration s'ouvre sur une situation calme : la vue Direct montre la dernière heure, une attaque récente y serait encore.
+recent = json.load(urllib.request.urlopen("http://localhost:18000/api/alerts?hours=1"))
+if recent:
+    raise SystemExit(f"{len(recent)} incidents dans la dernière heure, le dernier à {max(x['last_event'] for x in recent)[:19]} UTC : attendre une heure")
 
 
 def note(s: str) -> None:
@@ -77,6 +84,7 @@ with sync_playwright() as p:
         return pump
 
     page.wait_for_timeout(5000)
+    note("en-tête du tableau de bord : " + fr.inner_text("#situation .txt"))
     say("La situation normale", "La bande claire est la normale apprise par le batch sur 60 jours. La courbe est le présent.", 12)
     say("La frontière", "À gauche de la ligne, l'API lit la vue batch. À droite, la vue speed.", 10)
     page.evaluate("dire.innerHTML='<b>L’attaque</b>Un credential stuffing est lancé : des identifiants volés, essayés depuis des dizaines d’adresses.'")
