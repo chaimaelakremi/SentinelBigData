@@ -16,7 +16,7 @@ Attaque lente & 30 échecs en 6 heures, dont 90~\% d'échec & batch seul & élev
 \caption{Règles de détection, définies dans \fic{spark/common/detection.yml}.}\label{tab:regles}
 \end{table}
 
-Les seuils ont été fixés avant toute évaluation. La force brute, le scan et le balayage portent sur une adresse isolée : aucun client normal ne se fait refuser quinze ports en une minute, un seuil fixe suffit. Le stuffing et l'exfiltration n'ont de sens que relativement à l'habitude du service, et c'est là qu'intervient la référence produite par le batch. L'écart à la normale est un filet pour ce que les autres règles ne nomment pas ; il exige un taux d'erreur élevé, car un pic sain garde un taux d'erreur ordinaire. L'attaque lente n'existe que dans le batch, qui peut regarder six heures d'un coup.
+Les seuils du tableau~\ref{tab:regles} ont été fixés avant toute évaluation. La force brute, le scan et le balayage portent sur une adresse isolée : aucun client normal ne se fait refuser quinze ports en une minute, un seuil fixe suffit. Le stuffing et l'exfiltration n'ont de sens que relativement à l'habitude du service, et c'est là qu'intervient la référence produite par le batch. L'écart à la normale est un filet pour ce que les autres règles ne nomment pas ; il exige un taux d'erreur élevé, car un pic sain garde un taux d'erreur ordinaire. L'attaque lente n'existe que dans le batch, qui peut regarder six heures d'un coup.
 
 \section{Méthode d'évaluation}
 
@@ -41,7 +41,7 @@ Un score aussi élevé doit rendre méfiant, et la section~\ref{sec:limites-eval
 
 C'est le test qui répond directement à la problématique. L'historique contient \vPicsNb campagnes commerciales, soit \vPicsMinutes minutes pendant lesquelles le trafic est multiplié sans aucune attaque. Nous avons comparé deux détecteurs. Le premier se fie au volume et signale tout écart de 6~$\sigma$ à la normale. Le second est le nôtre.
 
-Le premier déclenche à tort pendant \vPicsNaif minutes, le second pendant \vPicsNous. La différence ne vient pas d'un seuil mieux réglé mais d'une question mieux posée : une foule qui achète et une foule qui échoue ont le même volume, pas le même taux d'erreur.
+Le premier déclenche à tort pendant \vPicsNaif minutes, contre \vPicsNous pour le second. La différence ne vient pas d'un seuil mieux réglé mais d'une question mieux posée : une foule qui achète et une foule qui échoue ont le même volume, pas le même taux d'erreur.
 
 \section{Un modèle appris est-il meilleur ?}\label{sec:modele}
 

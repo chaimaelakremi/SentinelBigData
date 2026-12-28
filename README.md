@@ -6,12 +6,12 @@ Projet Big Data, ENIT, 2026-2027. Toutes les données sont simulées : aucune at
 
 ## Prérequis
 
-Linux, Docker avec Compose 2, `make`, `curl`, Python 3. 16 Go de RAM au minimum (24 conseillés), 25 Go de disque. Internet est nécessaire pour la construction des images seulement.
+Linux, Docker avec Compose 2, `make`, `curl`, Python 3, 25 Go de disque. 24 Go de RAM conseillés : la plateforme complète en occupe 14,5 hors batch (`evidence/performances/memoire_conteneurs.json`), et elle n'a été essayée que sur une machine de 31 Go. Internet est nécessaire pour la construction des images seulement.
 
 ## Démarrer
 
 ```bash
-make build    # images, 10 à 40 min selon la connexion
+make build    # images ; plusieurs Go à télécharger la première fois
 make up       # Hadoop, Hive, Spark, Kafka, Cassandra, API
 make seed     # 60 jours d'historique, environ 1,2 Go
 make batch    # Sqoop, Bronze, Silver, Gold, Cassandra

@@ -2,7 +2,7 @@
 
 \section{Une table par question}
 
-Dans une base relationnelle, on modélise les données puis on écrit les requêtes. Avec Cassandra~\cite{lakshman,cass}, l'ordre s'inverse. Une requête n'est rapide que si elle désigne une partition, c'est-à-dire un groupe de lignes rangées ensemble sur un nœud. Il faut donc connaître les questions d'abord, et créer une table pour chacune, quitte à répéter des données.
+Dans une base relationnelle, on modélise les données puis on écrit les requêtes. Avec Cassandra~\cite{lakshman,cass}, l'ordre s'inverse. Une requête n'est rapide que si elle désigne une partition, c'est-à-dire un groupe de lignes rangées ensemble sur un nœud. Il faut donc connaître les questions d'abord, et créer une table pour chacune, quitte à répéter des données (tableau~\ref{tab:cassandra}).
 
 \begin{table}[ht]\small\centering
 \begin{tabularx}{\textwidth}{@{}P{38mm}YP{27mm}P{30mm}@{}}\toprule
@@ -19,7 +19,7 @@ Table & Question du tableau de bord & Partition & Taille estimée\\\midrule
 \caption{Principales tables Cassandra. Les tailles sont calculées à partir du modèle, non mesurées.}\label{tab:cassandra}
 \end{table}
 
-Chaque clé de partition contient une borne de temps. Sans elle, la partition d'un service grossirait indéfiniment et finirait par peser sur les performances de tout le nœud. Aucune requête n'emploie \fic{ALLOW FILTERING}, l'option qui autorise Cassandra à parcourir toute une table : si elle devient nécessaire, c'est qu'une table manque.
+Toute table qui grossit avec le temps porte une borne de temps dans sa clé de partition. Sans elle, la partition d'un service grossirait indéfiniment et finirait par peser sur les performances de tout le nœud. Aucune requête n'emploie \fic{ALLOW FILTERING}, l'option qui autorise Cassandra à parcourir toute une table : si elle devient nécessaire, c'est qu'une table manque.
 
 Les vues speed expirent d'elles-mêmes après sept jours, les alertes après quatorze, par une durée de vie (\emph{Time To Live}, TTL) posée sur la table. Dans les classements, le rang fait partie de la clé ; réécrire le classement remplace alors l'ancien, sans laisser de lignes orphelines.
 
@@ -27,7 +27,7 @@ Les vues speed expirent d'elles-mêmes après sept jours, les alertes après qua
 
 C'est le cœur d'une architecture Lambda, et l'endroit où une erreur se voit le moins. Les deux vues se recouvrent : le streaming a déjà compté des minutes que le batch vient de recalculer. Les additionner compterait double. N'en prendre qu'une perdrait soit l'exactitude, soit la fraîcheur.
 
-À la fin de chaque exécution, le batch publie un instant, \fic{covered\_until}, jusqu'auquel sa vue est complète. La règle tient en deux lignes : avant cet instant, l'API lit la vue batch ; à partir de cet instant, la vue speed.
+À la fin de chaque exécution, le batch publie un instant, \fic{covered\_until}, jusqu'auquel sa vue est complète. La règle tient en deux lignes : avant cet instant, l'API lit la vue batch ; à partir de cet instant, la vue speed (figure~\ref{fig:frontiere}).
 
 \begin{figure}[ht]\centering
 \begin{tikzpicture}[x=1cm,y=1cm]

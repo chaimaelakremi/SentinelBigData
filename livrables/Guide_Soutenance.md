@@ -104,7 +104,7 @@ L'historique contient des attaques. Quelques minutes extrêmes déplacent la moy
 Pour une loi normale, l'écart type vaut 1,4826 fois l'écart absolu médian. Ce facteur permet de parler en σ.
 
 **12. Pourquoi avoir ajouté le troisième quartile ?**
-La sauvegarde dure 25 minutes par heure. Sa médiane est nulle, sa dispersion aussi, et chaque sauvegarde devenait une exfiltration. Le quartile voit une activité présente plus du quart du temps. Correction faite en lisant les alertes, sans la vérité terrain, et signalée dans le rapport. *`docs/DECISIONS.md`, D-14*
+La sauvegarde quotidienne dure 25 minutes. Pour l'heure où elle tourne, la médiane est donc nulle, la dispersion aussi, et chaque sauvegarde devenait une exfiltration. Le quartile voit une activité présente plus du quart du temps. Correction faite en lisant les alertes, sans la vérité terrain, et signalée dans le rapport. *`docs/DECISIONS.md`, D-14*
 
 **13. Que fait une règle de qualité critique ?**
 Elle arrête la chaîne. Le programme sort avec le code 3, la couche suivante n'est pas lancée, l'ancienne vue reste en place. *`spark/quality/run.py`, `evidence/qualite/blocage.txt`*
@@ -145,7 +145,7 @@ Il réagirait plus vite. Mais nos règles sont écrites une fois pour le batch e
 Si, et nous l'avons mesurée : pendant une force brute, presque tout va dans une seule partition. À ce débit, aucun retard. À plus grande échelle, on ajouterait un suffixe à la clé des adresses très actives, au prix de l'ordre par adresse. *`evidence/performances/partition_chaude.json`*
 
 **25. Que se passe-t-il si un courtier Kafka tombe ? Et deux ?**
-Un : les deux autres suffisent, puisque l'écriture exige deux répliques. Deux : les écritures sont refusées, le producteur attend. Rien n'est accepté sans garantie, mais le flux s'arrête. *`evidence/resilience/arret_broker.json`*
+Un : les deux autres suffisent, puisque l'écriture exige deux répliques. Deux : les écritures sont refusées, les contrôleurs perdent leur majorité, le producteur attend. Rien n'est accepté sans garantie, mais le flux s'arrête. *`evidence/resilience/arret_broker.json`*
 
 **26. Comment la normale est-elle mise à jour dans un job qui tourne ?**
 Le job relit la table Gold toutes les cinq minutes. Si elle est indisponible, il garde l'ancienne. *`spark/streaming/speed.py`, classe `Baseline`*

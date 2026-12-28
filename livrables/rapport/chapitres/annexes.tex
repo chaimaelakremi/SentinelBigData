@@ -13,7 +13,7 @@ Contrôles de qualité, blocage & section \ref{sec:qualite} & \fic{evidence/qual
 Rapprochement des comptages & section \ref{sec:reconciliation} & \fic{evidence/donnees/rapprochement.json}\\
 Lakehouse alimenté aussi en temps réel & section \ref{sec:garanties} & \fic{evidence/resilience/arret\_streaming.json}\\
 Fonctions d'Iceberg & section \ref{sec:iceberg} & \fic{evidence/iceberg/demonstration.txt}\\
-Hive lit Gold comme Spark & chapitre \ref{ch:batch} & \fic{evidence/hive/hive\_vs\_spark.json}\\
+Hive lit Gold comme Spark & section \ref{sec:hive} & \fic{evidence/hive/hive\_vs\_spark.json}\\
 MapReduce sur YARN & section \ref{sec:mr} & \fic{evidence/mapreduce/}\\
 Tableau de bord relié à Cassandra & chapitre \ref{ch:serving} & \fic{evidence/captures/}\\
 Fusion exacte à la frontière & section \ref{sec:fusion} & \fic{tests/unit/test\_fusion.py}, \fic{evidence/tests/}\\
@@ -28,6 +28,8 @@ Bonus : apprentissage automatique & section \ref{sec:modele} & \fic{evidence/det
 \end{longtable}\end{small}
 
 \chapter{Versions et commandes}
+Le tableau~\ref{tab:versions} donne les versions inscrites dans les images et les fichiers de configuration. Les commandes suivent, dans l'ordre du démarrage.
+
 \begin{table}[ht]\small\centering
 \begin{tabular}{@{}llll@{}}\toprule
 Composant & Version & Composant & Version\\\midrule
@@ -37,7 +39,7 @@ Spark & 3.5.3 & PostgreSQL & 14\\
 Iceberg & 1.6.1 & Airflow & 2.10.4\\
 Connecteur Spark-Cassandra & 3.5.1 & Prometheus & 3.1.0\\
 Sqoop & 1.4.7 & Grafana & 11.4.0\\\bottomrule
-\end{tabular}\caption{Versions figées.}\end{table}
+\end{tabular}\caption{Versions figées.}\label{tab:versions}\end{table}
 \begin{lstlisting}
 make build && make up      # images, puis Hadoop, Hive, Spark, Kafka, Cassandra, API
 make seed && make batch    # 60 jours d'historique, puis chaîne complète

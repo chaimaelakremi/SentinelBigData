@@ -43,8 +43,8 @@ def plan(start: dt.datetime, end: dt.datetime, covered_until: dt.datetime | None
         return Plan(None, [], speed)
     if grain == "minute":
         return Plan(None, [(start, b_end)], speed)
-    # Au grain horaire, seules les heures entièrement couvertes viennent de la table horaire. L'heure qui contient la
-    # frontière est reconstruite à la minute : elle reste juste même pendant qu'un batch est en train de publier.
+    # La table horaire ne sert que les heures entièrement couvertes. L'heure de la frontière est
+    # reconstruite à la minute : elle reste juste même pendant qu'un batch publie.
     h0 = floor_hour(start) if start == floor_hour(start) else floor_hour(start) + HOUR
     h1 = floor_hour(b_end)
     if h0 >= h1:

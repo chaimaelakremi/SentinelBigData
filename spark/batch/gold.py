@@ -56,8 +56,8 @@ def compute_baseline(minutes: DataFrame, lo: dt.datetime, hi: dt.datetime) -> Da
     # la nuit ferait de chaque événement isolé une anomalie.
     floor = F.when(F.col("metric") == "bytes_out", F.greatest(F.col("median") * .1, F.lit(5e6))) \
         .otherwise(F.greatest(F.sqrt("median"), F.lit(1.0)))
-    # Le troisième quartile rattrape les routines qui occupent moins de la moitié d'un créneau (une sauvegarde de
-    # 25 minutes par heure) : leur médiane et leur MAD sont nulles. Une attaque passée, bien plus rare, ne l'atteint pas.
+    # Le troisième quartile rattrape les routines qui occupent moins de la moitié d'un créneau, comme une sauvegarde de
+    # 25 minutes : leur médiane et leur MAD sont nulles. Une attaque passée, bien plus rare, ne l'atteint pas.
     upper = (F.col("q75") - F.col("median")) / 0.6745
     return mad.select("service", "dow", "hour", "metric", "median", "mad", "q75",
                       F.greatest(F.col("mad") * 1.4826, upper, floor).alias("sigma"), "minutes",

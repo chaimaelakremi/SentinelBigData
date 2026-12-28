@@ -3,13 +3,14 @@
 Le retard Kafka ne suffit pas à juger : chaque micro-lot prend tout ce qui est disponible, il vaut donc zéro même quand le job
 ralentit. Un job dépassé se trahit par des micro-lots et une attente qui s'allongent. Un palier est déclaré soutenu si le débit visé
 est atteint et si l'attente p95 du dernier quart ne dépasse pas celle du troisième quart de plus de 25 % et 500 ms.
+Le plafond de messages par micro-lot, 60 000 en service, est porté à 200 000 : on mesure la limite du job, pas celle du plafond.
 """
 import json
 import subprocess
 import time
 from pathlib import Path
 
-LEVELS, SECS = [4000, 8000, 16000], 45     # assez long pour voir l'attente se stabiliser ou dériver
+LEVELS, SECS = [4000, 8000, 16000, 32000], 45     # assez long pour voir l'attente se stabiliser ou dériver
 OUT = Path("evidence/performances/debit.json")
 
 

@@ -2,7 +2,7 @@
 
 \section{Du fichier à la vue de service}
 
-Le batch enchaîne sept étapes : dépôt des fichiers dans HDFS et import Sqoop, qui sont indépendants et s'exécutent ensemble, puis référentiels, Bronze, Silver, Gold et publication, avec un contrôle de qualité après chaque couche. Le premier passage sur les soixante jours a pris \vBatchTotal~secondes. Les suivants ne traitent que ce qui est nouveau.
+Le batch enchaîne sept étapes : dépôt des fichiers dans HDFS et import Sqoop, qui sont indépendants et s'exécutent ensemble, puis référentiels, Bronze, Silver, Gold et publication, avec un contrôle de qualité après chaque couche. Le premier passage sur les soixante jours a pris \vBatchTotal~secondes. Les suivants ne traitent que ce qui est nouveau. La figure~\ref{fig:medaillon} suit les lignes de l'historique d'une couche à l'autre.
 
 \begin{figure}[ht]\centering
 \begin{tikzpicture}[x=1cm,y=1cm]
@@ -70,7 +70,7 @@ CALL lake.system.rollback_to_snapshot('lab.evenements', 9113198530835071976);
 
 La \nom{compaction} répond à un effet secondaire du streaming, qui écrit un petit fichier par source toutes les quinze secondes. Sur \fic{bronze.web\_access}, elle a ramené 99 fichiers à un seul. L'\nom{expiration} supprime ensuite les vieux instantanés. Les deux forment la dernière étape du batch planifié ; sans elles, la table ralentirait de semaine en semaine.
 
-\section{Hive et Spark, un seul catalogue}
+\section{Hive et Spark, un seul catalogue}\label{sec:hive}
 
 Les tables Gold sont lisibles en HiveQL depuis Beeline. Cinq requêtes ont été exécutées par les deux moteurs, avec agrégations, tris et filtres, et leurs résultats comparés ligne à ligne : \vHiveIdentiques sur 5 sont identiques (\fic{evidence/hive/hive\_vs\_spark.json}). Hive n'intervient pas dans la chaîne ; il donne aux personnes qui connaissent SQL (\emph{Structured Query Language}) un accès standard aux résultats, et prouve que les données ne sont pas prisonnières de Spark.
 

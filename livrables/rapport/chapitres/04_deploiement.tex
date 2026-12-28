@@ -2,7 +2,7 @@
 
 \section{Une commande par étape}
 
-La plateforme se construit et se lance avec un \fic{Makefile} qui n'a besoin que de Docker : \fic{make build}, \fic{up}, \fic{seed}, \fic{batch}, \fic{stream}. Chaque version est figée ; aucune image ne porte l'étiquette \fic{latest}. Les bibliothèques Java sont téléchargées à la construction et non au lancement, si bien qu'une fois les images prêtes tout fonctionne sans connexion. C'est une exigence de la démonstration autant qu'une bonne habitude.
+La plateforme se construit et se lance avec un \fic{Makefile} qui n'a besoin que de Docker : \fic{make build}, \fic{up}, \fic{seed}, \fic{batch}, \fic{stream}. Chaque version est figée ; aucune image ne porte l'étiquette \fic{latest}. Les bibliothèques Java sont téléchargées à la construction et non au lancement, si bien qu'une fois les images prêtes tout fonctionne sans connexion. C'est une exigence de la démonstration autant qu'une bonne habitude. Les services sont répartis en cinq profils, que l'on démarre selon le besoin (tableau~\ref{tab:profils}).
 
 \begin{table}[ht]\small\centering
 \begin{tabularx}{\textwidth}{@{}P{24mm}YP{42mm}@{}}\toprule
@@ -13,7 +13,7 @@ Profil & Services & Rôle\\\midrule
 \fic{orchestration} & Airflow & Planification du batch\\
 \fic{monitoring} & Prometheus, Grafana, exportateur Kafka & Supervision technique\\\bottomrule
 \end{tabularx}
-\caption{Profils Docker Compose. Les deux derniers sont facultatifs et peuvent rester éteints.}
+\caption{Profils Docker Compose. Les deux derniers sont facultatifs et peuvent rester éteints.}\label{tab:profils}
 \end{table}
 
 Chaque conteneur a une limite de mémoire et, lorsque cela a un sens, un test de santé. Les dépendances portent sur la santé et non sur le démarrage : Hive attend que PostgreSQL réponde, pas seulement que son processus existe. La passerelle est le seul conteneur depuis lequel on lance des traitements. Elle contient le client Hadoop, Spark, Sqoop et le job MapReduce.

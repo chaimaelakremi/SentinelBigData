@@ -216,7 +216,7 @@ text(s, .7, 3.35, 6.6, 1.2, "Une attaque passée ne déplace pas la médiane. El
 text(s, .7, 4.7, 6.6, 1.4, "Alerte relative à partir de 6 σ", 24, "batch", True)
 box(s, 7.9, 1.9, 4.7, 4.2, "", "g")
 text(s, 8.25, 2.2, 4.05, .5, "Ce que la sauvegarde nous a appris", 19, bold=True)
-text(s, 8.25, 3.0, 4.05, 3.0, ["25 minutes d'activité par heure, donc une médiane nulle", f"{V['ExfSansQuartile']} exfiltrations annoncées, contre {V['ExfRetenue']} après correction", "Correction : tenir compte du troisième quartile"], 18, "muted")
+text(s, 8.25, 3.0, 4.05, 3.0, ["25 minutes d'activité dans l'heure, donc une médiane nulle", f"{V['ExfSansQuartile']} exfiltrations annoncées, contre {V['ExfRetenue']} après correction", "Correction : tenir compte du troisième quartile"], 18, "muted")
 
 # 8. Speed
 s = slide("Le streaming : une seule agrégation pour six règles", f"""Durée : 1 minute.

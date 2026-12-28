@@ -6,7 +6,7 @@
 \usepackage[scaled=.92]{helvet}
 \usepackage{lmodern}\renewcommand{\rmdefault}{bch}\renewcommand{\sfdefault}{phv}
 \usepackage[a4paper,margin=2.5cm,headheight=14pt]{geometry}
-\usepackage{microtype,xspace,graphicx,booktabs,longtable,tabularx,array,caption,enumitem,xcolor,fancyhdr,titlesec,listings,amsmath,needspace}
+\usepackage{microtype,xspace,graphicx,booktabs,longtable,tabularx,array,caption,enumitem,xcolor,fancyhdr,titlesec,listings,amsmath,needspace,etoolbox}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,decorations.pathreplacing}
 \usepackage[hidelinks,pdftitle={Sentinel Lake},pdfauthor={Projet Big Data ENIT}]{hyperref}
@@ -23,6 +23,11 @@
 \renewcommand{\topfraction}{.92}\renewcommand{\bottomfraction}{.85}\renewcommand{\textfraction}{.06}\renewcommand{\floatpagefraction}{.8}
 \pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{gris}Sentinel Lake}\fancyhead[R]{\small\sffamily\color{gris}\nouppercase{\leftmark}}\fancyfoot[C]{\small\sffamily\thepage}
 \renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\sffamily\thepage}\renewcommand{\headrulewidth}{0pt}}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+% Une page de figures commence en haut ; numéros à deux chiffres dans la table des matières.
+\makeatletter\setlength{\@fptop}{0pt}\renewcommand*\l@section{\@dottedtocline{1}{1.9em}{2.6em}}
+\patchcmd{\l@chapter}{1.5em}{1.9em}{}{\errmessage{l@chapter}}\makeatother
 \renewcommand{\chaptermark}[1]{\markboth{#1}{}}
 \captionsetup{font=small,labelfont={bf,sf},margin=8pt}
 \setlength{\parskip}{4pt}

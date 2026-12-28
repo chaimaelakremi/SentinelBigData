@@ -30,7 +30,7 @@ Format : contexte, options, choix, conséquence. Les dates sont celles du projet
 
 **D-13 FastAPI au lieu de Spring Boot.** Le TP4 propose Spring Boot. Python partout, un conteneur de moins de 100 Mo de mémoire, WebSocket natif. Coût : pas de typage à la compilation.
 
-**D-14 Dispersion corrigée après observation.** Première version : médiane et MAD. La sauvegarde quotidienne dure 25 minutes par heure, sa médiane est donc nulle, et la sauvegarde était prise pour une exfiltration. Ajout du troisième quartile dans la dispersion. Effet mesuré par `bench/dispersion.py` (`evidence/detection/dispersion.json`). Cette correction a été décidée en lisant les alertes, sans la vérité terrain, mais après observation de l'historique : le rapport le signale.
+**D-14 Dispersion corrigée après observation.** Première version : médiane et MAD. La sauvegarde quotidienne occupe 25 minutes de l'heure où elle tourne. La médiane de cette heure est donc nulle, et la sauvegarde était prise pour une exfiltration. Ajout du troisième quartile dans la dispersion. Effet mesuré par `bench/dispersion.py` (`evidence/detection/dispersion.json`). Cette correction a été décidée en lisant les alertes, sans la vérité terrain, mais après observation de l'historique : le rapport le signale.
 
 **D-15 L'inventaire interne reste une fausse alerte.** Le scanner interne du lundi déclenche la règle de scan de ports. Une liste d'exceptions le ferait taire. Il est gardé visible pour que la précision mesurée soit honnête.
 

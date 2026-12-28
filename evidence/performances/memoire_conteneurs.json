@@ -1,0 +1,29 @@
+{
+  "releve": "2026-12-28T18:28:50+00:00",
+  "mio": {
+    "sl-airflow": 566.7,
+    "sl-api": 79.5,
+    "sl-cassandra": 1515.5,
+    "sl-datanode": 351.7,
+    "sl-gateway": 235.3,
+    "sl-grafana": 228.6,
+    "sl-hive-metastore": 601.4,
+    "sl-hive-server": 554.0,
+    "sl-kafka-1": 530.6,
+    "sl-kafka-2": 528.9,
+    "sl-kafka-3": 521.7,
+    "sl-kafka-exporter": 12.9,
+    "sl-namenode": 345.6,
+    "sl-nodemanager": 400.2,
+    "sl-postgres": 113.3,
+    "sl-producer": 69.1,
+    "sl-prometheus": 25.2,
+    "sl-resourcemanager": 374.9,
+    "sl-spark-master": 348.0,
+    "sl-spark-worker-1": 1749.0,
+    "sl-spark-worker-2": 1284.1,
+    "sl-stream-bronze": 1562.6,
+    "sl-stream-speed": 1834.0
+  },
+  "total_mio": 13832.8
+}
