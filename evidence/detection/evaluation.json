@@ -235,15 +235,15 @@
         "regles": 0.913,
         "modele": 0.97
       },
-      "scan_ports": {
-        "unites": 12,
-        "regles": 0.833,
-        "modele": 0.333
-      },
       "exfiltration": {
         "unites": 30,
         "regles": 0.967,
         "modele": 0.667
+      },
+      "scan_ports": {
+        "unites": 12,
+        "regles": 0.833,
+        "modele": 0.333
       }
     },
     "importance": {

@@ -2,19 +2,19 @@
   "bronze": {
     "web_access": {
       "fichier": 2723709,
-      "kafka": 8717
+      "kafka": 10445
     },
     "auth_events": {
       "fichier": 782072,
-      "kafka": 2476
+      "kafka": 3672
     },
     "network_flows": {
       "fichier": 1899758,
-      "kafka": 6234
+      "kafka": 7641
     }
   },
   "silver": {
-    "security_events": 5297994,
+    "security_events": 5318826,
     "quarantine": 53677,
     "motifs": {
       "horodatage_invalide": 15950,
@@ -23,16 +23,211 @@
     }
   },
   "gold": {
-    "traffic_minute": 556566,
-    "traffic_hourly": 10185,
+    "traffic_minute": 558084,
+    "traffic_hourly": 10213,
     "activity_baseline": 4704,
-    "detections": 1894,
-    "attack_summary": 164,
-    "source_risk_daily": 8023,
-    "account_risk_daily": 214,
+    "detections": 1912,
+    "attack_summary": 176,
+    "source_risk_daily": 8268,
+    "account_risk_daily": 217,
     "asset_exposure_daily": 1281
   },
   "executions": [
+    {
+      "batch_id": "af-20261227T020000",
+      "step": "maintenance",
+      "finished_at": "2026-12-28 18:24:06.795324",
+      "seconds": 56.59894275665283,
+      "metrics": {
+        "quality_results": "6 -> 1 fichiers",
+        "web_access": "49 -> 2 fichiers",
+        "batch_runs": "10 -> 1 fichiers",
+        "security_events": "62 -> 62 fichiers",
+        "auth_events": "50 -> 1 fichiers",
+        "network_flows": "51 -> 1 fichiers"
+      }
+    },
+    {
+      "batch_id": "af-20261227T020000",
+      "step": "publish",
+      "finished_at": "2026-12-28 18:23:05.306955",
+      "seconds": 18.03930640220642,
+      "metrics": {
+        "covered_until": "2026-12-28T18:18:00"
+      }
+    },
+    {
+      "batch_id": "af-20261227T020000",
+      "step": "silver",
+      "finished_at": "2026-12-28 18:21:29.601106",
+      "seconds": 32.55210828781128,
+      "metrics": {
+        "doublons_ecartes": "89",
+        "quarantaine": "0",
+        "ajoutees": "19080",
+        "total_silver": "5317074",
+        "lues": "19169"
+      }
+    },
+    {
+      "batch_id": "af-20261227T020000",
+      "step": "reference",
+      "finished_at": "2026-12-28 18:20:19.415680",
+      "seconds": 143.45171856880188,
+      "metrics": {
+        "threat_intel": "64",
+        "assets": "21",
+        "services": "7",
+        "users": "5000"
+      }
+    },
+    {
+      "batch_id": "af-20261227T020000",
+      "step": "bronze",
+      "finished_at": "2026-12-28 18:20:34.124420",
+      "seconds": 10.175573110580444,
+      "metrics": {
+        "network_flows_fichiers": "0",
+        "web_access_fichiers": "0",
+        "auth_events_fichiers": "0",
+        "auth_events_snapshot": "462539345933300234",
+        "network_flows_snapshot": "6238220606580734465",
+        "web_access_lignes": "2732822",
+        "web_access_snapshot": "4849326188320010164",
+        "network_flows_lignes": "1906472",
+        "auth_events_lignes": "785367"
+      }
+    },
+    {
+      "batch_id": "af-20261227T020000",
+      "step": "gold",
+      "finished_at": "2026-12-28 18:22:26.594857",
+      "seconds": 31.994213342666626,
+      "metrics": {
+        "attaques": "176",
+        "lignes_minute": "557951",
+        "covered_until": "2026-12-28T18:18:00",
+        "fenetres_detectees": "1912",
+        "jours_recalcules": "1"
+      }
+    },
+    {
+      "batch_id": "af-20261228T181709",
+      "step": "reference",
+      "finished_at": "2026-12-28 18:24:53.315903",
+      "seconds": 12.928497076034546,
+      "metrics": {
+        "threat_intel": "64",
+        "assets": "21",
+        "services": "7",
+        "users": "5000"
+      }
+    },
+    {
+      "batch_id": "af-20261228T181709",
+      "step": "gold",
+      "finished_at": "2026-12-28 18:26:48.031405",
+      "seconds": 33.236658334732056,
+      "metrics": {
+        "attaques": "176",
+        "lignes_minute": "557986",
+        "covered_until": "2026-12-28T18:23:00",
+        "fenetres_detectees": "1912",
+        "jours_recalcules": "1"
+      }
+    },
+    {
+      "batch_id": "af-20261228T181709",
+      "step": "publish",
+      "finished_at": "2026-12-28 18:27:25.430003",
+      "seconds": 18.65390110015869,
+      "metrics": {
+        "covered_until": "2026-12-28T18:23:00"
+      }
+    },
+    {
+      "batch_id": "af-20261228T181709",
+      "step": "silver",
+      "finished_at": "2026-12-28 18:25:51.113990",
+      "seconds": 20.94938564300537,
+      "metrics": {
+        "doublons_ecartes": "6",
+        "quarantaine": "0",
+        "ajoutees": "420",
+        "total_silver": "5317494",
+        "lues": "426"
+      }
+    },
+    {
+      "batch_id": "af-20261228T181709",
+      "step": "bronze",
+      "finished_at": "2026-12-28 18:25:08.186112",
+      "seconds": 10.319946765899658,
+      "metrics": {
+        "network_flows_fichiers": "0",
+        "web_access_fichiers": "0",
+        "auth_events_fichiers": "0",
+        "auth_events_snapshot": "4402476433068882175",
+        "network_flows_snapshot": "1578615053452766017",
+        "web_access_lignes": "2733036",
+        "web_access_snapshot": "4477847216981826998",
+        "network_flows_lignes": "1906628",
+        "auth_events_lignes": "785427"
+      }
+    },
+    {
+      "batch_id": "af-20261228T181709",
+      "step": "maintenance",
+      "finished_at": "2026-12-28 18:28:31.014761",
+      "seconds": 61.67305135726929,
+      "metrics": {
+        "quality_results": "4 -> 4 fichiers",
+        "web_access": "18 -> 2 fichiers",
+        "batch_runs": "7 -> 1 fichiers",
+        "security_events": "63 -> 63 fichiers",
+        "auth_events": "17 -> 2 fichiers",
+        "network_flows": "18 -> 2 fichiers"
+      }
+    },
+    {
+      "batch_id": "b20261228T180429",
+      "step": "silver",
+      "finished_at": "2026-12-28 18:08:31.342709",
+      "seconds": 116.70456719398499,
+      "metrics": {
+        "doublons_ecartes": "53868",
+        "quarantaine": "53677",
+        "ajoutees": "5297994",
+        "total_silver": "5297994",
+        "lues": "5405539"
+      }
+    },
+    {
+      "batch_id": "b20261228T180429",
+      "step": "bronze",
+      "finished_at": "2026-12-28 18:06:17.454403",
+      "seconds": 26.724798440933228,
+      "metrics": {
+        "network_flows_fichiers": "180",
+        "web_access_fichiers": "180",
+        "auth_events_fichiers": "176",
+        "auth_events_snapshot": "4359437055303881230",
+        "network_flows_snapshot": "8760090299606854768",
+        "web_access_lignes": "2723709",
+        "web_access_snapshot": "2672123701060697761",
+        "network_flows_lignes": "1899758",
+        "auth_events_lignes": "782072"
+      }
+    },
+    {
+      "batch_id": "b20261228T180429",
+      "step": "publish",
+      "finished_at": "2026-12-28 18:11:06.926046",
+      "seconds": 22.094756364822388,
+      "metrics": {
+        "covered_until": "2026-12-28T15:00:00"
+      }
+    },
     {
       "batch_id": "b20261228T180429",
       "step": "gold",
@@ -59,42 +254,55 @@
       }
     },
     {
-      "batch_id": "b20261228T180429",
+      "batch_id": "gold20261228T183856",
       "step": "publish",
-      "finished_at": "2026-12-28 18:11:06.926046",
-      "seconds": 22.094756364822388,
+      "finished_at": "2026-12-28 18:43:12.856810",
+      "seconds": 24.675105571746826,
       "metrics": {
-        "covered_until": "2026-12-28T15:00:00"
+        "covered_until": "2026-12-28T18:37:00"
       }
     },
     {
-      "batch_id": "b20261228T180429",
+      "batch_id": "gold20261228T183856",
+      "step": "gold",
+      "finished_at": "2026-12-28 18:42:28.546603",
+      "seconds": 112.72181224822998,
+      "metrics": {
+        "attaques": "176",
+        "lignes_minute": "558084",
+        "covered_until": "2026-12-28T18:37:00",
+        "fenetres_detectees": "1912",
+        "jours_recalcules": "61"
+      }
+    },
+    {
+      "batch_id": "gold20261228T183856",
       "step": "bronze",
-      "finished_at": "2026-12-28 18:06:17.454403",
-      "seconds": 26.724798440933228,
+      "finished_at": "2026-12-28 18:39:14.580916",
+      "seconds": 14.051465034484863,
       "metrics": {
-        "network_flows_fichiers": "180",
-        "web_access_fichiers": "180",
-        "auth_events_fichiers": "176",
-        "auth_events_snapshot": "4359437055303881230",
-        "network_flows_snapshot": "8760090299606854768",
-        "web_access_lignes": "2723709",
-        "web_access_snapshot": "2672123701060697761",
-        "network_flows_lignes": "1899758",
-        "auth_events_lignes": "782072"
+        "network_flows_fichiers": "0",
+        "web_access_fichiers": "0",
+        "auth_events_fichiers": "0",
+        "auth_events_snapshot": "8614237222040416435",
+        "network_flows_snapshot": "3375590400534873852",
+        "web_access_lignes": "2733699",
+        "web_access_snapshot": "3698735323365305129",
+        "network_flows_lignes": "1907090",
+        "auth_events_lignes": "785619"
       }
     },
     {
-      "batch_id": "b20261228T180429",
+      "batch_id": "gold20261228T183856",
       "step": "silver",
-      "finished_at": "2026-12-28 18:08:31.342709",
-      "seconds": 116.70456719398499,
+      "finished_at": "2026-12-28 18:40:09.193959",
+      "seconds": 28.418084144592285,
       "metrics": {
-        "doublons_ecartes": "53868",
-        "quarantaine": "53677",
-        "ajoutees": "5297994",
-        "total_silver": "5297994",
-        "lues": "5405539"
+        "doublons_ecartes": "7",
+        "quarantaine": "0",
+        "ajoutees": "1332",
+        "total_silver": "5318826",
+        "lues": "1339"
       }
     }
   ],
@@ -103,13 +311,13 @@
       "layer": "bronze",
       "rule": "bronze_non_vide",
       "dimension": "complétude",
-      "table_name": "web_access",
-      "observed": 782072.0,
+      "table_name": "toutes",
+      "observed": 785620.0,
       "threshold": ">= 1",
       "passed": true,
       "critical": true,
-      "run_at": "2026-12-28 18:06:25.285521",
-      "batch_id": "b20261228T180429"
+      "run_at": "2026-12-28 18:39:28.912692",
+      "batch_id": "gold20261228T183856"
     },
     {
       "layer": "bronze",
@@ -120,8 +328,8 @@
       "threshold": "== 0",
       "passed": true,
       "critical": true,
-      "run_at": "2026-12-28 18:06:25.285521",
-      "batch_id": "b20261228T180429"
+      "run_at": "2026-12-28 18:39:28.912692",
+      "batch_id": "gold20261228T183856"
     },
     {
       "layer": "bronze",
@@ -132,32 +340,32 @@
       "threshold": "== 0",
       "passed": true,
       "critical": true,
-      "run_at": "2026-12-28 18:06:25.285521",
-      "batch_id": "b20261228T180429"
+      "run_at": "2026-12-28 18:39:28.912692",
+      "batch_id": "gold20261228T183856"
     },
     {
       "layer": "bronze",
       "rule": "référentiels_présents",
       "dimension": "complétude",
-      "table_name": "ref_*",
-      "observed": 21.0,
+      "table_name": "dim_*",
+      "observed": 7.0,
       "threshold": ">= 1",
       "passed": true,
       "critical": true,
-      "run_at": "2026-12-28 18:06:25.285521",
-      "batch_id": "b20261228T180429"
+      "run_at": "2026-12-28 18:39:28.912692",
+      "batch_id": "gold20261228T183856"
     },
     {
       "layer": "gold",
       "rule": "fraîcheur_heures",
       "dimension": "fraîcheur",
       "table_name": "traffic_minute",
-      "observed": 3.1944444444444446,
+      "observed": 0.11194444444444444,
       "threshold": "<= 26",
       "passed": true,
       "critical": false,
-      "run_at": "2026-12-28 18:10:36.303449",
-      "batch_id": "b20261228T180429"
+      "run_at": "2026-12-28 18:42:38.336027",
+      "batch_id": "gold20261228T183856"
     },
     {
       "layer": "gold",
@@ -168,8 +376,8 @@
       "threshold": "== 0",
       "passed": true,
       "critical": true,
-      "run_at": "2026-12-28 18:10:36.303449",
-      "batch_id": "b20261228T180429"
+      "run_at": "2026-12-28 18:42:38.336027",
+      "batch_id": "gold20261228T183856"
     },
     {
       "layer": "gold",
@@ -180,8 +388,8 @@
       "threshold": "== 0",
       "passed": true,
       "critical": true,
-      "run_at": "2026-12-28 18:10:36.303449",
-      "batch_id": "b20261228T180429"
+      "run_at": "2026-12-28 18:42:38.336027",
+      "batch_id": "gold20261228T183856"
     },
     {
       "layer": "gold",
@@ -192,8 +400,8 @@
       "threshold": "== 4704",
       "passed": true,
       "critical": true,
-      "run_at": "2026-12-28 18:10:36.303449",
-      "batch_id": "b20261228T180429"
+      "run_at": "2026-12-28 18:42:38.336027",
+      "batch_id": "gold20261228T183856"
     },
     {
       "layer": "gold",
@@ -204,8 +412,8 @@
       "threshold": "== 0",
       "passed": true,
       "critical": true,
-      "run_at": "2026-12-28 18:10:36.303449",
-      "batch_id": "b20261228T180429"
+      "run_at": "2026-12-28 18:42:38.336027",
+      "batch_id": "gold20261228T183856"
     },
     {
       "layer": "silver",
@@ -216,8 +424,8 @@
       "threshold": "== 0",
       "passed": true,
       "critical": true,
-      "run_at": "2026-12-28 18:08:38.721763",
-      "batch_id": "b20261228T180429"
+      "run_at": "2026-12-28 18:40:20.680397",
+      "batch_id": "gold20261228T183856"
     },
     {
       "layer": "silver",
@@ -228,8 +436,8 @@
       "threshold": "== 0",
       "passed": true,
       "critical": true,
-      "run_at": "2026-12-28 18:08:38.721763",
-      "batch_id": "b20261228T180429"
+      "run_at": "2026-12-28 18:40:20.680397",
+      "batch_id": "gold20261228T183856"
     },
     {
       "layer": "silver",
@@ -240,8 +448,8 @@
       "threshold": "== 0",
       "passed": true,
       "critical": true,
-      "run_at": "2026-12-28 18:08:38.721763",
-      "batch_id": "b20261228T180429"
+      "run_at": "2026-12-28 18:40:20.680397",
+      "batch_id": "gold20261228T183856"
     },
     {
       "layer": "silver",
@@ -252,20 +460,20 @@
       "threshold": "<= 0.001",
       "passed": true,
       "critical": false,
-      "run_at": "2026-12-28 18:08:38.721763",
-      "batch_id": "b20261228T180429"
+      "run_at": "2026-12-28 18:40:20.680397",
+      "batch_id": "gold20261228T183856"
     },
     {
       "layer": "silver",
       "rule": "conservation_des_lignes",
       "dimension": "cohérence",
       "table_name": "security_events",
-      "observed": 53868.0,
+      "observed": 54016.0,
       "threshold": ">= 0",
       "passed": true,
       "critical": true,
-      "run_at": "2026-12-28 18:08:38.721763",
-      "batch_id": "b20261228T180429"
+      "run_at": "2026-12-28 18:40:20.680397",
+      "batch_id": "gold20261228T183856"
     },
     {
       "layer": "silver",
@@ -276,8 +484,8 @@
       "threshold": "== 0",
       "passed": true,
       "critical": true,
-      "run_at": "2026-12-28 18:08:38.721763",
-      "batch_id": "b20261228T180429"
+      "run_at": "2026-12-28 18:40:20.680397",
+      "batch_id": "gold20261228T183856"
     },
     {
       "layer": "silver",
@@ -288,20 +496,20 @@
       "threshold": "<= 0.001",
       "passed": true,
       "critical": false,
-      "run_at": "2026-12-28 18:08:38.721763",
-      "batch_id": "b20261228T180429"
+      "run_at": "2026-12-28 18:40:20.680397",
+      "batch_id": "gold20261228T183856"
     },
     {
       "layer": "silver",
       "rule": "taux_quarantaine",
       "dimension": "validité",
       "table_name": "quarantine",
-      "observed": 0.010029951392751908,
+      "observed": 0.009991060032912034,
       "threshold": "<= 0.03",
       "passed": true,
       "critical": true,
-      "run_at": "2026-12-28 18:08:38.721763",
-      "batch_id": "b20261228T180429"
+      "run_at": "2026-12-28 18:40:20.680397",
+      "batch_id": "gold20261228T183856"
     },
     {
       "layer": "silver",
@@ -312,8 +520,8 @@
       "threshold": "== 0",
       "passed": true,
       "critical": true,
-      "run_at": "2026-12-28 18:08:38.721763",
-      "batch_id": "b20261228T180429"
+      "run_at": "2026-12-28 18:40:20.680397",
+      "batch_id": "gold20261228T183856"
     }
   ]
 }

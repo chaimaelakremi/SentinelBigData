@@ -9,8 +9,8 @@
       "bronze": 2723709,
       "silver": 2669387,
       "quarantaine": {
-        "horodatage_invalide": 8047,
         "malformee": 5445,
+        "horodatage_invalide": 8047,
         "champ_manquant": 13672
       },
       "doublons_ecartes": 27158

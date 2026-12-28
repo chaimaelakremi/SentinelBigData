@@ -1,0 +1,42 @@
+Avant l'arrêt : frontière 2026-12-28T18:37:00+00:00, 574859 événements sur les sept jours précédents
+$ docker compose --profile core --profile speed --profile serving --profile orchestration --profile monitoring stop
+  code 0, 32 s
+$ make demo
+  code 0, 73 s
+$ make monitoring
+  code 0, 1 s
+$ make airflow
+  code 0, 0 s
+NAME                 STATUS
+sl-airflow           Up About a minute (healthy)
+sl-api               Up About a minute (healthy)
+sl-cassandra         Up 2 minutes (healthy)
+sl-datanode          Up 2 minutes (healthy)
+sl-gateway           Up About a minute
+sl-grafana           Up About a minute
+sl-hive-metastore    Up About a minute (healthy)
+sl-hive-server       Up About a minute (healthy)
+sl-kafka-1           Up 2 minutes (healthy)
+sl-kafka-2           Up 2 minutes (healthy)
+sl-kafka-3           Up 2 minutes (healthy)
+sl-kafka-exporter    Up About a minute
+sl-namenode          Up 2 minutes (healthy)
+sl-nodemanager       Up About a minute (healthy)
+sl-postgres          Up 2 minutes (healthy)
+sl-producer          Up About a minute
+sl-prometheus        Up About a minute
+sl-resourcemanager   Up About a minute (healthy)
+sl-spark-master      Up 2 minutes (healthy)
+sl-spark-worker-1    Up 2 minutes (healthy)
+sl-spark-worker-2    Up 2 minutes (healthy)
+sl-stream-bronze     Up About a minute
+sl-stream-speed      Up About a minute
+covered_until : 2026-12-28T18:37:00+00:00
+  agregats il y a 2 s, délai p95 7147.0 ms
+  detection il y a 1 s, délai p95 6789.0 ms
+  bronze_web_access il y a 2 s, délai p95 non mesuré 
+  bronze_auth_events il y a 4 s, délai p95 non mesuré 
+  bronze_network_flows il y a 5 s, délai p95 non mesuré 
+  dead_letter il y a 4 s, délai p95 non mesuré 
+Après la reprise : 574859 événements sur les mêmes sept jours
+Totaux identiques
