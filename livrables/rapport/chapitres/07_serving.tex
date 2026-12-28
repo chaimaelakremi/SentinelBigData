@@ -73,12 +73,11 @@ L'interface est une page unique servie par l'API, sans dépendance extérieure :
 
 La vue \nom{Direct} (figure~\ref{fig:direct}) répond à la première question en un coup d'œil : la courbe est-elle dans la bande ? La ligne verticale marque la frontière entre batch et speed, et la couleur de la courbe change en la franchissant. Les données arrivent par WebSocket ; si la connexion tombe, un bandeau le signale au lieu de laisser croire que tout est calme.
 
-\begin{figure}[ht]\centering\includegraphics[width=\textwidth]{../../evidence/captures/alertes.png}
-\caption{Vue \nom{Alertes}. Chaque incident est accompagné de la phrase qui l'explique.}\label{fig:alertes}\end{figure}
-
 Dans la vue \nom{Alertes} (figure~\ref{fig:alertes}), chaque incident est expliqué par une phrase : la valeur observée, le seuil, et la normale quand la règle s'y réfère. Une alerte sans explication oblige l'analyste à refaire l'enquête. Les fenêtres successives d'une même attaque sont regroupées ; vingt minutes de force brute font un incident, pas vingt lignes.
 
-\begin{figure}[ht]\centering\includegraphics[width=\textwidth]{../../evidence/captures/historique.png}
+\begin{figure}[p]\centering\includegraphics[width=.86\textwidth]{../../evidence/captures/alertes.png}
+\caption{Vue \nom{Alertes}. Chaque incident est accompagné de la phrase qui l'explique.}\label{fig:alertes}
+\vspace{5mm}\includegraphics[width=.86\textwidth]{../../evidence/captures/historique.png}
 \caption{Vue \nom{Historique} : tendance, carte de chaleur par jour et heure, classements de risque.}\label{fig:historique}\end{figure}
 
 La vue \nom{Historique} (figure~\ref{fig:historique}) est entièrement servie par le batch. La carte de chaleur rend visible le rythme de la semaine, c'est-à-dire la normale elle-même. La vue \nom{Plateforme} (figure~\ref{fig:plateforme}) montre l'état de la machinerie : retard des jobs, âge du dernier batch, frontière, contrôles de qualité. Un outil de surveillance doit pouvoir dire quand il ne surveille plus.

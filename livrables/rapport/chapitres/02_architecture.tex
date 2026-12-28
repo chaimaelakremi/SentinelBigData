@@ -51,8 +51,8 @@ Les technologies étaient largement imposées ; la manière de les employer ne l
 \begin{tabularx}{\textwidth}{@{}P{35mm}P{34mm}P{27mm}Y@{}}\toprule
 Besoin & Alternatives & Choix & Ce qu'il coûte\\\midrule
 Tables corrigibles sur HDFS & Parquet simple, Delta Lake, Hudi & Iceberg & Des métadonnées à entretenir\\
-Catalogue commun à Hive et Spark & Catalogue en base relationnelle ou par service web & Hive Metastore 4 & Un client à remplacer dans Spark (section~\ref{sec:metastore})\\
-Transport du flux & Lecture directe des fichiers, RabbitMQ & Kafka sans ZooKeeper, 3 courtiers & Environ \vMemKafka~Go de mémoire\\
+Catalogue commun à Hive et Spark & Base relationnelle, service web & Hive Metastore 4 & Un client à remplacer dans Spark (section~\ref{sec:metastore})\\
+Transport du flux & Lecture directe des fichiers, RabbitMQ & Kafka, 3 courtiers & Environ \vMemKafka~Go de mémoire\\
 Lecture par le tableau de bord & Hive, PostgreSQL & Cassandra & Une table par question, données dupliquées\\
 Interface de programmation & Spring Boot (TP4) & FastAPI & Pas de vérification de types à la compilation\\
 Moteur de streaming & Flink & Spark Structured Streaming & Des micro-lots, donc quelques secondes de latence\\
