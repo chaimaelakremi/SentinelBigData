@@ -20,7 +20,7 @@ Nous avons traduit la problématique en cinq questions, posées du point de vue 
 
 \section{Contraintes}
 
-Le cahier des charges impose un ensemble de technologies : Hadoop, Hive, Spark, Kafka, Cassandra, PostgreSQL et le format de table Iceberg, manipulés pendant les travaux pratiques du cours~\cite{tp1}, le tout déployé avec Docker Compose. Il demande au moins 100~Mo de données brutes traitées par lots, un flux temps réel qui alimente le même Lakehouse, des couches Bronze, Silver et Gold contrôlées en qualité, et un tableau de bord branché sur Cassandra.
+Le cahier des charges impose un ensemble de technologies : Hadoop, Hive, Spark, Kafka, Cassandra, PostgreSQL et le format de table Iceberg, manipulés pendant les travaux pratiques (TP) du cours~\cite{tp1}, le tout déployé avec Docker Compose. Il demande au moins 100~Mo de données brutes traitées par lots, un flux temps réel qui alimente le même Lakehouse, des couches Bronze, Silver et Gold contrôlées en qualité, et un tableau de bord branché sur Cassandra.
 
 À cela s'ajoute une contrainte de fait : tout tourne sur un seul ordinateur portable de 31~Go de mémoire et seize fils d'exécution, qui sert aussi à travailler. Cette limite a pesé sur plusieurs décisions, et nous disons à chaque fois ce que serait le choix sur un vrai cluster.
 
