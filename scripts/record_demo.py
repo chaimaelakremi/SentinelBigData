@@ -99,7 +99,10 @@ with sync_playwright() as p:
     page.screenshot(path=str(OUT.parent / "_demo_attaque.png"))
     say("La courbe", "Le trafic est sorti de la bande du normal.", 7)
     fr.evaluate("location.hash='#alertes'")
-    say("L'explication", "Chaque alerte dit ce qui a été vu, ce qui était attendu, et la règle qui a déclenché.", 14)
+    say("L'explication", "Chaque alerte dit ce qui a été vu, ce qui était attendu, et la règle qui a déclenché.", 9)
+    fr.select_option("#f-rule", "credential_stuffing")
+    say("Le filtre", "Une technique à la fois : les fenêtres successives d'une attaque font un seul incident.", 7)
+    fr.select_option("#f-rule", "")
     fr.evaluate("location.hash='#historique'")
     say("L'historique", "Tout vient ici du batch : la tendance, le rythme de la semaine, les sources les plus risquées.", 8)
     for y in (350, 700):

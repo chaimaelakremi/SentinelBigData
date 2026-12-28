@@ -1,0 +1,319 @@
+{
+  "bronze": {
+    "web_access": {
+      "fichier": 2723709,
+      "kafka": 8717
+    },
+    "auth_events": {
+      "fichier": 782072,
+      "kafka": 2476
+    },
+    "network_flows": {
+      "fichier": 1899758,
+      "kafka": 6234
+    }
+  },
+  "silver": {
+    "security_events": 5297994,
+    "quarantine": 53677,
+    "motifs": {
+      "horodatage_invalide": 15950,
+      "champ_manquant": 26723,
+      "malformee": 11004
+    }
+  },
+  "gold": {
+    "traffic_minute": 556566,
+    "traffic_hourly": 10185,
+    "activity_baseline": 4704,
+    "detections": 1894,
+    "attack_summary": 164,
+    "source_risk_daily": 8023,
+    "account_risk_daily": 214,
+    "asset_exposure_daily": 1281
+  },
+  "executions": [
+    {
+      "batch_id": "b20261228T180429",
+      "step": "gold",
+      "finished_at": "2026-12-28 18:10:27.812387",
+      "seconds": 95.02421307563782,
+      "metrics": {
+        "attaques": "164",
+        "lignes_minute": "556566",
+        "covered_until": "2026-12-28T15:00:00",
+        "fenetres_detectees": "1894",
+        "jours_recalcules": "61"
+      }
+    },
+    {
+      "batch_id": "b20261228T180429",
+      "step": "reference",
+      "finished_at": "2026-12-28 18:05:47.071997",
+      "seconds": 15.377667903900146,
+      "metrics": {
+        "threat_intel": "64",
+        "assets": "21",
+        "services": "7",
+        "users": "5000"
+      }
+    },
+    {
+      "batch_id": "b20261228T180429",
+      "step": "publish",
+      "finished_at": "2026-12-28 18:11:06.926046",
+      "seconds": 22.094756364822388,
+      "metrics": {
+        "covered_until": "2026-12-28T15:00:00"
+      }
+    },
+    {
+      "batch_id": "b20261228T180429",
+      "step": "bronze",
+      "finished_at": "2026-12-28 18:06:17.454403",
+      "seconds": 26.724798440933228,
+      "metrics": {
+        "network_flows_fichiers": "180",
+        "web_access_fichiers": "180",
+        "auth_events_fichiers": "176",
+        "auth_events_snapshot": "4359437055303881230",
+        "network_flows_snapshot": "8760090299606854768",
+        "web_access_lignes": "2723709",
+        "web_access_snapshot": "2672123701060697761",
+        "network_flows_lignes": "1899758",
+        "auth_events_lignes": "782072"
+      }
+    },
+    {
+      "batch_id": "b20261228T180429",
+      "step": "silver",
+      "finished_at": "2026-12-28 18:08:31.342709",
+      "seconds": 116.70456719398499,
+      "metrics": {
+        "doublons_ecartes": "53868",
+        "quarantaine": "53677",
+        "ajoutees": "5297994",
+        "total_silver": "5297994",
+        "lues": "5405539"
+      }
+    }
+  ],
+  "qualite": [
+    {
+      "layer": "bronze",
+      "rule": "bronze_non_vide",
+      "dimension": "complétude",
+      "table_name": "web_access",
+      "observed": 782072.0,
+      "threshold": ">= 1",
+      "passed": true,
+      "critical": true,
+      "run_at": "2026-12-28 18:06:25.285521",
+      "batch_id": "b20261228T180429"
+    },
+    {
+      "layer": "bronze",
+      "rule": "lignes_vides",
+      "dimension": "complétude",
+      "table_name": "toutes",
+      "observed": 0.0,
+      "threshold": "== 0",
+      "passed": true,
+      "critical": true,
+      "run_at": "2026-12-28 18:06:25.285521",
+      "batch_id": "b20261228T180429"
+    },
+    {
+      "layer": "bronze",
+      "rule": "position_Kafka_unique",
+      "dimension": "unicité",
+      "table_name": "toutes",
+      "observed": 0.0,
+      "threshold": "== 0",
+      "passed": true,
+      "critical": true,
+      "run_at": "2026-12-28 18:06:25.285521",
+      "batch_id": "b20261228T180429"
+    },
+    {
+      "layer": "bronze",
+      "rule": "référentiels_présents",
+      "dimension": "complétude",
+      "table_name": "ref_*",
+      "observed": 21.0,
+      "threshold": ">= 1",
+      "passed": true,
+      "critical": true,
+      "run_at": "2026-12-28 18:06:25.285521",
+      "batch_id": "b20261228T180429"
+    },
+    {
+      "layer": "gold",
+      "rule": "fraîcheur_heures",
+      "dimension": "fraîcheur",
+      "table_name": "traffic_minute",
+      "observed": 3.1944444444444446,
+      "threshold": "<= 26",
+      "passed": true,
+      "critical": false,
+      "run_at": "2026-12-28 18:10:36.303449",
+      "batch_id": "b20261228T180429"
+    },
+    {
+      "layer": "gold",
+      "rule": "heures_égales_minutes",
+      "dimension": "cohérence",
+      "table_name": "traffic_hourly",
+      "observed": 0.0,
+      "threshold": "== 0",
+      "passed": true,
+      "critical": true,
+      "run_at": "2026-12-28 18:10:36.303449",
+      "batch_id": "b20261228T180429"
+    },
+    {
+      "layer": "gold",
+      "rule": "minutes_égales_silver",
+      "dimension": "cohérence",
+      "table_name": "traffic_minute",
+      "observed": 0.0,
+      "threshold": "== 0",
+      "passed": true,
+      "critical": true,
+      "run_at": "2026-12-28 18:10:36.303449",
+      "batch_id": "b20261228T180429"
+    },
+    {
+      "layer": "gold",
+      "rule": "référence_complète",
+      "dimension": "complétude",
+      "table_name": "activity_baseline",
+      "observed": 4704.0,
+      "threshold": "== 4704",
+      "passed": true,
+      "critical": true,
+      "run_at": "2026-12-28 18:10:36.303449",
+      "batch_id": "b20261228T180429"
+    },
+    {
+      "layer": "gold",
+      "rule": "scores_bornés",
+      "dimension": "validité",
+      "table_name": "source_risk_daily",
+      "observed": 0.0,
+      "threshold": "== 0",
+      "passed": true,
+      "critical": true,
+      "run_at": "2026-12-28 18:10:36.303449",
+      "batch_id": "b20261228T180429"
+    },
+    {
+      "layer": "silver",
+      "rule": "casse_normalisée",
+      "dimension": "validité",
+      "table_name": "security_events",
+      "observed": 0.0,
+      "threshold": "== 0",
+      "passed": true,
+      "critical": true,
+      "run_at": "2026-12-28 18:08:38.721763",
+      "batch_id": "b20261228T180429"
+    },
+    {
+      "layer": "silver",
+      "rule": "champs_obligatoires",
+      "dimension": "complétude",
+      "table_name": "security_events",
+      "observed": 0.0,
+      "threshold": "== 0",
+      "passed": true,
+      "critical": true,
+      "run_at": "2026-12-28 18:08:38.721763",
+      "batch_id": "b20261228T180429"
+    },
+    {
+      "layer": "silver",
+      "rule": "codes_http_valides",
+      "dimension": "validité",
+      "table_name": "security_events",
+      "observed": 0.0,
+      "threshold": "== 0",
+      "passed": true,
+      "critical": true,
+      "run_at": "2026-12-28 18:08:38.721763",
+      "batch_id": "b20261228T180429"
+    },
+    {
+      "layer": "silver",
+      "rule": "compte_connu",
+      "dimension": "intégrité",
+      "table_name": "security_events",
+      "observed": 0.0,
+      "threshold": "<= 0.001",
+      "passed": true,
+      "critical": false,
+      "run_at": "2026-12-28 18:08:38.721763",
+      "batch_id": "b20261228T180429"
+    },
+    {
+      "layer": "silver",
+      "rule": "conservation_des_lignes",
+      "dimension": "cohérence",
+      "table_name": "security_events",
+      "observed": 53868.0,
+      "threshold": ">= 0",
+      "passed": true,
+      "critical": true,
+      "run_at": "2026-12-28 18:08:38.721763",
+      "batch_id": "b20261228T180429"
+    },
+    {
+      "layer": "silver",
+      "rule": "event_id_unique",
+      "dimension": "unicité",
+      "table_name": "security_events",
+      "observed": 0.0,
+      "threshold": "== 0",
+      "passed": true,
+      "critical": true,
+      "run_at": "2026-12-28 18:08:38.721763",
+      "batch_id": "b20261228T180429"
+    },
+    {
+      "layer": "silver",
+      "rule": "serveur_connu",
+      "dimension": "intégrité",
+      "table_name": "security_events",
+      "observed": 0.0,
+      "threshold": "<= 0.001",
+      "passed": true,
+      "critical": false,
+      "run_at": "2026-12-28 18:08:38.721763",
+      "batch_id": "b20261228T180429"
+    },
+    {
+      "layer": "silver",
+      "rule": "taux_quarantaine",
+      "dimension": "validité",
+      "table_name": "quarantine",
+      "observed": 0.010029951392751908,
+      "threshold": "<= 0.03",
+      "passed": true,
+      "critical": true,
+      "run_at": "2026-12-28 18:08:38.721763",
+      "batch_id": "b20261228T180429"
+    },
+    {
+      "layer": "silver",
+      "rule": "volumes_positifs",
+      "dimension": "validité",
+      "table_name": "security_events",
+      "observed": 0.0,
+      "threshold": "== 0",
+      "passed": true,
+      "critical": true,
+      "run_at": "2026-12-28 18:08:38.721763",
+      "batch_id": "b20261228T180429"
+    }
+  ]
+}
