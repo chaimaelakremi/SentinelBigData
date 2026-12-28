@@ -1,6 +1,8 @@
 # Guide de démonstration
 
-Durée : 9 minutes. Une personne parle, une autre manipule. Écran partagé en deux : le navigateur à gauche, un terminal à droite.
+Durée : 9 minutes, pour une personne qui parle et manipule à la fois. Écran partagé en deux : le navigateur à gauche, un terminal à droite.
+
+Les deux commandes de la démonstration mettent de dix à vingt-cinq secondes à répondre. Lancer d'abord, parler ensuite : la phrase à dire couvre l'attente.
 
 ## Avant d'entrer dans la salle
 
@@ -24,6 +26,7 @@ Vérifier avant de commencer :
 - `make status` : tous les services sont `healthy` ou `Up`, et `covered_until` affiche une date
 - <http://localhost:18000> affiche une courbe coupée par une ligne verticale marquée Frontière, et la pastille du flux est verte
 - fermer les autres applications : la plateforme complète occupe 14,5 Go de mémoire, et davantage pendant un batch
+- garder prêtes à coller, sans les lancer, les deux commandes : `make attack SCENARIO=credential_stuffing DUREE=60` et `make voyage`
 - ouvrir `Demo.mp4` dans un onglet, au cas où
 
 ## Déroulé
@@ -34,7 +37,7 @@ Vérifier avant de commencer :
 
 **Attendu.** La courbe suit la bande claire. Une ligne verticale sépare la partie batch de la partie speed.
 
-**Dire.** Voici MedinaPay en ce moment. La bande, c'est la normale : ce que ce service fait d'habitude un jour comme celui-ci, à cette heure. Elle vient de soixante jours d'historique calculés par le batch. La courbe, c'est le présent, calculé par le streaming. La ligne verticale est la frontière : à gauche nous croyons le batch, à droite le speed.
+**Dire.** Voici MedinaPay en ce moment. La bande, c'est la normale : ce que ce service fait d'habitude un jour comme celui-ci, à cette heure. Elle vient de soixante jours d'historique calculés par le batch. La courbe, c'est le présent, calculé par le streaming. La ligne verticale est la frontière : à gauche on croit le batch, à droite le speed.
 
 **Secours.** Si la page est vide : `docker compose restart api`, puis attendre dix secondes. Si le flux est annoncé interrompu : `docker compose restart stream-speed`, puis une minute.
 
@@ -48,7 +51,7 @@ make attack SCENARIO=credential_stuffing DUREE=60
 
 **Attendu.** Au bout d'une dizaine de secondes, une alerte critique apparaît dans la vue Direct. La courbe sort de la bande à la minute suivante.
 
-**Dire.** Des identifiants volés ailleurs sont essayés ici, depuis des dizaines d'adresses. Prise une à une, aucune adresse n'est suspecte. C'est l'ensemble, comparé à la normale du service d'authentification, qui déclenche. Ce ne sont que des lignes de journal : rien n'est attaqué.
+**Dire, en attendant l'alerte.** Des identifiants volés ailleurs sont essayés ici, depuis des dizaines d'adresses. Prise une à une, aucune adresse n'est suspecte. C'est l'ensemble, comparé à la normale du service d'authentification, qui déclenche. Ce ne sont que des lignes de journal : rien n'est attaqué.
 
 **Secours.** Pas d'alerte après 20 secondes : lancer `make attack SCENARIO=scan_ports DUREE=30`, dont la règle ne dépend que d'un seuil fixe.
 

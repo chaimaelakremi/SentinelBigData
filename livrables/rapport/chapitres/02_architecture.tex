@@ -35,7 +35,7 @@ La flèche en pointillés mérite qu'on s'y arrête. Dans beaucoup d'architectur
 
 L'architecture Lambda, décrite par Nathan Marz~\cite{marz}, entretient deux chemins : l'un lent, complet et exact, l'autre rapide et approché, réunis au moment de la lecture. L'architecture Kappa, proposée par Jay Kreps en réponse~\cite{kreps}, n'en garde qu'un : tout est un flux, et l'on recalcule le passé en relisant le journal depuis le début.
 
-L'argument de Kappa est sérieux. Deux chemins, ce sont deux programmes à écrire, à tester et à garder d'accord. Nous aurions pu l'adopter en faisant passer l'historique par Kafka. Trois raisons nous en ont écartés.
+L'argument de Kappa est sérieux. Deux chemins, ce sont deux programmes à écrire, à tester et à garder d'accord. Nous aurions pu l'adopter en faisant passer l'historique par Kafka. Trois raisons s'y opposaient.
 
 La première tient à la nature du calcul de référence. Une médiane par service, jour et heure sur soixante jours est un calcul d'ensemble. Le tenir à jour dans l'état d'un job de streaming demanderait de garder en mémoire la distribution de chaque case, pour un résultat qui n'a pas besoin de changer plus d'une fois par jour. La deuxième est l'attaque lente : une tentative toutes les deux ou trois minutes pendant des heures reste sous tout seuil raisonnable à la minute, et se repère en regardant six heures d'un coup. La troisième est la correction des retards. Un événement qui arrive après la fermeture de sa fenêtre est perdu pour le streaming ; le batch le reprend, sans rejeu.
 

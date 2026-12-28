@@ -17,4 +17,4 @@ Une étape par ligne : ce qui est fait, où est la preuve.
 | 11. Vérification depuis zéro, puis tous les tests | fait | `evidence/depuis_zero.txt`, `evidence/tests/` |
 | 12. Arrêt complet puis reprise, totaux identiques | fait | `evidence/arret_reprise.txt` |
 
-Reste à faire par l'équipe : compléter `livrables/equipe.yml`, puis `make docs`.
+Reste à faire : rien. Prochaines commandes, avant la soutenance : `make demo`, puis `make batch`.

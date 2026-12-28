@@ -8,7 +8,7 @@ Ce guide sert à maîtriser le projet, pas à le réciter. Lire la partie 1 en e
 
 MedinaPay est un site de paiement imaginaire. Chaque visite, chaque connexion et chaque échange réseau écrit une ligne dans un journal. Quand quelqu'un attaque, il écrit aussi des lignes, mêlées aux autres.
 
-Pour repérer une attaque, il faut savoir ce qui est habituel. Un magasin plein le samedi est normal ; plein à trois heures du matin, non. Notre plateforme a donc une **mémoire**, qui étudie soixante jours pour apprendre l'habitude, et des **réflexes**, qui regardent chaque seconde et comparent à cette habitude.
+Pour repérer une attaque, il faut savoir ce qui est habituel. Un magasin plein le samedi est normal ; plein à trois heures du matin, non. La plateforme a donc une **mémoire**, qui étudie soixante jours pour apprendre l'habitude, et des **réflexes**, qui regardent chaque seconde et comparent à cette habitude.
 
 La mémoire s'appelle la couche batch. Les réflexes, la couche speed. L'écran réunit les deux.
 
@@ -75,7 +75,7 @@ Trois raisons. La normale est une médiane sur soixante jours, un calcul d'ensem
 Hive lance un calcul distribué pour chaque requête, excellent sur des millions de lignes, trop lent pour en lire soixante chaque seconde. Cassandra retrouve directement une partition connue. Le prix : une table par question, et des données dupliquées. *`serving/cassandra/schema.cql`*
 
 **3. Pourquoi pas PostgreSQL, qui est déjà là ?**
-À notre volume, il suffirait. Cassandra est demandée par le cahier des charges, et sa justification est à plus grande échelle : elle répartit les écritures sur plusieurs nœuds sans maître. Il faut le dire franchement.
+À ce volume, il suffirait. Cassandra est demandée par le cahier des charges, et sa justification est à plus grande échelle : elle répartit les écritures sur plusieurs nœuds sans maître. Il faut le dire franchement.
 
 **4. Que se passe-t-il si le batch échoue ?**
 Rien de visible tout de suite. `covered_until` n'avance pas, l'ancienne vue reste servie, le speed continue. Une alerte Prometheus se déclenche si la frontière a plus de 27 heures. Limite : les vues speed expirent après sept jours ; au-delà, un trou apparaîtrait. *`spark/batch/publish.py`, `monitoring/rules.yml`*
@@ -139,10 +139,10 @@ La limite après laquelle Spark n'attend plus les retardataires d'une fenêtre, 
 Le speed l'ignore. Bronze le reçoit. Le batch suivant recalcule son jour et l'API rend la valeur corrigée. *`evidence/resilience/retard_*.json`*
 
 **23. Pourquoi pas Flink ?**
-Il réagirait plus vite. Mais nos règles sont écrites une fois pour le batch et le flux, en Spark, et quelques secondes suffisent à une personne qui lit l'alerte.
+Il réagirait plus vite. Mais les règles sont écrites une fois pour le batch et le flux, en Spark, et quelques secondes suffisent à une personne qui lit l'alerte.
 
 **24. L'adresse source comme clé ne crée-t-elle pas une partition chaude ?**
-Si, et nous l'avons mesurée : pendant une force brute, presque tout va dans une seule partition. À ce débit, aucun retard. À plus grande échelle, on ajouterait un suffixe à la clé des adresses très actives, au prix de l'ordre par adresse. *`evidence/performances/partition_chaude.json`*
+Si, et je l'ai mesurée : pendant une force brute, presque tout va dans une seule partition. À ce débit, aucun retard. À plus grande échelle, on ajouterait un suffixe à la clé des adresses très actives, au prix de l'ordre par adresse. *`evidence/performances/partition_chaude.json`*
 
 **25. Que se passe-t-il si un courtier Kafka tombe ? Et deux ?**
 Un : les deux autres suffisent, puisque l'écriture exige deux répliques. Deux : les écritures sont refusées, les contrôleurs perdent leur majorité, le producteur attend. Rien n'est accepté sans garantie, mais le flux s'arrête. *`evidence/resilience/arret_broker.json`*
@@ -170,10 +170,10 @@ Même langage que le reste, mêmes outils de test, WebSocket natif, moins de 100
 ### Détection
 
 **32. Vous avez écrit les attaques et les règles. Que vaut votre score ?**
-Il prouve que la chaîne fonctionne, pas qu'elle arrêterait un vrai attaquant. Nous avons limité le biais : seuils fixés avant l'évaluation, intensités qui descendent sous les seuils, adresses d'attaquants mêlées aux clients, comportements légitimes trompeurs. Le biais reste. Il faudrait des données produites par d'autres.
+Il prouve que la chaîne fonctionne, pas qu'elle arrêterait un vrai attaquant. J'ai limité le biais : seuils fixés avant l'évaluation, intensités qui descendent sous les seuils, adresses d'attaquants mêlées aux clients, comportements légitimes trompeurs. Le biais reste. Il faudrait des données produites par d'autres.
 
 **33. Pourquoi la précision du scan de ports est-elle si basse ?**
-Un inventaire réseau interne, chaque lundi, est réellement un scan. Une liste d'exceptions le ferait disparaître. Nous l'avons laissé, car nous l'aurions écrite en connaissant la réponse. *`evidence/detection/evaluation.json`*
+Un inventaire réseau interne, chaque lundi, est réellement un scan. Une liste d'exceptions le ferait disparaître. Je n'en ai pas ajouté, car je l'aurais écrite en connaissant la réponse. *`evidence/detection/evaluation.json`*
 
 **34. Pourquoi ne pas parler d'exactitude pour le modèle ?**
 Les attaques sont moins d'une unité sur quatre cents. Répondre toujours non donnerait plus de 99 % d'exactitude. La précision et le rappel ne se laissent pas tromper.
@@ -193,7 +193,7 @@ Une attaque lente répartie sur beaucoup d'adresses : chaque adresse resterait s
 Il y en a plusieurs : NameNode, DataNode, Cassandra, maître Spark, PostgreSQL. Seul Kafka est redondant. En production, trois répliques au minimum. *`docs/DECISIONS.md`, D-02*
 
 **39. Quel a été le problème le plus difficile ?**
-Deux bons exemples. Le client Hive 2.3 de Spark ne parle plus au Metastore 4 : nous n'avons remplacé que deux bibliothèques. Et les deux écritures Cassandra parallèles qui effaçaient l'heure de détection, trouvées par une mesure sous charge alors que tous les tests passaient. *D-03, `spark/streaming/speed.py`*
+Deux bons exemples. Le client Hive 2.3 de Spark ne parle plus au Metastore 4 : je n'ai remplacé que deux bibliothèques. Et les deux écritures Cassandra parallèles qui effaçaient l'heure de détection, trouvées par une mesure sous charge alors que tous les tests passaient. *D-03, `spark/streaming/speed.py`*
 
 **40. Pourquoi Airflow n'utilise-t-il pas Docker ?**
 Lui donner la socket Docker reviendrait à lui donner la machine. Son image contient Spark et exécute les mêmes scripts que `make batch`. *`infra/airflow/Dockerfile`, D-19*
