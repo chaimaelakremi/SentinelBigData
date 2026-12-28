@@ -2,7 +2,7 @@
 
 \section{Vue d'ensemble}
 
-La figure~\ref{fig:archi} suit les données de gauche à droite. Le chemin du haut, en bleu, traite l'historique par lots : les fichiers bruts et les référentiels arrivent dans le système de fichiers distribué de Hadoop (\emph{Hadoop Distributed File System}, HDFS), traversent les couches Bronze, Silver et Gold, puis sont publiés dans Cassandra. Le chemin du bas, en orange, traite le flux : les événements passent par Kafka, et Spark les envoie à la fois dans Bronze et, sous forme d'agrégats et d'alertes, dans Cassandra. Ce code de couleurs est celui du tableau de bord et de toutes les figures du rapport.
+La figure~\ref{fig:archi} suit les données de gauche à droite. Le chemin du haut, en bleu, traite l'historique par lots : les fichiers bruts et les référentiels arrivent dans le système de fichiers distribué de Hadoop (\emph{Hadoop Distributed File System}, HDFS), traversent les couches Bronze, Silver et Gold, puis sont publiés dans Cassandra. Le chemin du bas, en orange, traite le flux : les événements passent par Kafka, et Spark les envoie à la fois dans Bronze et, sous forme d'agrégats et d'alertes, dans Cassandra. Le tableau de bord et les figures du rapport suivent ce code de couleurs.
 
 \begin{figure}[ht]\centering
 \begin{tikzpicture}[x=1cm,y=1cm]
@@ -37,7 +37,7 @@ L'architecture Lambda, décrite par Nathan Marz~\cite{marz}, entretient deux che
 
 L'argument de Kappa est sérieux. Deux chemins, ce sont deux programmes à écrire, à tester et à garder d'accord. Nous aurions pu l'adopter en faisant passer l'historique par Kafka. Trois raisons nous en ont écartés.
 
-La première tient à la nature du calcul de référence. Une médiane par service, jour et heure sur soixante jours est un calcul d'ensemble. Le tenir à jour dans l'état d'un job de streaming demanderait de garder en mémoire la distribution de chaque case, pour un résultat qui n'a pas besoin de changer plus d'une fois par jour. La deuxième est l'attaque lente : une tentative toutes les deux ou trois minutes pendant des heures reste sous tout seuil raisonnable à la minute, et se repère en regardant six heures d'un coup. La troisième est la correction des retards. Un événement qui arrive après la fermeture de sa fenêtre est perdu pour le streaming ; le batch le reprend, sans qu'il faille rejouer quoi que ce soit.
+La première tient à la nature du calcul de référence. Une médiane par service, jour et heure sur soixante jours est un calcul d'ensemble. Le tenir à jour dans l'état d'un job de streaming demanderait de garder en mémoire la distribution de chaque case, pour un résultat qui n'a pas besoin de changer plus d'une fois par jour. La deuxième est l'attaque lente : une tentative toutes les deux ou trois minutes pendant des heures reste sous tout seuil raisonnable à la minute, et se repère en regardant six heures d'un coup. La troisième est la correction des retards. Un événement qui arrive après la fermeture de sa fenêtre est perdu pour le streaming ; le batch le reprend, sans rejeu.
 
 Restait le reproche de la double implémentation, que nous avons traité dans le code. La lecture des messages, les agrégats par minute et les règles de détection sont écrits une seule fois, dans \fic{spark/common/}, et importés par les deux chemins. Spark s'y prête, puisque la même expression s'applique à une table et à un flux. Un test d'intégration vérifie qu'un même événement, reçu par fichier ou par Kafka, produit exactement la même ligne dans Silver.
 
@@ -45,12 +45,12 @@ Le coût qui demeure est réel : deux jobs permanents en plus du batch, et une r
 
 \section{Choix des briques}
 
-Les technologies étaient largement imposées ; la manière de les employer ne l'était pas. Pour chaque choix resté ouvert, le tableau~\ref{tab:choix} résume l'alternative que nous avons réellement envisagée et ce que la décision nous coûte. Le détail figure dans \fic{docs/DECISIONS.md}, qui consigne \vNbDecisions décisions.
+Les technologies étaient largement imposées ; la manière de les employer ne l'était pas. Pour chaque choix resté ouvert, le tableau~\ref{tab:choix} résume les alternatives envisagées et le coût de la décision. Les \vNbDecisions décisions du projet sont détaillées dans \fic{docs/DECISIONS.md}.
 
 \begin{table}[ht]\small\centering
-\begin{tabularx}{\textwidth}{@{}P{26mm}P{33mm}P{30mm}Y@{}}\toprule
+\begin{tabularx}{\textwidth}{@{}P{35mm}P{34mm}P{27mm}Y@{}}\toprule
 Besoin & Alternatives & Choix & Ce qu'il coûte\\\midrule
-Tables corrigibles sur HDFS & Parquet simple, Delta Lake, Hudi & Iceberg & Des métadonnées à entretenir : sans expiration ni compaction, elles grossissent\\
+Tables corrigibles sur HDFS & Parquet simple, Delta Lake, Hudi & Iceberg & Des métadonnées à entretenir\\
 Catalogue commun à Hive et Spark & Catalogue JDBC ou REST & Hive Metastore 4 & Un client à remplacer dans Spark (section~\ref{sec:metastore})\\
 Transport du flux & Lecture directe des fichiers, RabbitMQ & Kafka en mode KRaft, 3 courtiers & Environ \vMemKafka~Go de mémoire\\
 Lecture par le tableau de bord & Hive, PostgreSQL & Cassandra & Une table par question, données dupliquées\\
@@ -61,8 +61,8 @@ Ordonnancement & cron, Oozie & Airflow & Environ \vMemAirflow~Go de mémoire, do
 \caption{Choix techniques restés ouverts.}\label{tab:choix}
 \end{table}
 
-\paragraph{Pourquoi Iceberg.} Des fichiers Parquet dans HDFS suffiraient à lire vite. Ils ne sont pourtant pas un Lakehouse au sens de~\cite{lakehouse}. Ils ne permettent ni de fusionner un lot sans risquer un état à moitié écrit, ni de revenir en arrière après une erreur, ni de laisser un flux et un batch écrire dans la même table. Iceberg ajoute au-dessus des mêmes fichiers une liste de versions : chaque écriture publie d'un coup un nouvel instantané, et les lecteurs voient soit l'ancien, soit le nouveau. Delta Lake offre des garanties comparables, mais son intégration avec Hive est moins directe, or le cahier des charges demande que les deux moteurs lisent les mêmes tables.
+\paragraph{Pourquoi Iceberg.} Des fichiers Parquet dans HDFS suffiraient à lire vite. Ils ne sont pourtant pas un Lakehouse au sens de~\cite{lakehouse}. Ils ne permettent ni de fusionner un lot sans risquer un état à moitié écrit, ni de revenir en arrière après une erreur, ni de laisser un flux et un batch écrire dans la même table. Iceberg ajoute au-dessus des mêmes fichiers une liste de versions : chaque écriture publie d'un coup un nouvel instantané, et les lecteurs voient soit l'ancien, soit le nouveau. Delta Lake offre des garanties comparables, mais son intégration avec Hive est moins directe, or les deux moteurs doivent lire les mêmes tables.
 
 \paragraph{Pourquoi Cassandra et pas Hive pour le tableau de bord.} Hive traduit chaque requête en un calcul distribué. C'est excellent pour parcourir des millions de lignes et inadapté pour en lire soixante, toutes les secondes, en quelques millisecondes. Cassandra fait l'inverse : elle retrouve très vite une partition connue d'avance et ne sait presque rien faire d'autre. Le tableau de bord pose toujours les mêmes questions ; c'est le cas d'usage pour lequel ce compromis est bon.
 
-\paragraph{Pourquoi FastAPI.} Le TP4 propose Spring Boot. Notre interface de programmation (\emph{Application Programming Interface}, API) fait peu de chose : lire Cassandra, appliquer la règle de fusion, pousser le résultat au navigateur. En Python, elle reste dans le langage du reste du projet, se teste avec les mêmes outils, gère nativement les WebSocket et occupe \vMemApi~Mo de mémoire, là où une machine virtuelle Java en demanderait plusieurs fois plus. Sur un portable où chaque gigaoctet est compté, l'argument a pesé.
+\paragraph{Pourquoi FastAPI.} Le TP4 propose Spring Boot. Notre interface de programmation (\emph{Application Programming Interface}, API) fait peu de chose : lire Cassandra, appliquer la règle de fusion, pousser le résultat au navigateur. En Python, elle reste dans le langage du reste du projet, se teste avec les mêmes outils, gère nativement les WebSocket et occupe \vMemApi~Mo de mémoire, là où une machine virtuelle Java en demanderait plusieurs fois plus.

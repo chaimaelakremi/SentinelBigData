@@ -133,7 +133,7 @@ def latence():
 def debit():
     d = [x for x in js("performances/debit.json") if "echec" not in x]
     fig, ax = plt.subplots(1, 2, figsize=(7.2, 1.6), sharey=True, gridspec_kw={"wspace": .1})
-    lab = [fr(x["debit_reel"], 0) + " évt/s" for x in d]
+    lab = [fr(x["debit_vise"], 0) + " évt/s" for x in d]
     bars(ax[0], lab, [x["micro_lot_ms_median"]["detection"] / 1000 for x in d], ORANGE, 1)
     ax[0].set_xlabel("Durée médiane d'un micro-lot (s)")
     bars(ax[1], lab, [(x["attente_p95_ms"]["dernier_quart"] or 0) / 1000 for x in d], ORANGE, 1)

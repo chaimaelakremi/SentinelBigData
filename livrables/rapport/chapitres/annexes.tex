@@ -1,6 +1,6 @@
 \chapter{Correspondance entre exigences et preuves}\label{an:exigences}
 \begin{small}\setlength{\LTleft}{0pt}
-\begin{longtable}{@{}P{54mm}P{24mm}P{72mm}@{}}\toprule
+\begin{longtable}{@{}P{51mm}P{24mm}P{75mm}@{}}\toprule
 Exigence & Rapport & Preuve\\\midrule\endhead\bottomrule\endfoot
 Application fictive et problématique & chapitre 1 & \fic{generator/model.py}\\
 Cluster Docker Compose reproductible & chapitre \ref{ch:deploiement} & \fic{docker-compose.yml}, \fic{evidence/depuis\_zero.txt}\\
@@ -46,7 +46,7 @@ make attack SCENARIO=force_brute
 make test ; make bench ; make airflow ; make monitoring ; make docs ; make clean
 \end{lstlisting}
 
-\chapter{Extraits de code}
+\chapter{Extraits de code}\lstset{basicstyle=\ttfamily\scriptsize}
 \section{Règle de fusion}
 \lstinputlisting[language=Python,firstline=\PlanDebut,lastline=\PlanFin]{../../serving/api/fusion.py}
 \section{Écriture des alertes}
@@ -58,7 +58,7 @@ make test ; make bench ; make airflow ; make monitoring ; make docs ; make clean
 
 \chapter{Origine de chaque chiffre}\label{an:chiffres}
 Ce tableau est produit par \fic{livrables/outils/chiffres.py} à partir des fichiers cités, relatifs à \fic{evidence/}. Les mêmes valeurs alimentent le texte du rapport.
-\begin{footnotesize}\setlength{\LTleft}{0pt}
+\begin{footnotesize}\setlength{\LTleft}{0pt}\renewcommand{\fic}[1]{\texttt{\scriptsize #1}}
 \begin{longtable}{@{}P{68mm}>{\raggedleft\arraybackslash}p{24mm}P{60mm}@{}}\toprule
 Grandeur & Valeur & Fichier\\\midrule\endhead\bottomrule\endfoot
 \input{gen/index_chiffres}

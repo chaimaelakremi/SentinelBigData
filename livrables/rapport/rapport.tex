@@ -18,6 +18,9 @@
 \titlespacing*{\chapter}{0pt}{-12pt}{18pt}
 \titleformat{\section}{\sffamily\bfseries\large\color{encre}}{\thesection}{.6em}{}
 \titleformat{\subsection}{\sffamily\bfseries\normalsize\color{encre}}{\thesubsection}{.6em}{}
+\titlespacing*{\paragraph}{0pt}{1.4ex plus .6ex}{1em}
+% Laisse deux grandes figures partager une page, au lieu de les isoler.
+\renewcommand{\topfraction}{.92}\renewcommand{\bottomfraction}{.85}\renewcommand{\textfraction}{.06}\renewcommand{\floatpagefraction}{.8}
 \pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{gris}Sentinel Lake}\fancyhead[R]{\small\sffamily\color{gris}\nouppercase{\leftmark}}\fancyfoot[C]{\small\sffamily\thepage}
 \renewcommand{\headrulewidth}{.3pt}
 \renewcommand{\chaptermark}[1]{\markboth{#1}{}}
@@ -63,6 +66,6 @@
 \input{chapitres/10_exploitation}
 \input{chapitres/11_limites}
 \input{chapitres/12_biblio}
-\appendix
+\appendix\addtocontents{toc}{\protect\setcounter{tocdepth}{0}}
 \input{chapitres/annexes}
 \end{document}

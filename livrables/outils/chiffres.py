@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import statistics as st
 import sys
 from pathlib import Path
@@ -14,6 +15,14 @@ ROOT = Path(__file__).resolve().parents[2]
 EV, GEN = ROOT / "evidence", ROOT / "livrables/rapport/gen"
 VALUES: dict[str, tuple[str, str, str]] = {}      # nom -> (valeur, libellé, fichier)
 MISSING: list[str] = []
+# Les libellés de l'annexe sont construits avec les clés des fichiers de preuve ; ceci les rend lisibles.
+CLAIR = {"mapreduce_avec_combiner": "MapReduce avec combiner", "mapreduce_sans_combiner": "MapReduce sans combiner", "spark": "Spark",
+         "texte_brut": "texte brut", "parquet": "Parquet", "iceberg": "Iceberg", "une_journee": "une journée",
+         "periode_complete": "toute la période", "apres": "après", "modele": "modèle", "regles": "règles", "precision": "précision",
+         "regles_ou_modele": "règles ou modèle", "arret_streaming": "arrêt du streaming", "arret_broker": "arrêt d'un courtier",
+         "redemarrage_cassandra": "redémarrage de Cassandra", "arret_worker": "arrêt d'un worker", "rejeu_lot": "rejeu du lot",
+         "malformee": "lignes malformées", "horodatage_invalide": "horodatages invalides", "champ_manquant": "champs manquants",
+         "casse": "casse incohérente", "doublon": "doublons", "retard": "retards"}
 
 
 def fr(x, d: int = 0) -> str:
@@ -32,7 +41,24 @@ def put(name: str, label: str, file: str, fn, d: int = 0) -> None:
     except (OSError, KeyError, IndexError, TypeError, ValueError) as e:
         MISSING.append(f"{name} ({file}) : {type(e).__name__} {e}")
         v = "??"
-    VALUES[name] = (v, label, file)
+    label = re.sub(r"[a-z_]+", lambda m: CLAIR.get(m.group(), m.group()), label).replace(", f1", ", F1")
+    VALUES[name] = (v, label[0].upper() + label[1:], file)
+
+
+def write_techniques() -> None:
+    """Tableau des résultats par technique : évaluation sur l'historique et délai mesuré en direct."""
+    names = {"force_brute": "Force brute", "credential_stuffing": "Credential stuffing", "scan_ports": "Scan de ports",
+             "balayage_web": "Balayage web", "exfiltration": "Exfiltration", "attaque_lente": "Attaque lente"}
+    try:
+        per = js("detection/evaluation.json")["regles_historique_complet"]["par_scenario"]
+        delay = js("performances/latence_alerte.json")["par_scenario_median_s"]
+        delay["credential_stuffing"] = js("performances/latence_stuffing.json")["median_s"]
+    except (OSError, KeyError) as e:
+        MISSING.append(f"tableau des techniques : {type(e).__name__} {e}")
+        per, delay = {}, {}
+    rows = [" & ".join([n, *(str(per[k][x]) for x in ("attaques", "detectees")), *(fr(per[k][x], 3) for x in ("rappel", "precision", "f1")),
+                        "batch seul" if k == "attaque_lente" else fr(delay[k], 1)]) + r" \\" for k, n in names.items() if per]
+    (GEN / "techniques.tex").write_text("\n".join(rows) + "\\bottomrule\n")     # dans le fichier : LaTeX refuse un filet juste après \\input
 
 
 def main() -> dict[str, tuple[str, str, str]]:
@@ -41,6 +67,7 @@ def main() -> dict[str, tuple[str, str, str]]:
     tot = lambda k: sum(t[k] for t in m["totals"].values())  # noqa: E731
     put("OctetsBruts", "Volume brut (octets)", f, lambda: m["bytes"])
     put("GoBruts", "Volume brut (Go)", f, lambda: m["bytes"] / 1e9, 2)
+    put("MoBruts", "Volume brut (Mo)", f, lambda: m["bytes"] / 1e6)
     put("LignesBrutes", "Lignes brutes", f, lambda: tot("lines"))
     put("MillionsLignes", "Lignes brutes (millions)", f, lambda: tot("lines") / 1e6, 1)
     put("FichiersBruts", "Fichiers bruts", f, lambda: m["files"])
@@ -181,6 +208,7 @@ def main() -> dict[str, tuple[str, str, str]]:
     GEN.mkdir(parents=True, exist_ok=True)
     tex = [f"\\newcommand{{\\v{n}}}{{{v.replace(' ', chr(92) + ',')}\\xspace}}" for n, (v, _, _) in VALUES.items()]
     (GEN / "chiffres.tex").write_text("\n".join(tex) + "\n")
+    write_techniques()
     esc = lambda s: s.replace("_", "\\_").replace("%", "\\%")  # noqa: E731
     rows = [f"{esc(l)} & {v.replace(' ', chr(92) + ',')} & \\fic{{{esc(fi)}}} \\\\" for v, l, fi in VALUES.values()]
     (GEN / "index_chiffres.tex").write_text("\n".join(rows) + "\n")

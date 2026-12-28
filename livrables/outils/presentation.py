@@ -122,7 +122,7 @@ t.text_frame.text = "Sentinel Lake"
 p = t.text_frame.paragraphs[0]
 p.alignment = PP_ALIGN.LEFT
 p.runs[0].font.name, p.runs[0].font.size, p.runs[0].font.bold, p.runs[0].font.color.rgb = FONT, Pt(60), True, C["white"]
-text(s, .98, 3.35, 10.5, 1.0, "Détecter une attaque en quelques secondes, avec soixante jours de mémoire", 24, "line")
+text(s, .98, 3.35, 11.5, 1.0, "Détecter une attaque en quelques secondes, avec 60 jours de mémoire", 24, "line")
 text(s, .98, 5.7, 7, 1.1, [", ".join(T["membres"]), f"{T['cours']}, {T['enseignante']}"], 16, "line")
 text(s, 8.4, 5.7, 4.1, 1.1, [T["ecole"], str(T["annee"])], 16, "line", align="r")
 s.notes_slide.notes_text_frame.text = """Durée : 30 secondes.
@@ -139,7 +139,7 @@ for x, k, h, d in ((.7, "b", "Se souvenir", "Des semaines de données pour conna
     b = box(s, x, 2.0, 5.75, 3.0, "", k)
     text(s, x + .4, 2.35, 5, .7, h, 32, "batch" if k == "b" else "speed", True)
     text(s, x + .4, 3.2, 4.95, 1.6, d, 20)
-text(s, .7, 5.55, 11.9, 1.0, "Un système rapide sans mémoire alerte à chaque promotion. Un système à mémoire sans flux prévient le lendemain.", 20, "muted")
+text(s, .7, 5.55, 11.9, 1.0, "Un seuil fixe, rapide mais sans mémoire, prend une promotion pour une attaque. Un batch seul prévient le lendemain.", 20, "muted")
 
 # 3. Architecture
 s = slide("Deux chemins, reliés à deux endroits", """Durée : 1 minute 30.
@@ -175,7 +175,7 @@ for i, (h, d) in enumerate((("La normale est un calcul d'ensemble", "Une médian
     text(s, .7, y, .8, .8, str(i + 1), 40, "batch", True)
     text(s, 1.6, y + .02, 10.8, .5, h, 24, bold=True)
     text(s, 1.6, y + .52, 10.8, .5, d, 18, "muted")
-box(s, .7, 5.75, 11.9, .95, "Le défaut connu de Lambda, deux codes à maintenir, est évité : les règles sont écrites une fois, pour les deux chemins", "g", 17)
+box(s, .7, 5.75, 11.9, .95, "Le défaut connu de Lambda, deux codes à maintenir, est évité : les règles sont écrites une fois", "g", 17)
 
 # 5. Données
 s = slide("Des données faites pour nous mettre en difficulté", f"""Durée : 1 minute.
@@ -207,7 +207,7 @@ arrow(s, b3, d, "muted", 2, 0)
 text(s, .7, 5.85, 11.9, .9, [[(f"{V['RapEcarts']} écart ", dict(bold=True, color="batch", size=24)), (f"sur {V['RapCles']} comptages refaits par un job MapReduce indépendant", {})]], 20)
 
 # 7. Normale
-s = slide("La normale : une médiane, parce que le passé contient des attaques", f"""Durée : 1 minute.
+s = slide("Une médiane, car le passé contient des attaques", f"""Durée : 1 minute.
 Comment définir la normale ? Une moyenne serait faussée par les attaques passées : quelques minutes à mille échecs la tirent vers le haut, et la prochaine attaque paraît ordinaire. Nous prenons la médiane, et l'écart absolu médian pour la dispersion.
 Nous avons appris quelque chose en route. La sauvegarde quotidienne dure vingt-cinq minutes sur soixante. Sa médiane est donc zéro, et notre première version prenait cette sauvegarde pour une exfiltration. Sur l'historique complet, elle annonce {V['ExfSansQuartile']} exfiltrations ; la version retenue, qui tient compte du troisième quartile, en annonce {V['ExfRetenue']}.
 Nous le disons parce que c'est une correction faite après avoir regardé les alertes, sans ouvrir la vérité terrain, mais après observation.""")
@@ -260,7 +260,7 @@ Si la démonstration ne démarre pas, lancer livrables/Demo.mp4.""")
 picture(s, CAP / "direct.png", .7, 1.3, 11.9, 5.6)
 
 # 11. Détection
-s = slide(f"{V['DetTrouvees']} attaques sur {V['NbAttaques']}, aucune fausse alerte pendant les promotions", f"""Durée : 1 minute 30.
+s = slide(f"{V['DetTrouvees']} attaques sur {V['NbAttaques']}, aucune promotion signalée", f"""Durée : 1 minute 30.
 Les règles trouvent {V['DetTrouvees']} attaques sur {V['NbAttaques']}, avec une précision de {V['DetPrecision']}. La seule manquée est un scan très lent, sous le seuil.
 Le point faible se voit : la précision du scan de ports est de {V['ScanPrecision']}. C'est l'inventaire réseau du lundi, un vrai scan, mais légitime. Nous aurions pu l'exclure et afficher un score presque parfait. Nous l'avons laissé, car cette exception aurait été écrite en connaissant la réponse.
 À droite, la réponse à la question du début. Un détecteur qui ne regarde que le volume alerte à tort pendant {V['PicsNaif']} minutes de campagne. Le nôtre, {V['PicsNous']}, parce qu'il regarde aussi le taux d'erreur.
@@ -326,7 +326,7 @@ s = slide("Ce qui manque pour la production", """Durée : 45 secondes, puis ques
 Trois chantiers. La sécurité : rien n'est authentifié ni chiffré, c'était hors du périmètre. La redondance : trois répliques sur des machines différentes. Le retour des analystes : c'est lui qui donnerait les exceptions légitimes et les exemples étiquetés dont un modèle a besoin.
 Et une limite de fond : notre détection est évaluée sur des attaques que nous avons écrites.
 Pour conclure : le batch se souvient, le flux décide, et une frontière dit lequel croire. Merci, nous sommes prêts pour vos questions.""")
-for i, (h, d) in enumerate((("Sécurité", "Authentifier, chiffrer, protéger les données personnelles des journaux"), ("Redondance", "Trois répliques sur des machines distinctes, deux NameNodes"),
+for i, (h, d) in enumerate((("Sécurité", "Authentifier, chiffrer, masquer les données personnelles"), ("Redondance", "Trois répliques sur des machines distinctes, deux NameNodes"),
                             ("Retour des analystes", "Exceptions légitimes et exemples étiquetés"), ("Données réelles", "Mesurer la détection sur des attaques écrites par d'autres"))):
     text(s, .7, 1.75 + i * .95, 3.6, .6, h, 22, bold=True)
     text(s, 4.5, 1.79 + i * .95, 8.1, .6, d, 20, "muted")
