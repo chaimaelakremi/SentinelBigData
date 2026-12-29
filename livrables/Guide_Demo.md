@@ -33,7 +33,7 @@ Vérifier avant de commencer :
 
 ### 0:00 à 1:30. La situation normale
 
-**Faire.** Ouvrir <http://localhost:18000>, faire défiler la page d'accueil (30 secondes), puis cliquer sur Tableau de bord.
+**Faire.** Ouvrir <http://localhost:18000>, cliquer sur l'écran de l'ordinateur pour entrer, faire défiler la page d'accueil (30 secondes), puis cliquer sur Tableau de bord.
 
 **Attendu.** La courbe suit la bande beige. Une ligne verticale sépare la partie batch de la partie speed.
 

@@ -20,8 +20,8 @@ with sync_playwright() as p:
             page.add_init_script("localStorage.theme='dark'")
         page.goto(f"{base}/#{view}")
         page.wait_for_timeout(4500)
-        if view == "accueil":   # une page qui défile : l'écran d'ouverture suffit
-            page.screenshot(path=out / "accueil.png")
+        if view in ("entree", "accueil"):   # des pages animées : l'écran d'ouverture suffit
+            page.screenshot(path=out / f"{view}.png")
             print(view, "erreurs", errs)
             page.close()
             continue

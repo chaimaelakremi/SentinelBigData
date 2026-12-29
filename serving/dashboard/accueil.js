@@ -3,6 +3,7 @@
 const Film = (() => {
   const q = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)];
   const track = q('.track'), cv = q('#film'), g = cv.getContext('2d'), mini = document.createElement('canvas').getContext('2d');
+  const mot = document.createElement('canvas').getContext('2d'), layer = document.createElement('canvas').getContext('2d');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const RED = [219, 0, 0], INK = [13, 8, 6], BONE = [246, 239, 226], END = 30, DAY = 1440;
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => (x = clamp((x - a) / (b - a)), x * x * (3 - 2 * x));
@@ -10,7 +11,11 @@ const Film = (() => {
   const two = (n) => String(n).padStart(2, '0'), date = (d) => new Date(data.debut_ms + (d * DAY + 720) * 6e4);
   mini.canvas.width = mini.canvas.height = 5;
   let W = 0, H = 0, data, count, normal, hit, d0, x0, S0, cam, T = 0, on = false, drift = 0, before = 0, dirty = true;
-  const pools = {}, boxes = Array.from({length: 9}, () => ({next: 0}));
+  const pools = {}, boxes = Array.from({length: 7}, () => ({next: 0}));
+  // Le nom de l'entreprise, découpé dans les lignes de journal : chaque ligne porte sa tranche de lettres et peut glisser seule.
+  const NAME = ['Chimou', 'Pay'], slips = new Map(), COLS = [.03, .155, .30, .43, .54, .65];
+  let born = 0, nameTop = 0, nameEnd = 0, gap = {n: 0, rows: 0, by: 0, at: 0};
+  const hash = (n) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
 
   // Courbe lisse et monotone entre des repères : la caméra ne s'arrête ni ne revient jamais en arrière.
   function curve(pts, log) {
@@ -37,11 +42,22 @@ const Film = (() => {
     };
     for (const k in pools) delete pools[k];
     all('.big').forEach((el) => {
-      if (W <= 760) { el.style.fontSize = el.closest('.hero') ? '24vw' : '19vw'; return; }
+      if (W <= 760) { el.style.fontSize = '19vw'; return; }
       const s = el.firstElementChild; el.style.fontSize = '100px';
-      el.style.fontSize = `${Math.min(100 * (W * .97) / s.offsetWidth, W * .19, H * (el.closest('.hero') ? .3 : .225))}px`;
+      el.style.fontSize = `${Math.min(100 * (W * .97) / s.offsetWidth, W * .19, H * .225)}px`;
     });
+    lettering(dpr);
     dirty = true;
+  }
+  function lettering(dpr) {   // le nom entier, dessiné une fois ; draw() le reprend ligne par ligne
+    const lines = W <= 760 ? NAME : [NAME.join('')], set = (px) => { mot.font = `${px}px "Instrument Serif"`; if ('letterSpacing' in mot) mot.letterSpacing = `${-.022 * px}px`; };
+    for (const c of [mot, layer]) { c.canvas.width = W * dpr; c.canvas.height = H * dpr; }
+    set(100); const m = mot.measureText(lines[0]), px = Math.min(100 * W * .955 / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight), H * (lines.length > 1 ? .26 : .5));
+    mot.setTransform(dpr, 0, 0, dpr, 0, 0); set(px); mot.fillStyle = ink(BONE);
+    const a = mot.measureText(lines[0]), z = mot.measureText('y'), wide = a.actualBoundingBoxLeft + a.actualBoundingBoxRight, foot = H - Math.max(14, H * .022) - z.actualBoundingBoxDescent;
+    lines.forEach((l, i) => mot.fillText(l, (W - wide) / 2 + a.actualBoundingBoxLeft, foot - (lines.length - 1 - i) * px * .8));
+    nameTop = foot - (lines.length - 1) * px * .8 - a.actualBoundingBoxAscent; nameEnd = H;
+    q('.hero h1').style.bottom = `${H - nameTop + H * .012}px`;
   }
   function pool(step) {   // maximum par paquet de minutes : une pointe reste visible quand le jour tient sur l'écran
     return pools[step] ??= Array.from({length: data.jours}, (_, d) => Array.from({length: Math.ceil(DAY / step)}, (_, i) => Math.max(...count.subarray(d * DAY + i * step, Math.min((d + 1) * DAY, d * DAY + (i + 1) * step)))));
@@ -65,11 +81,11 @@ const Film = (() => {
         g.fillStyle = ink(INK, star ? .92 - .84 * text : .92);
         for (let k = Math.max(0, Math.floor((base - H) / u) - 1); k < Math.min(c, base / u + 1); k++) g.fillRect(x, base - (k + 1 - f) * u + u * .12, w, u * .76);
         if (star && text > 0) {
-          const L = data.lignes, px = Math.min(u * .6, cw / 82); g.font = `600 ${px}px Manrope`; g.textBaseline = 'middle';
+          const L = data.lignes, px = Math.min(u * .6, cw / 82); g.font = `600 ${px}px Manrope`; g.textBaseline = 'middle'; g.textAlign = 'left';
           for (let k = Math.max(0, Math.floor((base - H) / u) - 1); k < base / u + 1; k++) {
             const l = L[(k + Math.floor(drift)) % L.length], y = base - (k + .5 - f) * u;
             g.fillStyle = ink(INK, (/fail/i.test(l[3]) ? .95 : .5) * text);
-            [.03, .155, .30, .43, .54, .65].forEach((at, j) => g.fillText(String(l[j] ?? '').slice(0, 58), x + w * at, y));
+            COLS.forEach((at, j) => g.fillText(String(l[j] ?? '').slice(0, 58), x + w * at, y));
           }
         }
       } else {
@@ -131,19 +147,60 @@ const Film = (() => {
     const veil = 1 - ss(1, 5, T);
     if (veil > 0) { const f = g.createLinearGradient(0, H * .2, 0, H * .46); f.addColorStop(0, ink(RED, veil)); f.addColorStop(1, ink(RED, 0)); g.fillStyle = f; g.fillRect(0, 0, W, H * .46); }
     const eye = 1 - ss(.1, 1.8, T); if (eye > 0) inspect(now, eye, u, base);
+    if (T < 2.5) brand(now, u, base, X(x0), cw * .9, Math.min(u * .6, cw / 82));
   }
+  function slide(n, now) {   // décalage d'une ligne : arrivée, écart passager, souris, puis départ avec le défilement
+    if (calm.matches) return 0;
+    const way = hash(n + 3) < .5 ? -1 : 1, come = 1 - clamp((now - born - 150 - 550 * hash(n)) / 1150), go = clamp((T - .1 - .55 * hash(n + 9)) / 1.55);
+    const t = now - gap.at, off = n >= gap.n && n < gap.n + gap.rows && t > 0 ? gap.by * (t < 110 ? t / 110 : t < 1500 ? 1 : (1 - clamp((t - 1500) / 380)) ** 3) : 0;
+    return way * W * (come ** 4 * (.5 + .7 * hash(n + 5)) + go * go * 1.3) + off + (slips.get(n)?.p || 0);
+  }
+  function brand(now, u, base, x, w, px) {
+    const dpr = cv.width / W, f = drift % 1, whole = Math.floor(drift), L = data.lignes, l = layer;
+    const k0 = Math.floor((base - nameEnd) / u) - 1, k1 = Math.ceil((base - nameTop) / u) + 1, at = (k) => base - (k + 1 - f) * u;
+    if (!calm.matches && T < .1 && now - gap.at > 4600 && now - born > 3200) {
+      const n = Math.round((base - nameTop - (nameEnd - nameTop) * (.3 + .4 * Math.random())) / u) + whole;
+      gap = {n, rows: W <= 760 ? 1 : 2, by: (Math.random() < .5 ? -1 : 1) * W * (.035 + .035 * Math.random()), at: now};
+    }
+    l.setTransform(dpr, 0, 0, dpr, 0, 0); l.globalCompositeOperation = 'source-over'; l.clearRect(0, 0, W, H);
+    for (let k = k0; k <= k1; k++) {
+      const y = Math.max(0, at(k) + u * .05), h = Math.min(H - y, u * .9); if (h <= 0) continue;
+      l.drawImage(mot.canvas, 0, y * dpr, W * dpr, h * dpr, slide(k + whole, now), y, W, h);
+    }
+    l.globalCompositeOperation = 'source-atop'; l.font = `600 ${px}px Manrope`; l.textBaseline = 'middle';
+    for (let k = k0; k <= k1; k++) {
+      const r = L[(((k + whole) % L.length) + L.length) % L.length], dx = slide(k + whole, now); l.fillStyle = ink(RED, .5);
+      COLS.forEach((c, j) => l.fillText(String(r[j] ?? '').slice(0, 58), x + dx + w * c, at(k) + u / 2));
+    }
+    g.globalAlpha = calm.matches ? 1 - ss(.3, 1.6, T) : 1; g.drawImage(l.canvas, 0, 0, W, H); g.globalAlpha = 1;
+    // La bande qui s'écarte est repérée, comme le ferait la plateforme.
+    const t = now - gap.at; if (!gap.rows || t < 260 || t > 1500 || T > .3) return;
+    const top = at(gap.n + gap.rows - 1 - whole), pad = clamp(W * .012, 8, 20), tag = 'écart à la normale';
+    g.strokeStyle = '#fff'; g.lineWidth = 1.4; g.strokeRect(pad, top, W - 2 * pad, gap.rows * u);
+    g.font = `600 ${W <= 760 ? 11 : 13}px Manrope`; g.textBaseline = 'middle'; g.textAlign = 'left'; const wide = g.measureText(tag).width + 16;
+    g.fillStyle = '#fff'; g.fillRect(W - pad - wide, top - 22, wide, 22); g.fillStyle = ink(RED); g.fillText(tag, W - pad - wide + 8, top - 10.5); g.textBaseline = 'alphabetic';
+  }
+  function settle() {   // retour élastique des lignes poussées par la souris
+    for (const [n, s] of slips) { s.v = (s.v - s.p * .045) * .87; s.p += s.v; if (Math.abs(s.p) < .2 && Math.abs(s.v) < .2) slips.delete(n); }
+  }
+  cv.parentElement.addEventListener('pointermove', (e) => {
+    if (!cam || calm.matches || T > 1.2 || !e.movementX) return;
+    const y = e.clientY - cv.getBoundingClientRect().top, u = cam.unit(T); if (y < nameTop - 2 * u) return;
+    const c = (cam.base(T) * H - y) / u + drift - .5;
+    for (let n = Math.floor(c) - 4; n <= c + 5; n++) { const s = slips.get(n) || {p: 0, v: 0}; s.v = clamp(s.v + e.movementX * .34 * Math.exp(-((n - c) ** 2) / 4), -60, 60); slips.set(n, s); }
+  });
   function inspect(now, a, u, base) {
     const dpr = cv.width / W;
     for (const b of boxes) {
       if (now > b.next) {
-        let k = 0; do { b.x = [.05, .17, .3, .42, .42, .42, .52, .66, .8][Math.random() * 9 | 0] + (Math.random() - .5) * .05; b.y = .36 + Math.random() * .34; } while (k++ < 12 && boxes.some((o) => o !== b && o.s && Math.hypot((o.x - b.x) * W, (o.y - b.y) * H) < 90));
+        let k = 0; do { b.x = (W <= 760 ? .12 : .36) + Math.random() * (W <= 760 ? .78 : .5); b.y = (H * .27 + Math.random() * Math.max(40, nameTop - H * .33)) / H; } while (k++ < 12 && boxes.some((o) => o !== b && o.s && Math.hypot((o.x - b.x) * W, (o.y - b.y) * H) < 90));
         b.s = Math.max(34, W * (.036 + Math.random() * .02)); b.next = calm.matches ? Infinity : now + 350 + Math.random() * 1150;
         // Le nombre est la seconde exacte de l'événement encadré, lue dans la ligne.
         const l = data.lignes[(Math.max(0, Math.floor((base - b.y * H) / u)) + Math.floor(drift)) % data.lignes.length]; b.label = l[0].slice(6).replace('.', ',');
       }
     }
     g.globalAlpha = a; g.strokeStyle = ink(BONE, .7); g.lineWidth = 1;
-    for (const [i, j] of [[0, 3], [1, 6], [2, 7], [4, 8]]) { g.beginPath(); g.moveTo(boxes[i].x * W, boxes[i].y * H); g.lineTo(boxes[j].x * W, boxes[j].y * H); g.stroke(); }
+    for (const [i, j] of [[0, 3], [1, 5], [2, 6]]) { g.beginPath(); g.moveTo(boxes[i].x * W, boxes[i].y * H); g.lineTo(boxes[j].x * W, boxes[j].y * H); g.stroke(); }
     g.textAlign = 'center'; g.textBaseline = 'middle';
     for (const b of boxes) {
       const x = b.x * W - b.s / 2, y = b.y * H - b.s / 2;
@@ -157,11 +214,12 @@ const Film = (() => {
 
   function words(scroll) {
     const out = clamp(scroll / (H * .55)), hero = q('.hero');
-    hero.firstElementChild.style.opacity = q('.cue').style.opacity = 1 - out; hero.querySelector('.big span').style.transform = `translateY(${112 * out}%)`;
+    hero.firstElementChild.style.opacity = q('.cue').style.opacity = hero.querySelector('h1').style.opacity = 1 - out;
+    q('.top .org').style.opacity = ss(.9, 2.2, T);   // le nom passe des grandes lettres à l'en-tête
     for (const c of all('.cap[data-t]')) {
       const [a, b] = c.dataset.t.split(' ').map(Number), k = (T - a) / ((b || END + 4) - a);
       const v = k <= 0 ? 0 : Math.min(1 - (1 - clamp((k - .06) / .16)) ** 3, b ? 1 - clamp((k - .83) / .12) ** 3 : 1);
-      c.firstElementChild.style.opacity = v; c.querySelector('.big span').style.transform = `translateY(${112 * (1 - v)}%)`;
+      c.style.visibility = v ? 'visible' : 'hidden'; c.firstElementChild.style.opacity = v; c.querySelector('.big span').style.transform = `translateY(${112 * (1 - v)}%)`;
     }
   }
   function frame(now) {
@@ -170,16 +228,16 @@ const Film = (() => {
     const scroll = -track.getBoundingClientRect().top, goal = END * clamp((scroll - H * .12) / (track.offsetHeight - H * 1.12)), was = T;
     if (scroll > track.offsetHeight) return;
     T = calm.matches || Math.abs(goal - T) < .002 ? goal : T + (goal - T) * .14;
-    if (!calm.matches) drift += Math.min(.1, (now - before) / 1000) * .55 * (1 - ss(0, 1.5, T));
-    before = now;
-    if (dirty || T !== was || (T < 1.8 && !calm.matches)) { draw(now); dirty = false; }
+    if (!calm.matches) drift += clamp((now - before) / 1000, 0, .1) * .55 * (1 - ss(0, 1.5, T));
+    before = now; born ||= now; settle();
+    if (dirty || T !== was || (T < 2.5 && !calm.matches)) { draw(now); dirty = false; }
     words(scroll);
     const near = clamp((track.offsetHeight - scroll) / H); q('.lake.front').style.transform = `translateY(${calm.matches ? 0 : 5 * near}vh)`; q('.lake.back').style.transform = `translateY(${calm.matches ? 0 : 5 * near - 4 * (1 - near)}vh) scaleX(-1)`;
   }
-  async function load() {
+  async function load() {   // une seule fois, dès la page d'entrée, qui montre les mêmes lignes
     data = await (await fetch('/static/film.json')).json();
     count = new Uint16Array(Uint8Array.from(atob(data.minutes), (c) => c.charCodeAt(0)).buffer);
-    d0 = Math.floor(data.minute / DAY); x0 = data.minute % DAY;
+    Entree.lines(data.lignes); d0 = Math.floor(data.minute / DAY); x0 = data.minute % DAY;
     hit = new Uint8Array(count.length); for (const [m, n, kind] of data.attaques) if (kind !== 'attaque_lente') hit.fill(1, m, m + n);
     data.attaques.sort((a, b) => a[0] - b[0]);
     const slots = Array.from({length: 168}, () => []); count.forEach((c, i) => c && slots[date(Math.floor(i / DAY)).getUTCDay() * 24 + Math.floor(i % DAY / 60)].push(c));
@@ -192,5 +250,6 @@ const Film = (() => {
     size();
   }
   addEventListener('resize', size);
-  return {run(v) { if (v === on) return; on = v; if (!v) return; if (!data) load().catch((e) => console.error('film', e)); else size(); before = performance.now(); requestAnimationFrame(frame); }};
+  const ready = load().catch((e) => console.error('film', e));
+  return {run(v) { if (v === on) return; on = v; if (!v) return; born = T = 0; ready.then(size); before = performance.now(); requestAnimationFrame(frame); }};
 })();

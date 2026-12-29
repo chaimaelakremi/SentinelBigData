@@ -24,7 +24,7 @@ iframe{{border:0;width:{W / K:.0f}px;height:{TOP / K:.0f}px;transform:scale({K})
 #bas{{position:absolute;top:{TOP}px;left:0;width:{W}px;height:{H - TOP}px;display:grid;grid-template-columns:640px 1fr;background:#0d0806;border-top:1px solid #f6efe2}}
 #dire{{padding:16px 28px;color:#f6efe2;font-size:20px;line-height:1.4}}#dire b{{display:block;font:400 42px/1.1 Titre,serif;margin-bottom:8px}}
 #term{{margin:14px 18px 14px 0;padding:8px 16px;background:#1a1310;color:#f6efe2;font:15px/1.37 'DejaVu Sans Mono',monospace;white-space:pre-wrap;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}}
-</style><iframe id=f src="http://localhost:18000/#accueil"></iframe><div id=bas><div id=dire></div><div id=term></div></div>"""
+</style><iframe id=f src="http://localhost:18000/#entree"></iframe><div id=bas><div id=dire></div><div id=term></div></div>"""
 t0, log = time.time(), []
 
 # La démonstration s'ouvre sur une situation calme : aucun incident ouvert, aucune alerte grave dans la dernière heure affichée.
@@ -98,6 +98,9 @@ with sync_playwright() as p:
 
     page.wait_for_timeout(1500)
     say("Sentinel Lake", "Démonstration réelle sur des données simulées : aucune attaque n'a lieu, ce sont des lignes de journal.", 7)
+    say("ChimouPay", "L'entreprise fictive que la plateforme surveille. On entre dans son écran, jusqu'à ses journaux.", 1.5)
+    fr.click(".enter", position={"x": 700, "y": 560})
+    page.wait_for_timeout(9000)
     for name, text, de, vers in (("La minute", "Chaque colonne est une minute. En clair, celles d'une attaque.", 0, 7.4),
                              ("L'heure", "La ligne en pointillé est la normale de ce créneau.", 7.4, 12.6),
                              ("La journée", "Le batch apprend ce rythme sur 60 jours d'historique.", 12.6, 18),

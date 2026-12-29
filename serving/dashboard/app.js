@@ -53,7 +53,7 @@ function renderLive(d) {
   last.live = d;
   const s = $('#situation'), stale = d.stream_age_s == null || d.stream_age_s > 45, state = stale ? 'stale' : d.open_incidents ? 'alert' : 'ok';
   const txt = stale ? 'Flux temps réel interrompu' : d.open_incidents ? `${d.open_incidents} incident${d.open_incidents > 1 ? 's' : ''} en cours` : 'Activité normale';
-  $('#home-state').textContent = `En ce moment : ${txt.toLowerCase()}`; document.body.dataset.state = state;   // le rouge ne sert qu'aux incidents
+  $('#home-state').textContent = `En ce moment : ${txt.toLowerCase()}`; Entree.live(txt.toLowerCase()); $('#entree-state').textContent = `En direct : ${nf1.format(d.events_per_second)} événements par seconde`; document.body.dataset.state = state;   // le rouge ne sert qu'aux incidents
   if (tab !== 'direct') return;
   s.className = 'situation ' + state; s.querySelector('.txt').textContent = txt;
   $('#eps').textContent = nf1.format(d.events_per_second); $('#lastmin').textContent = nf.format(d.events_last_minute);
@@ -120,14 +120,14 @@ async function loadPlatform() {
   $('#q-title').textContent = p.quality.length ? `Contrôles qualité, ${p.quality.length - ko} réussis sur ${p.quality.length}` : 'Contrôles qualité';
   $('#quality').innerHTML = table([['Couche'], ['Contrôle'], ['Dimension'], ['Table'], ['Observé', 'n'], ['Attendu', 'n'], ['Bloquant'], ['Résultat']], p.quality.map((q) => [q.layer, esc(q.rule.replaceAll('_', ' ')), q.dimension, esc(q.table_name), nf.format(Math.round(q.observed * 1e4) / 1e4), esc(q.threshold), q.critical ? 'Oui' : 'Non', q.passed ? '<span class="pass">Réussi</span>' : '<span class="fail">Échec</span>']), 'Aucun contrôle publié.');
 }
-const loaders = {accueil: async () => {}, direct: async () => last.live && renderLive(last.live), alertes: loadAlerts, historique: loadHistory, plateforme: loadPlatform};
+const loaders = {entree: async () => {}, accueil: async () => {}, direct: async () => last.live && renderLive(last.live), alertes: loadAlerts, historique: loadHistory, plateforme: loadPlatform};
 async function refresh() { try { await loaders[tab](); if (tab !== 'direct' && socket?.readyState === 1) fail(''); } catch (e) { fail(e.message); } Object.values(charts).forEach((c) => c.resize()); }
 function show(name) {
   if (!loaders[name] && tab) return;   // une ancre de la page, pas une vue
-  const from = tab; tab = loaders[name] ? name : 'accueil';
-  document.body.dataset.view = tab; $('#accueil').hidden = tab !== 'accueil'; $('#tableau').hidden = tab === 'accueil';
+  const from = tab; tab = loaders[name] ? name : 'entree';
+  document.body.dataset.view = tab; $('#accueil').hidden = tab !== 'accueil'; $('#tableau').hidden = ['entree', 'accueil'].includes(tab);
   if (from !== tab || tab === 'accueil') scrollTo(0, 0);
-  Film.run(tab === 'accueil');
+  Film.run(tab === 'accueil'); Entree.run(tab === 'entree');
   for (const b of document.querySelectorAll('nav button')) { const on = b.id === `t-${tab}`; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $('#' + b.getAttribute('aria-controls')).hidden = !on; }
   history.replaceState(null, '', `#${tab}`); refresh();
 }
@@ -145,6 +145,8 @@ $('#theme').onclick = () => { const dark = document.documentElement.dataset.them
 if (theme() === 'dark') { document.documentElement.dataset.theme = 'dark'; $('#theme').textContent = 'Clair'; }
 $('#direct details').ontoggle = refresh;
 window.addEventListener('resize', () => Object.values(charts).forEach((c) => c.resize()));
+// La plongée ajoute une étape à l'historique du navigateur : le bouton Précédent ramène à l'ordinateur.
+Entree.setup({enter: () => { history.pushState(null, '', '#accueil'); show('accueil'); }, home: () => { if (tab !== 'entree') { history.pushState(null, '', '#entree'); show('entree'); } }});
 window.addEventListener('hashchange', () => show(location.hash.slice(1)));
 setInterval(() => $('#clock').textContent = hms.format(Date.now()), 1000);
 setInterval(() => ['alertes', 'plateforme'].includes(tab) && refresh(), 5000); setInterval(() => tab === 'historique' && refresh(), 60000);

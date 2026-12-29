@@ -7,12 +7,24 @@
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
+<div id="entree" hidden>
+  <canvas aria-hidden="true"></canvas><div class="grain" aria-hidden="true"></div>
+  <button class="enter" aria-label="Entrer dans Sentinel Lake"></button>
+  <div class="barre"><span class="nom">ChimouPay</span><small>Service de paiement<br>fictif et simulé</small>
+    <details><summary><i aria-hidden="true"></i>Menu</summary><div class="pages"><a href="#accueil">Accueil<span>00</span></a><a href="#direct">Direct<span>01</span></a><a href="#alertes">Alertes<span>02</span></a><a href="#historique">Historique<span>03</span></a><a href="#plateforme">Plateforme<span>04</span></a></div></details>
+    <a class="vers" href="#direct"><span data-code="30">Tableau de bord</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
+  <h1><span class="un" data-code="75">Sentinel</span><span class="deux" data-code="75">Lake</span></h1>
+  <p class="coin"><span data-code="12">Une plateforme qui lit les journaux</span><span data-code="12">d'un service de paiement et signale</span><span data-code="12">ce qui sort de la normale.</span></p>
+  <a class="passer" href="#accueil"><span data-code="30">Passer l'intro</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+  <p class="direct" id="entree-state">Connexion au direct</p>
+  <div class="bulle" aria-hidden="true">Cliquer pour entrer</div>
+</div>
 <div id="accueil" hidden>
   <div class="track"><div class="screen">
     <canvas id="film" aria-hidden="true"></canvas>
     <div class="top"><a class="mark" href="#accueil" aria-label="Sentinel Lake, haut de page">S/L</a><span class="org">ChimouPay</span>
       <a class="pill" href="#direct"><span>Tableau de bord</span><i><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1.5 10.5 10 2M3.5 2H10v6.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></i></a></div>
-    <div class="cap hero"><p>Soixante jours de journaux de ChimouPay, un service de paiement. Sentinel Lake apprend ce qui est normal, puis signale ce qui ne l'est pas.</p><h1 class="big"><span><b>Sentinel</b> <b><em>Lake</em></b></span></h1></div>
+    <div class="cap hero"><p>Un service de paiement, soixante jours de journaux. La plateforme apprend ce qui est normal, puis signale ce qui ne l'est pas.</p><h1><span>Sentinel <em>Lake</em> surveille</span> <span class="sr">ChimouPay</span></h1></div>
     <div class="cue" aria-hidden="true">défiler<i></i></div>
     <div class="cap" data-t="3.2 8.4"><p>Toutes ces lignes tiennent dans une seule minute. Elle compte 248 événements, quand les minutes d'avant en avaient une centaine.</p><h2 class="big"><span>La Minute</span></h2></div>
     <div class="cap" data-t="8.4 13.8"><p>L'attaque dure, et le trafic reste au-dessus de la normale, tracée en pointillé.</p><h2 class="big"><span>L'Heure</span></h2></div>
@@ -103,5 +115,5 @@
   </section>
 </main>
 </div>
-<script src="/static/vendor/echarts.min.js"></script><script src="/static/accueil.js"></script><script src="/static/app.js"></script>
+<script src="/static/vendor/echarts.min.js"></script><script src="/static/entree.js"></script><script src="/static/accueil.js"></script><script src="/static/app.js"></script>
 </body></html>
