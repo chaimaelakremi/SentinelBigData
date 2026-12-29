@@ -9,11 +9,13 @@
 ![Apache Airflow 2.10.4](https://img.shields.io/badge/Apache%20Airflow-2.10.4-017CEE?logo=apacheairflow&logoColor=white)
 ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-![Tableau de bord en direct pendant des attaques simulées](evidence/captures/direct.png)
+![Page d'accueil : les journaux de connexion pendant une attaque simulée](evidence/captures/accueil.png)
 
 Sentinel Lake surveille MedinaPay, une entreprise de paiement fictive de 7 services et 21 serveurs. Un traitement par lots apprend l'activité normale sur 60 jours de journaux. Un traitement en continu compare ensuite chaque minute à cette normale et lève une alerte si elle s'en écarte.
 
 Toutes les données sont simulées : le projet produit des lignes de journal, jamais de trafic ni d'attaque réels.
+
+![Tableau de bord en direct pendant des attaques simulées](evidence/captures/direct.png)
 
 [Résultats](#résultats-mesurés) · [Architecture](#architecture) · [Choix techniques](#choix-techniques) · [Démarrage](#démarrage-rapide) · [Limites](#limites) · [Vidéo de démonstration](livrables/Demo.mp4)
 
@@ -104,7 +106,7 @@ make batch    # Sqoop, Bronze, Silver, Gold, Cassandra
 make stream   # démarre la détection et les événements en direct
 ```
 
-Une fois les images construites, comptez environ 10 minutes. La page d'accueil est sur <http://localhost:18000>, le tableau de bord sur <http://localhost:18000/#direct>.
+Une fois les images construites, comptez entre 10 et 15 minutes, surtout pour le batch. La page d'accueil est sur <http://localhost:18000>, le tableau de bord sur <http://localhost:18000/#direct>.
 
 Pour voir une alerte apparaître :
 
@@ -161,6 +163,7 @@ docs/           documentation technique
 - **Une seule machine.** HDFS et Cassandra ne gardent qu'une copie des données. En production, il en faudrait trois.
 - **Pas de contrôle d'accès.** Ni connexion utilisateur ni chiffrement : la plateforme n'est pas faite pour être exposée.
 - **Une fausse alerte connue.** L'inventaire interne du réseau ressemble à un scan de ports. Il reste visible pour que la précision mesurée soit honnête.
+- **La fin du mois déborde de la normale.** La normale est apprise par jour de semaine et par heure, sans tenir compte du jour du mois. À partir du 29, le trafic passe au-dessus de la bande et la règle d'écart peut signaler à tort une minute peu chargée.
 - **Batch planifié mais en pause.** L'exécution quotidienne à 2 h UTC doit être activée dans Airflow.
 
 ## Documentation

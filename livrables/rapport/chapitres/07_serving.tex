@@ -66,17 +66,17 @@ Le speed a ignoré les quarante retardataires, comme prévu. Bronze les avait re
 
 \section{Le tableau de bord}
 
-L'interface est une page unique servie par l'API, sans dépendance extérieure : la bibliothèque de graphiques ECharts est livrée avec le projet, et la démonstration fonctionne sans internet. Elle comporte quatre vues.
+L'interface est une page unique servie par l'API, sans dépendance extérieure : la bibliothèque de graphiques ECharts est livrée avec le projet, et la démonstration fonctionne sans internet. Elle s'ouvre sur une page d'accueil qui parcourt l'historique réel du projet, d'une minute d'attaque aux soixante jours complets, puis comporte quatre vues.
 
 \begin{figure}[ht]\centering\includegraphics[width=\textwidth]{../../evidence/captures/direct.png}
-\caption{Vue \nom{Direct} pendant une attaque. La bande claire est la normale apprise par le batch, la courbe est l'activité présente.}\label{fig:direct}\end{figure}
+\caption{Vue \nom{Direct} pendant une attaque. La bande beige est la normale apprise par le batch, la courbe est l'activité présente. Elle dépasse déjà la bande avant les attaques : le 29 décembre, l'effet de fin de mois est actif.}\label{fig:direct}\end{figure}
 
 La vue \nom{Direct} (figure~\ref{fig:direct}) répond à la première question en un coup d'œil : la courbe est-elle dans la bande ? La ligne verticale marque la frontière entre batch et speed, et la couleur de la courbe change en la franchissant. Les données arrivent par WebSocket ; si la connexion tombe, un bandeau le signale au lieu de laisser croire que tout est calme.
 
 Dans la vue \nom{Alertes} (figure~\ref{fig:alertes}), chaque incident est expliqué par une phrase : la valeur observée, le seuil, et la normale quand la règle s'y réfère. Une alerte sans explication oblige l'analyste à refaire l'enquête. Les fenêtres successives d'une même attaque sont regroupées ; vingt minutes de force brute font un incident, pas vingt lignes.
 
 \begin{figure}[p]\centering\includegraphics[width=.86\textwidth]{../../evidence/captures/alertes.png}
-\caption{Vue \nom{Alertes}. Chaque incident est accompagné de la phrase qui l'explique.}\label{fig:alertes}
+\caption{Vue \nom{Alertes}. Chaque incident est accompagné de la phrase qui l'explique. Les deux dernières lignes sont de fausses alertes : quelques erreurs ordinaires sur un service peu fréquenté.}\label{fig:alertes}
 \vspace{5mm}\includegraphics[width=.86\textwidth]{../../evidence/captures/historique.png}
 \caption{Vue \nom{Historique} : tendance, carte de chaleur par jour et heure, classements de risque.}\label{fig:historique}\end{figure}
 

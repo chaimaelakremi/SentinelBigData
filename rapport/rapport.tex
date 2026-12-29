@@ -204,19 +204,22 @@ comptes et serveurs à risque.
 \end{itemize}
 
 La figure~\ref{fig:direct} montre le tableau de bord pendant des attaques
-simulées~: la courbe sort de la bande grise, qui représente la normale. La
-figure~\ref{fig:alertes} montre les alertes créées à ce moment.
+simulées. La bande beige représente la normale. La courbe est déjà un peu au-dessus
+avant les attaques, car le générateur augmente l'activité à la fin du mois~; pendant les
+attaques, elle dépasse 400~événements par minute. La
+figure~\ref{fig:alertes} montre les alertes de la même heure. Les deux dernières lignes
+sont de fausses alertes, limitées à une minute chacune.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.8\textwidth]{figures/direct.png}
+\includegraphics[width=0.68\textwidth]{figures/direct.png}
 \caption{Le tableau de bord en direct pendant des attaques simulées.}
 \label{fig:direct}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{figures/alertes.png}
+\includegraphics[width=0.92\textwidth]{figures/alertes.png}
 \caption{Les alertes de la dernière heure et leur explication.}
 \label{fig:alertes}
 \end{figure}
@@ -363,7 +366,7 @@ le batch partagent le même code de détection~: une règle n'est écrite qu'une
 \chapter{Tests et Résultats}
 % ════════════════════════════════════════════════════════════
 
-Les mesures et les captures ont été faites le 28~décembre 2026 sur un PC sous Linux
+Les mesures ont été faites le 28~décembre 2026, sur un PC sous Linux
 (16~fils d'exécution, 31~Go de RAM).
 
 \section{Synthèse}
@@ -403,7 +406,7 @@ résultat~: peu d'activité la nuit, moins le week-end.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.7\textwidth]{figures/rythme.png}
+\includegraphics[width=0.6\textwidth]{figures/rythme.png}
 \caption{L'activité normale apprise par le batch, par jour et par heure.}
 \label{fig:rythme}
 \end{figure}
@@ -490,7 +493,7 @@ de la première.}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{figures/qualite.png}
+\includegraphics[width=0.8\textwidth]{figures/qualite.png}
 \caption{Les 18 contrôles de qualité, tous réussis.}
 \label{fig:qualite}
 \end{figure}

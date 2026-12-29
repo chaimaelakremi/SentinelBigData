@@ -255,7 +255,7 @@ text(s, .7, 6.2, 11.9, .5, "Testé en déplaçant la frontière à chaque minute
 # 10. Démo
 s = slide("Démonstration", """Durée : bascule vers la démonstration, 8 à 10 minutes si elle est comptée à part. Sinon rester 1 minute sur cette capture.
 Suivre livrables/Guide_Demo.md. L'ordre : la situation normale, l'attaque, l'alerte en direct, son explication, l'historique, puis le voyage dans le temps d'Iceberg.
-Sur la capture : la bande claire est la normale apprise par le batch, la courbe est le présent, la ligne verticale est la frontière.
+Sur la capture : la bande beige est la normale apprise par le batch, la courbe est le présent, la ligne verticale est la frontière. La courbe dépasse déjà la bande avant l'attaque, car le générateur augmente les paiements en fin de mois.
 Si la démonstration ne démarre pas, lancer livrables/Demo.mp4.""")
 picture(s, CAP / "direct.png", .7, 1.3, 11.9, 5.6)
 

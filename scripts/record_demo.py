@@ -27,10 +27,17 @@ iframe{{border:0;width:{W / K:.0f}px;height:{TOP / K:.0f}px;transform:scale({K})
 </style><iframe id=f src="http://localhost:18000/#accueil"></iframe><div id=bas><div id=dire></div><div id=term></div></div>"""
 t0, log = time.time(), []
 
-# La démonstration s'ouvre sur une situation calme : la vue Direct montre la dernière heure, une attaque récente y serait encore.
+# La démonstration s'ouvre sur une situation calme : aucun incident ouvert, aucune alerte grave dans la dernière heure affichée.
+# Les alertes moyennes déjà terminées sont tolérées, et commentées à l'écran.
 recent = json.load(urllib.request.urlopen("http://localhost:18000/api/alerts?hours=1"))
-if recent:
-    raise SystemExit(f"{len(recent)} incidents dans la dernière heure, le dernier à {max(x['last_event'] for x in recent)[:19]} UTC : attendre une heure")
+if any(x["open"] or x["severity"] != "moyenne" for x in recent):
+    raise SystemExit(f"{len(recent)} alertes dans la dernière heure, la dernière à {max(x['last_event'] for x in recent)[:19]} UTC : attendre une heure")
+
+
+def month_end() -> bool:
+    """Le générateur simule plus de paiements en fin de mois : la courbe passe alors au-dessus de la bande sans attaque."""
+    c = [x for x in json.load(urllib.request.urlopen("http://localhost:18000/api/live"))["curve"][:-1] if x["events"] is not None and x["high"]]
+    return sum(x["events"] > x["high"] for x in c) > len(c) / 2
 
 
 def note(s: str) -> None:
@@ -91,20 +98,26 @@ with sync_playwright() as p:
 
     page.wait_for_timeout(1500)
     say("Sentinel Lake", "Démonstration réelle sur des données simulées : aucune attaque n'a lieu, ce sont des lignes de journal.", 7)
-    for name, text, a, b in (("La minute", "Chaque colonne est une minute. En clair, celles d'une attaque.", 0, 7.4),
+    for name, text, de, vers in (("La minute", "Chaque colonne est une minute. En clair, celles d'une attaque.", 0, 7.4),
                              ("L'heure", "La ligne en pointillé est la normale de ce créneau.", 7.4, 12.6),
                              ("La journée", "Le batch apprend ce rythme sur 60 jours d'historique.", 12.6, 18),
                              ("La semaine", "Chaque jour de la semaine a sa propre normale.", 18, 23),
                              ("Soixante jours", "90 attaques cachées dans l'historique, 89 retrouvées par la plateforme.", 23, 28.6)):
         say(name, text, 0)
-        film(a, b, 5.5)
+        film(de, vers, 5.5)
         page.wait_for_timeout(1200)
     fr.evaluate("scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'})")
     say("Du passé au présent", "La même page donne l'état en ce moment. On ouvre le tableau de bord.", 5)
     fr.click(".go .pill")
     page.wait_for_timeout(2500)
     note("en-tête du tableau de bord : " + fr.inner_text("#situation .txt"))
-    say("La situation normale", "La bande est la normale apprise par le batch sur 60 jours. La courbe est le présent.", 12)
+    if month_end():
+        say("La normale et le présent", "La bande est la normale apprise sur 60 jours. La courbe la dépasse : c'est la fin du mois, avec plus de paiements.", 11)
+        say("Plus de trafic n'est pas une attaque", "Les erreurs restent rares sur l'ensemble : aucun incident n'est en cours.", 9)
+    else:
+        say("La situation normale", "La bande est la normale apprise par le batch sur 60 jours. La courbe est le présent.", 12)
+    if recent:
+        say("Les alertes moyennes", f"{len(recent)} dans la dernière heure, déjà terminées. Sur des minutes de quelques événements, la règle se trompe parfois.", 9)
     say("La frontière", "À gauche de la ligne, l'API lit la vue batch. À droite, la vue speed.", 10)
     page.evaluate("dire.innerHTML='<b>L’attaque</b>Un credential stuffing est lancé : des identifiants volés, essayés depuis des dizaines d’adresses.'")
     start = dt.datetime.now(dt.timezone.utc)
@@ -113,7 +126,7 @@ with sync_playwright() as p:
 
     def alerted() -> bool:
         a = fr.evaluate("fetch('/api/alerts?hours=1&rule=credential_stuffing').then(r=>r.json())")
-        hit = [x for x in a if x["first_detected_at"] and x["first_event"] >= start.isoformat()[:19]]
+        hit = [x for x in a if (x["first_detected_at"] or "") >= start.isoformat()[:19]]   # la minute peut contenir des échecs antérieurs
         if hit:
             found.update(hit[0])
         return bool(hit)
@@ -125,7 +138,7 @@ with sync_playwright() as p:
     say("L'alerte", f"Elle est là {delay:.0f} secondes après le lancement. Aucune adresse n'est suspecte seule : c'est l'ensemble qui dépasse la normale.", 14)
     pump(50)
     page.screenshot(path=str(OUT.parent / "_demo_attaque.png"))
-    say("La courbe", "Le trafic est sorti de la bande du normal.", 7)
+    say("La courbe", "Le trafic monte d'un coup, et cette fois les erreurs montent avec lui.", 7)
     fr.click("#t-alertes")
     say("L'explication", "Chaque alerte dit ce qui a été vu, ce qui était attendu, et la règle qui a déclenché.", 9)
     fr.select_option("#f-rule", "credential_stuffing")

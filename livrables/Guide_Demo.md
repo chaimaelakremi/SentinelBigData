@@ -24,7 +24,7 @@ Vérifier avant de commencer :
 
 - aucune attaque ni `make test` dans l'heure qui précède : la vue Direct montre la dernière heure, et la démonstration doit s'ouvrir sur une situation calme
 - `make status` : tous les services sont `healthy` ou `Up`, et `covered_until` affiche une date
-- <http://localhost:18000> affiche une courbe coupée par une ligne verticale marquée Frontière, et la pastille du flux est verte
+- <http://localhost:18000> affiche une courbe coupée par une ligne verticale marquée Frontière, et la mention Direct apparaît à côté de l'heure
 - fermer les autres applications : la plateforme complète occupe 14,5 Go de mémoire, et davantage pendant un batch
 - garder prêtes à coller, sans les lancer, les deux commandes : `make attack SCENARIO=credential_stuffing DUREE=60` et `make voyage`
 - ouvrir `Demo.mp4` dans un onglet, au cas où
