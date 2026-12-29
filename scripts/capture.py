@@ -20,6 +20,11 @@ with sync_playwright() as p:
             page.add_init_script("localStorage.theme='dark'")
         page.goto(f"{base}/#{view}")
         page.wait_for_timeout(4500)
+        if view == "accueil":   # une page qui défile : l'écran d'ouverture suffit
+            page.screenshot(path=out / "accueil.png")
+            print(view, "erreurs", errs)
+            page.close()
+            continue
         if view == "alertes" and os.environ.get("HEURES"):
             page.select_option("#f-hours", os.environ["HEURES"])
             page.wait_for_timeout(1500)

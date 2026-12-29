@@ -3,13 +3,40 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sentinel Lake, supervision MedinaPay</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='9' height='16' fill='%23257de0'/><rect x='9' width='7' height='16' fill='%23f47230'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23db0000'/><ellipse cx='8' cy='8' rx='5.5' ry='3.6' fill='none' stroke='%23f6efe2' stroke-width='1.4'/></svg>">
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
+<div id="accueil" hidden>
+  <div class="track"><div class="screen">
+    <canvas id="film" aria-hidden="true"></canvas>
+    <div class="top"><a class="mark" href="#accueil" aria-label="Sentinel Lake, haut de page">S/L</a>
+      <a class="pill" href="#direct"><span>Tableau de bord</span><i><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1.5 10.5 10 2M3.5 2H10v6.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></i></a></div>
+    <div class="cap hero"><p>Soixante jours de journaux d'un service de paiement. Sentinel Lake apprend ce qui est normal, puis signale ce qui ne l'est pas.</p><h1 class="big"><span><b>Sentinel</b> <b><em>Lake</em></b></span></h1></div>
+    <div class="cue" aria-hidden="true">défiler<i></i></div>
+    <div class="cap" data-t="3.2 8.4"><p>Toutes ces lignes tiennent dans une seule minute. Elle compte 248 événements, quand les minutes d'avant en avaient une centaine.</p><h2 class="big"><span>La Minute</span></h2></div>
+    <div class="cap" data-t="8.4 13.8"><p>L'attaque dure, et le trafic reste au-dessus de la normale, tracée en pointillé.</p><h2 class="big"><span>L'Heure</span></h2></div>
+    <div class="cap" data-t="13.8 19.2"><p>Les clients arrivent le matin et repartent le soir. Le batch apprend ce rythme, heure par heure.</p><h2 class="big"><span>La Journée</span></h2></div>
+    <div class="cap" data-t="19.2 24.6"><p>Chaque jour a son rythme. Un dimanche n'est jamais comparé à un lundi.</p><h2 class="big"><span>La <em>Semaine</em></span></h2></div>
+    <div class="cap" data-t="24.6 0"><p>90 attaques sont encadrées. La plateforme en a retrouvé 89, sans fausse alerte pendant les campagnes commerciales.</p><h2 class="big"><span>Soixante <em>Jours</em></span></h2></div>
+  </div></div>
+  <div class="after">
+    <svg class="lake back" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+    <svg class="lake front" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+    <h2 class="say">Le batch apprend la normale. Le direct la compare à <em>maintenant.</em></h2>
+    <div class="notes">
+      <div><h3>Apprendre</h3><p>5,4 millions de lignes nettoyées, comptées et résumées en 398 secondes par Spark, dans des tables Iceberg.</p></div>
+      <div><h3>Comparer</h3><p>Kafka reçoit l'événement, Spark Streaming le juge. L'alerte arrive en 3,6 secondes, en médiane.</p></div>
+      <div><h3>Expliquer</h3><p>Chaque alerte dit ce qui a été vu, ce qui était attendu et la règle qui a déclenché.</p></div>
+    </div>
+    <p class="go"><a class="pill dark" href="#direct"><span id="home-state">Ouvrir le tableau de bord</span><i><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1.5 10.5 10 2M3.5 2H10v6.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></i></a></p>
+    <p class="fine">MedinaPay est une entreprise fictive. Toutes les données sont simulées : aucune attaque réelle n'a eu lieu.</p>
+  </div>
+</div>
+<div id="tableau" hidden>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <header>
-  <div class="brand"><i class="mark" aria-hidden="true"></i><div><strong>Sentinel Lake</strong><span>Supervision MedinaPay</span></div></div>
+  <a class="mark" href="#accueil" aria-label="Sentinel Lake, page d'accueil">S/L</a>
   <nav role="tablist" aria-label="Vues">
     <button role="tab" id="t-direct" aria-controls="direct">Direct</button>
     <button role="tab" id="t-alertes" aria-controls="alertes">Alertes</button>
@@ -26,7 +53,7 @@
 <div id="banner" class="banner" role="alert" hidden></div>
 <main id="contenu">
   <section id="direct" role="tabpanel" aria-labelledby="t-direct">
-    <div class="situation" id="situation"><p class="state"><span class="ico" aria-hidden="true"></span><span class="txt">Chargement de la situation</span></p>
+    <div class="situation" id="situation"><h1 class="state"><span class="txt">Chargement de la situation</span></h1>
       <dl><div><dt>Événements par seconde</dt><dd id="eps">…</dd></div>
           <div><dt>Dernière minute</dt><dd id="lastmin">…</dd></div>
           <div><dt>Normale attendue</dt><dd id="expmin">…</dd></div>
@@ -48,10 +75,10 @@
       <label class="field">Gravité<select id="f-sev"><option value="">Toutes</option><option value="critique">Critique</option><option value="elevee">Élevée</option><option value="moyenne">Moyenne</option></select></label>
       <label class="field grow">Source ou cible<input id="f-text" type="search" placeholder="198.51.100, client00042"></label>
     </div>
-    <div class="panel"><div class="head"><h2 id="al-count">Alertes</h2><p class="legend"><span><i class="k speed"></i>Détection par la couche speed</span></p></div><div class="scroll" id="al-table"></div></div>
+    <div class="panel first"><div class="head"><h1 class="title" id="al-count">Alertes</h1><p class="legend"><span><i class="k speed"></i>Détection par la couche speed</span></p></div><div class="scroll" id="al-table"></div></div>
   </section>
   <section id="historique" role="tabpanel" aria-labelledby="t-historique" hidden>
-    <div class="filters"><label class="field">Période<select id="h-days"><option value="7">7 jours</option><option value="30" selected>30 jours</option><option value="60">60 jours</option></select></label></div>
+    <div class="filters split"><h1 class="title">Historique</h1><label class="field">Période<select id="h-days"><option value="7">7 jours</option><option value="30" selected>30 jours</option><option value="60">60 jours</option></select></label></div>
     <div class="panel"><div class="head"><h2>Événements par heure</h2>
       <p class="legend"><span><i class="k batch"></i>Vue batch</span><span><i class="k speed"></i>Vue speed</span></p></div>
       <div id="c-hist" class="chart" role="img" aria-label="Événements par heure sur la période"></div></div>
@@ -65,6 +92,7 @@
     <div class="panel"><div class="head"><h2>Attaques reconstituées par le batch</h2><p class="legend"><span><i class="k batch"></i>Vue batch</span></p></div><div class="scroll short" id="attacks"></div></div>
   </section>
   <section id="plateforme" role="tabpanel" aria-labelledby="t-plateforme" hidden>
+    <h1 class="title">Plateforme</h1>
     <div class="panel"><div class="head"><h2>Frontière entre les deux vues</h2></div><div id="frontier" class="frontier"></div></div>
     <div class="cols even">
       <div class="panel"><div class="head"><h2>Jobs de streaming</h2></div><div class="scroll" id="jobs"></div></div>
@@ -73,5 +101,6 @@
     <div class="panel"><div class="head"><h2 id="q-title">Contrôles qualité</h2></div><div class="scroll" id="quality"></div></div>
   </section>
 </main>
-<script src="/static/vendor/echarts.min.js"></script><script src="/static/app.js"></script>
+</div>
+<script src="/static/vendor/echarts.min.js"></script><script src="/static/accueil.js"></script><script src="/static/app.js"></script>
 </body></html>

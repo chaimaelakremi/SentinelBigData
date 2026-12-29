@@ -33,9 +33,9 @@ Vérifier avant de commencer :
 
 ### 0:00 à 1:30. La situation normale
 
-**Faire.** Ouvrir <http://localhost:18000/#direct>.
+**Faire.** Ouvrir <http://localhost:18000>, faire défiler la page d'accueil (30 secondes), puis cliquer sur Tableau de bord.
 
-**Attendu.** La courbe suit la bande claire. Une ligne verticale sépare la partie batch de la partie speed.
+**Attendu.** La courbe suit la bande beige. Une ligne verticale sépare la partie batch de la partie speed.
 
 **Dire.** Voici MedinaPay en ce moment. La bande, c'est la normale : ce que ce service fait d'habitude un jour comme celui-ci, à cette heure. Elle vient de soixante jours d'historique calculés par le batch. La courbe, c'est le présent, calculé par le streaming. La ligne verticale est la frontière : à gauche on croit le batch, à droite le speed.
 

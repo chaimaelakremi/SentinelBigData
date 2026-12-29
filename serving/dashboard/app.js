@@ -13,7 +13,7 @@ const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v
 const ago = (s) => s == null ? 'inconnu' : s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : s < 172800 ? `${nf1.format(s / 3600)} h` : `${Math.round(s / 86400)} j`;
 const sev = (s) => `<span class="sev ${esc(s)}">${SEV[s] ?? esc(s)}</span>`;
 const charts = {}, last = {};
-let tab = 'direct', socket, kind = 'source';
+let tab = '', socket, kind = 'source';
 
 function table(cols, rows, empty = 'Aucune donnée') {
   if (!rows.length) return `<p class="empty">${empty}</p>`;
@@ -28,7 +28,7 @@ function fail(msg) { const b = $('#banner'); b.hidden = !msg; if (msg) b.textCon
 function chart(id) { return charts[id] ??= echarts.init(document.getElementById(id), null, {renderer: 'svg'}); }
 function base(extra = {}) {
   const ink2 = css('--ink2'), line = css('--line');
-  return {animation: false, textStyle: {fontFamily: 'Atkinson, sans-serif', fontSize: 15, color: ink2}, grid: {left: 8, right: 16, top: 34, bottom: 6, containLabel: true},
+  return {animation: false, textStyle: {fontFamily: 'Manrope, system-ui, sans-serif', fontSize: 15, color: ink2}, grid: {left: 8, right: 16, top: 34, bottom: 6, containLabel: true},
     tooltip: {trigger: 'axis', backgroundColor: css('--surface'), borderColor: line, textStyle: {color: css('--ink'), fontSize: 15}, axisPointer: {lineStyle: {color: ink2}}},
     xAxis: {type: 'time', axisLine: {lineStyle: {color: line}}, axisTick: {show: false}, axisLabel: {color: ink2, fontSize: 14, hideOverlap: true, formatter: (v) => hm.format(v)}, splitLine: {show: false}},
     yAxis: {type: 'value', axisLabel: {color: ink2, fontSize: 14, formatter: (v) => nf.format(v)}, splitLine: {lineStyle: {color: line}}}, ...extra};
@@ -50,10 +50,12 @@ function seam(cu, lo) {
 }
 
 function renderLive(d) {
-  last.live = d; if (tab !== 'direct') return;
-  const s = $('#situation'), stale = d.stream_age_s == null || d.stream_age_s > 45;
-  s.className = 'situation ' + (stale ? 'stale' : d.open_incidents ? 'alert' : 'ok');
-  s.querySelector('.txt').textContent = stale ? 'Flux temps réel interrompu' : d.open_incidents ? `${d.open_incidents} incident${d.open_incidents > 1 ? 's' : ''} en cours` : 'Activité normale';
+  last.live = d;
+  const s = $('#situation'), stale = d.stream_age_s == null || d.stream_age_s > 45, state = stale ? 'stale' : d.open_incidents ? 'alert' : 'ok';
+  const txt = stale ? 'Flux temps réel interrompu' : d.open_incidents ? `${d.open_incidents} incident${d.open_incidents > 1 ? 's' : ''} en cours` : 'Activité normale';
+  $('#home-state').textContent = `En ce moment : ${txt.toLowerCase()}`; document.body.dataset.state = state;   // le rouge ne sert qu'aux incidents
+  if (tab !== 'direct') return;
+  s.className = 'situation ' + state; s.querySelector('.txt').textContent = txt;
   $('#eps').textContent = nf1.format(d.events_per_second); $('#lastmin').textContent = nf.format(d.events_last_minute);
   $('#expmin').textContent = d.expected_last_minute == null ? 'inconnue' : nf.format(Math.round(d.expected_last_minute));
   $('#lat').textContent = d.latency_p95_ms == null ? 'inconnue' : `${nf1.format(d.latency_p95_ms / 1000)} s`;
@@ -118,10 +120,14 @@ async function loadPlatform() {
   $('#q-title').textContent = p.quality.length ? `Contrôles qualité, ${p.quality.length - ko} réussis sur ${p.quality.length}` : 'Contrôles qualité';
   $('#quality').innerHTML = table([['Couche'], ['Contrôle'], ['Dimension'], ['Table'], ['Observé', 'n'], ['Attendu', 'n'], ['Bloquant'], ['Résultat']], p.quality.map((q) => [q.layer, esc(q.rule.replaceAll('_', ' ')), q.dimension, esc(q.table_name), nf.format(Math.round(q.observed * 1e4) / 1e4), esc(q.threshold), q.critical ? 'Oui' : 'Non', q.passed ? '<span class="pass">Réussi</span>' : '<span class="fail">Échec</span>']), 'Aucun contrôle publié.');
 }
-const loaders = {direct: async () => last.live && renderLive(last.live), alertes: loadAlerts, historique: loadHistory, plateforme: loadPlatform};
+const loaders = {accueil: async () => {}, direct: async () => last.live && renderLive(last.live), alertes: loadAlerts, historique: loadHistory, plateforme: loadPlatform};
 async function refresh() { try { await loaders[tab](); if (tab !== 'direct' && socket?.readyState === 1) fail(''); } catch (e) { fail(e.message); } Object.values(charts).forEach((c) => c.resize()); }
 function show(name) {
-  tab = loaders[name] ? name : 'direct';
+  if (!loaders[name] && tab) return;   // une ancre de la page, pas une vue
+  const from = tab; tab = loaders[name] ? name : 'accueil';
+  document.body.dataset.view = tab; $('#accueil').hidden = tab !== 'accueil'; $('#tableau').hidden = tab === 'accueil';
+  if (from !== tab || tab === 'accueil') scrollTo(0, 0);
+  Film.run(tab === 'accueil');
   for (const b of document.querySelectorAll('nav button')) { const on = b.id === `t-${tab}`; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $('#' + b.getAttribute('aria-controls')).hidden = !on; }
   history.replaceState(null, '', `#${tab}`); refresh();
 }

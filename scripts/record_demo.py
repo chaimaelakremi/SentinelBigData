@@ -18,12 +18,13 @@ from playwright.sync_api import sync_playwright
 OUT, LOG = Path(sys.argv[1]), Path(sys.argv[2])
 W, H, TOP, K = 1600, 1000, 770, .86
 PAGE = f"""<!doctype html><meta charset=utf-8><style>
-*{{box-sizing:border-box}}body{{margin:0;background:#12161d;font-family:Lato,Inter,Arial,sans-serif;overflow:hidden}}
+@font-face{{font-family:Titre;src:url(/static/vendor/instrument-serif.woff2)}}@font-face{{font-family:Texte;src:url(/static/vendor/manrope.woff2);font-weight:200 800}}
+*{{box-sizing:border-box}}body{{margin:0;background:#0d0806;font-family:Texte,Arial,sans-serif;overflow:hidden}}
 iframe{{border:0;width:{W / K:.0f}px;height:{TOP / K:.0f}px;transform:scale({K});transform-origin:0 0}}
-#bas{{position:absolute;top:{TOP}px;left:0;width:{W}px;height:{H - TOP}px;display:grid;grid-template-columns:640px 1fr;background:#12161d;border-top:2px solid #2b3340}}
-#dire{{padding:20px 28px;color:#fff;font-size:23px;line-height:1.35}}#dire b{{display:block;color:#7fb4f5;font-size:16px;margin-bottom:8px}}
-#term{{margin:14px 18px 14px 0;padding:8px 16px;background:#0b0e13;border-radius:6px;color:#d6dbe3;font:15px/1.37 'DejaVu Sans Mono',monospace;white-space:pre-wrap;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}}
-</style><iframe id=f src="http://localhost:18000/#direct"></iframe><div id=bas><div id=dire></div><div id=term></div></div>"""
+#bas{{position:absolute;top:{TOP}px;left:0;width:{W}px;height:{H - TOP}px;display:grid;grid-template-columns:640px 1fr;background:#0d0806;border-top:1px solid #f6efe2}}
+#dire{{padding:16px 28px;color:#f6efe2;font-size:20px;line-height:1.4}}#dire b{{display:block;font:400 42px/1.1 Titre,serif;margin-bottom:8px}}
+#term{{margin:14px 18px 14px 0;padding:8px 16px;background:#1a1310;color:#f6efe2;font:15px/1.37 'DejaVu Sans Mono',monospace;white-space:pre-wrap;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}}
+</style><iframe id=f src="http://localhost:18000/#accueil"></iframe><div id=bas><div id=dire></div><div id=term></div></div>"""
 t0, log = time.time(), []
 
 # La démonstration s'ouvre sur une situation calme : la vue Direct montre la dernière heure, une attaque récente y serait encore.
@@ -83,9 +84,27 @@ with sync_playwright() as p:
             return False
         return pump
 
-    say("Sentinel Lake", "Démonstration réelle sur des données simulées : aucune attaque n'a lieu, ce sont des lignes de journal.", 8)
+    def film(a: float, b: float, seconds: float) -> None:
+        """Fait défiler la page d'accueil de la seconde a à la seconde b du film, à vitesse constante."""
+        fr.evaluate("""([a,b,ms])=>new Promise(end=>{const k=document.querySelector('.track').offsetHeight,H=innerHeight,y=t=>H*.12+t/30*(k-1.12*H),t0=performance.now();
+            const go=n=>{const u=Math.min(1,(n-t0)/ms);scrollTo(0,a+b?y(a+(b-a)*u):0);u<1?requestAnimationFrame(go):end()};requestAnimationFrame(go)})""", [a, b, seconds * 1000])
+
+    page.wait_for_timeout(1500)
+    say("Sentinel Lake", "Démonstration réelle sur des données simulées : aucune attaque n'a lieu, ce sont des lignes de journal.", 7)
+    for name, text, a, b in (("La minute", "Chaque colonne est une minute. En clair, celles d'une attaque.", 0, 7.4),
+                             ("L'heure", "La ligne en pointillé est la normale de ce créneau.", 7.4, 12.6),
+                             ("La journée", "Le batch apprend ce rythme sur 60 jours d'historique.", 12.6, 18),
+                             ("La semaine", "Chaque jour de la semaine a sa propre normale.", 18, 23),
+                             ("Soixante jours", "90 attaques cachées dans l'historique, 89 retrouvées par la plateforme.", 23, 28.6)):
+        say(name, text, 0)
+        film(a, b, 5.5)
+        page.wait_for_timeout(1200)
+    fr.evaluate("scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'})")
+    say("Du passé au présent", "La même page donne l'état en ce moment. On ouvre le tableau de bord.", 5)
+    fr.click(".go .pill")
+    page.wait_for_timeout(2500)
     note("en-tête du tableau de bord : " + fr.inner_text("#situation .txt"))
-    say("La situation normale", "La bande claire est la normale apprise par le batch sur 60 jours. La courbe est le présent.", 12)
+    say("La situation normale", "La bande est la normale apprise par le batch sur 60 jours. La courbe est le présent.", 12)
     say("La frontière", "À gauche de la ligne, l'API lit la vue batch. À droite, la vue speed.", 10)
     page.evaluate("dire.innerHTML='<b>L’attaque</b>Un credential stuffing est lancé : des identifiants volés, essayés depuis des dizaines d’adresses.'")
     start = dt.datetime.now(dt.timezone.utc)
