@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="light">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sentinel Lake, supervision MedinaPay</title>
+<title>Sentinel Lake, supervision ChimouPay</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23db0000'/><ellipse cx='8' cy='8' rx='5.5' ry='3.6' fill='none' stroke='%23f6efe2' stroke-width='1.4'/></svg>">
 <link rel="stylesheet" href="/static/app.css">
 </head>
@@ -10,9 +10,9 @@
 <div id="accueil" hidden>
   <div class="track"><div class="screen">
     <canvas id="film" aria-hidden="true"></canvas>
-    <div class="top"><a class="mark" href="#accueil" aria-label="Sentinel Lake, haut de page">S/L</a>
+    <div class="top"><a class="mark" href="#accueil" aria-label="Sentinel Lake, haut de page">S/L</a><span class="org">ChimouPay</span>
       <a class="pill" href="#direct"><span>Tableau de bord</span><i><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1.5 10.5 10 2M3.5 2H10v6.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></i></a></div>
-    <div class="cap hero"><p>Soixante jours de journaux d'un service de paiement. Sentinel Lake apprend ce qui est normal, puis signale ce qui ne l'est pas.</p><h1 class="big"><span><b>Sentinel</b> <b><em>Lake</em></b></span></h1></div>
+    <div class="cap hero"><p>Soixante jours de journaux de ChimouPay, un service de paiement. Sentinel Lake apprend ce qui est normal, puis signale ce qui ne l'est pas.</p><h1 class="big"><span><b>Sentinel</b> <b><em>Lake</em></b></span></h1></div>
     <div class="cue" aria-hidden="true">défiler<i></i></div>
     <div class="cap" data-t="3.2 8.4"><p>Toutes ces lignes tiennent dans une seule minute. Elle compte 248 événements, quand les minutes d'avant en avaient une centaine.</p><h2 class="big"><span>La Minute</span></h2></div>
     <div class="cap" data-t="8.4 13.8"><p>L'attaque dure, et le trafic reste au-dessus de la normale, tracée en pointillé.</p><h2 class="big"><span>L'Heure</span></h2></div>
@@ -30,13 +30,14 @@
       <div><h3>Expliquer</h3><p>Chaque alerte dit ce qui a été vu, ce qui était attendu et la règle qui a déclenché.</p></div>
     </div>
     <p class="go"><a class="pill dark" href="#direct"><span id="home-state">Ouvrir le tableau de bord</span><i><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1.5 10.5 10 2M3.5 2H10v6.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></i></a></p>
-    <p class="fine">MedinaPay est une entreprise fictive. Toutes les données sont simulées : aucune attaque réelle n'a eu lieu.</p>
+    <p class="fine">ChimouPay est une entreprise fictive. Toutes les données sont simulées : aucune attaque réelle n'a eu lieu.</p>
   </div>
 </div>
 <div id="tableau" hidden>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <header>
   <a class="mark" href="#accueil" aria-label="Sentinel Lake, page d'accueil">S/L</a>
+  <span class="org">ChimouPay</span>
   <nav role="tablist" aria-label="Vues">
     <button role="tab" id="t-direct" aria-controls="direct">Direct</button>
     <button role="tab" id="t-alertes" aria-controls="alertes">Alertes</button>

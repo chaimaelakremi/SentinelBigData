@@ -51,7 +51,7 @@ def main() -> None:
     attaques = [json.loads(x) for x in open(ROOT / "data/ground_truth/attacks.jsonl")]
     manquees = {m["id"] for s in json.load(open(ROOT / "evidence/detection/evaluation.json"))["regles_historique_complet"]["par_scenario"].values()
                 for m in s.get("manquees", [])}
-    # Heure de Tunis, UTC+1 toute l'année : un jour du film commence à minuit pour MedinaPay.
+    # Heure de Tunis, UTC+1 toute l'année : un jour du film commence à minuit pour ChimouPay.
     debut = min(a for a in par_minute if par_minute[a] > 5)
     j0 = (debut + 60) // 1440 * 1440 - 60
     n = 61 * 1440

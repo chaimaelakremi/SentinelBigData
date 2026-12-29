@@ -1,4 +1,4 @@
-"""Modèle de MedinaPay (entreprise fictive) : services, serveurs, comptes et trafic normal.
+"""Modèle de ChimouPay (entreprise fictive) : services, serveurs, comptes et trafic normal.
 
 Le même code produit l'historique et le flux temps réel. C'est voulu : la référence du normal
 apprise sur l'historique n'a de sens que si le flux suit la même loi.
@@ -69,7 +69,7 @@ LATENCY_MEDIAN = {"site-web": 45.0, "api-paiement": 120.0, "portail-marchand": 8
 AGENTS = [
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0", "Mozilla/5.0 (Linux; Android 14) Chrome/131.0 Mobile",
     "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1) Safari/605.1", "Mozilla/5.0 (X11; Linux x86_64) Firefox/133.0",
-    "MedinaPay-Android/4.2", "MedinaPay-iOS/4.2", "MarchandSDK/2.8",
+    "ChimouPay-Android/4.2", "ChimouPay-iOS/4.2", "MarchandSDK/2.8",
 ]
 AGENT_WEIGHTS = np.array([.28, .24, .14, .08, .12, .08, .06])
 

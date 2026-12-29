@@ -122,11 +122,11 @@ t.text_frame.text = "Sentinel Lake"
 p = t.text_frame.paragraphs[0]
 p.alignment = PP_ALIGN.LEFT
 p.runs[0].font.name, p.runs[0].font.size, p.runs[0].font.bold, p.runs[0].font.color.rgb = FONT, Pt(60), True, C["white"]
-text(s, .98, 3.35, 11.5, 1.0, "Détecter une attaque en quelques secondes, avec 60 jours de mémoire", 24, "line")
+text(s, .98, 3.35, 11.5, 1.0, "Détecter une attaque contre ChimouPay en quelques secondes, avec 60 jours de mémoire", 24, "line")
 text(s, .98, 5.7, 7, 1.1, [", ".join(T["membres"]), f"{T['cours']}, {T['enseignante']}"], 16, "line")
 text(s, 8.4, 5.7, 4.1, 1.1, [T["ecole"], str(T["annee"])], 16, "line", align="r")
 s.notes_slide.notes_text_frame.text = """Durée : 30 secondes.
-Bonjour. Je présente Sentinel Lake, une plateforme qui surveille MedinaPay, un service de paiement tunisien que j'ai inventé. Toutes les données sont simulées : aucune attaque réelle n'a eu lieu, ce sont des lignes de journal.
+Bonjour. Je présente Sentinel Lake, une plateforme qui surveille ChimouPay, un service de paiement tunisien que j'ai inventé. Toutes les données sont simulées : aucune attaque réelle n'a eu lieu, ce sont des lignes de journal.
 Mon fil conducteur est une seule question, et chaque choix technique y répond."""
 
 # 2. Problème

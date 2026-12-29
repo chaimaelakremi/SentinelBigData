@@ -173,7 +173,7 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: medinapay
+      POSTGRES_DB: chimoupay
       HIVE_DB_PASSWORD: ${HIVE_DB_PASSWORD}
     volumes:
       - postgres:/var/lib/postgresql/data
@@ -181,7 +181,7 @@ services:
     ports: ["127.0.0.1:${PORT_POSTGRES}:5432"]
     healthcheck:
       # -h localhost : ignore le serveur temporaire de l'initialisation, qui n'écoute que sur socket.
-      test: ["CMD-SHELL", "pg_isready -h localhost -U ${POSTGRES_USER} -d medinapay"]
+      test: ["CMD-SHELL", "pg_isready -h localhost -U ${POSTGRES_USER} -d chimoupay"]
       interval: 5s
       timeout: 5s
       retries: 20

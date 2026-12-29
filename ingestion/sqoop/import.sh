@@ -10,7 +10,7 @@ import_one() {
   t=$1; m=${SPLIT[$t]}; by=(); [ "$m" -gt 1 ] && by=(--split-by account)
   # Le découpage sur une clé texte doit être autorisé explicitement par Sqoop.
   sqoop import -Dorg.apache.sqoop.splitter.allow_text_splitter=true -Dmapreduce.job.name="sqoop-$t" \
-    --connect "jdbc:postgresql://postgres:5432/medinapay" --username "$POSTGRES_USER" --password-file "file://$W/pw" \
+    --connect "jdbc:postgresql://postgres:5432/chimoupay" --username "$POSTGRES_USER" --password-file "file://$W/pw" \
     --table "$t" --target-dir "$OUT/$t" --delete-target-dir -m "$m" "${by[@]}" \
     --fields-terminated-by '\001' --null-string '\\N' --null-non-string '\\N' \
     --outdir "$W/src-$t" --bindir "$W/bin-$t" > "$W/$t.log" 2>&1

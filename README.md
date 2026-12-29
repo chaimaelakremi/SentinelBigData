@@ -11,7 +11,7 @@
 
 ![Page d'accueil : les journaux de connexion pendant une attaque simulée](evidence/captures/accueil.png)
 
-Sentinel Lake surveille MedinaPay, une entreprise de paiement fictive de 7 services et 21 serveurs. Un traitement par lots apprend l'activité normale sur 60 jours de journaux. Un traitement en continu compare ensuite chaque minute à cette normale et lève une alerte si elle s'en écarte.
+Sentinel Lake surveille ChimouPay, une entreprise de paiement fictive de 7 services et 21 serveurs. Un traitement par lots apprend l'activité normale sur 60 jours de journaux. Un traitement en continu compare ensuite chaque minute à cette normale et lève une alerte si elle s'en écarte.
 
 Toutes les données sont simulées : le projet produit des lignes de journal, jamais de trafic ni d'attaque réels.
 

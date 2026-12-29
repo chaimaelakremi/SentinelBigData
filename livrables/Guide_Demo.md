@@ -37,7 +37,7 @@ Vérifier avant de commencer :
 
 **Attendu.** La courbe suit la bande beige. Une ligne verticale sépare la partie batch de la partie speed.
 
-**Dire.** Voici MedinaPay en ce moment. La bande, c'est la normale : ce que ce service fait d'habitude un jour comme celui-ci, à cette heure. Elle vient de soixante jours d'historique calculés par le batch. La courbe, c'est le présent, calculé par le streaming. La ligne verticale est la frontière : à gauche on croit le batch, à droite le speed.
+**Dire.** Voici ChimouPay en ce moment. La bande, c'est la normale : ce que ce service fait d'habitude un jour comme celui-ci, à cette heure. Elle vient de soixante jours d'historique calculés par le batch. La courbe, c'est le présent, calculé par le streaming. La ligne verticale est la frontière : à gauche on croit le batch, à droite le speed.
 
 **Secours.** Si la page est vide : `docker compose restart api`, puis attendre dix secondes. Si le flux est annoncé interrompu : `docker compose restart stream-speed`, puis une minute.
 

@@ -24,7 +24,7 @@ down: ## Arrête tout, conserve les données
 seed: env ## Génère 60 jours d'historique et les référentiels PostgreSQL
 	$(DC) run --rm --no-deps -T generator python -m generator.history --seed $(GEN_SEED) --days $(GEN_DAYS) --scale $(GEN_SCALE) $(if $(END),--end $(END))
 	$(DC) run --rm --no-deps -T generator python -m generator.reference > data/reference.sql
-	docker exec -i sl-postgres psql -q -v ON_ERROR_STOP=1 -U $(POSTGRES_USER) -d medinapay < data/reference.sql
+	docker exec -i sl-postgres psql -q -v ON_ERROR_STOP=1 -U $(POSTGRES_USER) -d chimoupay < data/reference.sql
 batch: ## Lance la chaîne batch complète jusqu'à Cassandra
 	docker exec sl-gateway bash scripts/batch.sh all 2>&1 | grep -E '"event"|Error|Exception|jours copiés'; exit $${PIPESTATUS[0]}
 stream: ## Démarre les jobs de streaming et le producteur
