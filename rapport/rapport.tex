@@ -1,0 +1,581 @@
+\documentclass[a4paper,11pt,oneside,openany]{report}
+
+% ─── Langue et encodage ───
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+
+% ─── Mise en page ───
+\usepackage[top=25mm, bottom=25mm, left=25mm, right=25mm]{geometry}
+\usepackage[pages=some]{background}
+\usepackage[absolute,overlay]{textpos}
+\usepackage{parskip}
+\usepackage{float}
+\usepackage{caption}
+\linespread{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.8\baselineskip}
+
+% ─── Tableaux, couleurs, figures ───
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, fit}
+
+\definecolor{mainblue}{rgb}{0,0.32,0.61}
+\definecolor{darkgray}{rgb}{0.3,0.3,0.3}
+\definecolor{codebg}{rgb}{0.95,0.95,0.95}
+\definecolor{rowalt}{rgb}{0.95,0.96,0.98}
+
+\newcommand{\tblhead}{\leavevmode\bfseries\color{white}}
+\renewcommand{\arraystretch}{1.4}
+\newcommand{\lbltxt}[1]{{\scriptsize\itshape\color{darkgray}#1}}
+
+\lstset{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  framerule=0.3pt,
+  rulecolor=\color{darkgray},
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  literate={é}{{\'e}}1 {à}{{\`a}}1
+}
+
+\tikzset{
+  box/.style={draw=mainblue, thick, rounded corners, fill=mainblue!5,
+    minimum width=3.7cm, minimum height=1.05cm, align=center, font=\small},
+  boxlight/.style={draw=darkgray, thick, rounded corners, fill=gray!8,
+    minimum width=3.7cm, minimum height=1.05cm, align=center, font=\small},
+  arr/.style={-{Latex[length=2.5mm]}, thick, mainblue},
+  lbl/.style={font=\scriptsize\itshape, color=darkgray}
+}
+
+% ─── En-têtes et pieds de page ───
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\ #1}}
+\fancyhf{}
+\fancyhead[R]{\bfseries\thepage}
+\fancyhead[L]{\bfseries\rightmark}
+\renewcommand{\headrulewidth}{0.5pt}
+\setlength{\headheight}{14.5pt}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\bfseries\thepage}}
+
+\usepackage[colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Sentinel Lake}, pdfauthor={ELAKREMI Chaima}}
+
+\begin{document}
+\pagenumbering{roman}
+
+% ════════════════════════════════════════════════════════════
+% Page de garde
+% ════════════════════════════════════════════════════════════
+\backgroundsetup{
+scale=1, color=black, opacity=1, angle=0,
+contents={\IfFileExists{figures/background.png}{\includegraphics[width=19cm,height=28cm]{figures/background.png}}{}}
+}
+\begin{titlepage}
+\begin{center}
+\begin{minipage}[t]{0.6\linewidth}
+\centering
+\vspace{1cm}
+{\scriptsize\bfseries
+République Tunisienne\\[0.1cm]
+Ministère de l'Enseignement Supérieur\\ et de la Recherche Scientifique\\[0.1cm]
+Université Tunis El Manar\\[0.1cm]
+École Nationale d'Ingénieurs de Tunis\par}
+\end{minipage}
+\end{center}
+\BgThispage
+\begin{textblock}{1.7}[0.5,0.5](2.5,2)
+\IfFileExists{figures/utm.png}{\includegraphics[width=\linewidth]{figures/utm.png}}{}
+\end{textblock}
+\begin{textblock}{2}[0.5,0.5](13.5,2.12)
+\IfFileExists{figures/enit.png}{\includegraphics[width=\linewidth]{figures/enit.png}}{}
+\end{textblock}
+
+\vspace{2.5\baselineskip}
+\begin{center}
+{\large\bfseries Département Informatique et Télécommunications\par}
+\vspace{1.6cm}
+{\LARGE\bfseries Big Data\par}
+\vspace{1.4cm}
+\setlength{\fboxrule}{0.6pt}
+\fbox{\parbox{0.95\textwidth}{\centering\LARGE\bfseries
+\vspace{0.6\baselineskip}
+Sentinel Lake~: une plateforme Big Data pour surveiller un service de paiement en temps réel\\[0.6\baselineskip]}}
+
+\vspace{1.4cm}
+{\Large\itshape Projet~: Lakehouse et temps réel avec Spark et Kafka\par}
+\vspace{2cm}
+
+\begin{tabular}{ll}
+\textbf{Élaboré par~:} & ELAKREMI Chaima \\
+\textbf{Encadré par~:} & Mariem Zaouali \\
+\end{tabular}
+
+\vspace{2cm}
+\textit{Année Universitaire~: 2026 -- 2027}
+\end{center}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ════════════════════════════════════════════════════════════
+\chapter{Présentation du Projet}
+% ════════════════════════════════════════════════════════════
+
+\section{Contexte}
+
+Dans un service de paiement en ligne, chaque action laisse une ligne dans un
+\textbf{journal}. Une attaque y laisse aussi des traces, mais il y a trop de lignes
+pour les lire à la main.
+
+Le projet surveille \textbf{MedinaPay}, une entreprise de paiement
+\textbf{fictive}, avec 7~services et 21~serveurs. Il faut
+réagir en quelques secondes, mais aussi connaître l'historique pour savoir ce qui est
+normal.
+
+\section{Objectif}
+
+L'objectif est de construire une plateforme Big Data complète~: import des
+données, stockage, calcul, détection des attaques et affichage. Elle suit
+deux chemins, une organisation appelée \textbf{architecture Lambda}~:
+
+\begin{itemize}
+\item le \textbf{batch} (traitement par lots) relit l'historique et apprend
+l'activité normale~;
+\item le \textbf{streaming} (traitement au fil de l'eau) compare chaque événement à
+cette normale.
+\end{itemize}
+
+\section{Données Utilisées}
+
+Les données sont \textbf{simulées} par un programme Python du projet. Elles
+couvrent 60~jours, du 29~octobre au 28~décembre 2026
+(tableau~\ref{tab:donnees}). Aucune attaque réelle n'a eu lieu.
+
+\begin{table}[H]
+\centering
+\caption{Les données de l'historique}
+\label{tab:donnees}
+\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X l r r@{}}
+\toprule
+\rowcolor{mainblue}
+\tblhead Source & \tblhead Contenu & \tblhead Format & \tblhead Lignes & \tblhead Taille \\
+\midrule
+\texttt{web\_access} & Pages et API demandées & Texte & 2\,723\,709 & 687~Mo \\
+\rowcolor{rowalt} \texttt{auth\_events} & Connexions réussies ou échouées & JSON & 782\,072 & 292~Mo \\
+\texttt{network\_flows} & Échanges entre machines & CSV & 1\,899\,758 & 233~Mo \\
+\rowcolor{rowalt} \textbf{Total} & 536~fichiers & & \textbf{5\,405\,539} & \textbf{1,21~Go} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le générateur y cache \textbf{90~attaques} et des défauts~: lignes mal formées,
+doublons et événements en retard. Quatre tables PostgreSQL décrivent aussi
+l'entreprise~: services, serveurs, comptes et adresses suspectes. Un second
+programme envoie ensuite des événements en direct.
+
+\section{Fonctionnalités}
+
+\begin{itemize}
+\item \textbf{Activité normale}~: la plateforme apprend le rythme de chaque
+service, par jour et par heure.
+\item \textbf{Détection}~: six types d'attaque sont reconnus, dont cinq en
+direct.
+\item \textbf{Alertes expliquées}~: chaque alerte dit ce qui a été vu et le seuil
+dépassé.
+\item \textbf{Historique}~: attaques passées, volumes et classement des adresses,
+comptes et serveurs à risque.
+\end{itemize}
+
+La figure~\ref{fig:direct} montre le tableau de bord pendant des attaques
+simulées~: la courbe sort de la bande grise, qui représente la normale. La
+figure~\ref{fig:alertes} montre les alertes créées à ce moment.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/direct.png}
+\caption{Le tableau de bord en direct pendant des attaques simulées.}
+\label{fig:direct}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/alertes.png}
+\caption{Les alertes de la dernière heure et leur explication.}
+\label{fig:alertes}
+\end{figure}
+
+% ════════════════════════════════════════════════════════════
+\chapter{Architecture et Choix Techniques}
+% ════════════════════════════════════════════════════════════
+
+\section{Les Composants}
+
+\begin{table}[H]
+\centering
+\caption{Les composants de la plateforme}
+\label{tab:composants}
+\small
+\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\rowcolor{mainblue}
+\tblhead Composant & \tblhead Technologie & \tblhead Rôle \\
+\midrule
+Import & Sqoop & Copie les tables PostgreSQL vers HDFS \\
+\rowcolor{rowalt} Messages & Kafka & Reçoit les événements en direct et les garde en attente \\
+Stockage & HDFS, Iceberg & Garde toutes les données, rangées en tables \\
+\rowcolor{rowalt} Calcul & Spark & Fait le batch et le streaming \\
+Résultats & Cassandra & Garde ce que l'écran affiche \\
+\rowcolor{rowalt} Affichage & FastAPI, page web & Réunit les résultats et les montre \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le tableau~\ref{tab:composants} présente les composants principaux. \textbf{HDFS}
+répartit de gros fichiers sur plusieurs machines. \textbf{Iceberg} transforme ces
+fichiers en tables fiables~: l'ensemble s'appelle un \textbf{Lakehouse}. Les
+données y passent par trois couches~:
+
+\begin{itemize}
+\item \textbf{Bronze} garde chaque ligne telle qu'elle est arrivée~;
+\item \textbf{Silver} garde les lignes propres, une seule fois chacune~;
+\item \textbf{Gold} contient les résultats~: volumes, attaques et activité
+normale.
+\end{itemize}
+
+\section{Vue d'Ensemble}
+
+La figure~\ref{fig:archi} montre le chemin des données. À gauche et au centre, le
+batch part des tables et des fichiers. À droite, le streaming part de Kafka. Les
+deux chemins se rejoignent dans Cassandra.
+
+Le lien entre Gold et Spark Streaming est important~: c'est par lui que le direct
+connaît la normale apprise par le batch. Les numéros sont ceux du parcours décrit
+dans la section suivante.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1cm and 1.2cm]
+\node[boxlight] (files) {Fichiers\\\lbltxt{60 jours de journaux}};
+\node[boxlight, left=1.2cm of files] (pg) {PostgreSQL\\\lbltxt{tables de l'entreprise}};
+\node[boxlight, right=1.6cm of files] (gen) {Producteur\\\lbltxt{événements en direct}};
+\node[box, below=0.8cm of files] (load) {Copie vers HDFS\\\lbltxt{fichiers nouveaux}};
+\node[box, below=0.8cm of pg] (sqoop) {Sqoop\\\lbltxt{import des tables}};
+\node[boxlight, below=0.8cm of gen] (kafka) {Kafka\\\lbltxt{file de messages}};
+\node[box, below=1cm of load] (bronze) {Bronze\\\lbltxt{lignes d'origine}};
+\node[box, below=0.8cm of bronze] (silver) {Silver\\\lbltxt{lignes propres}};
+\node[box, below=0.8cm of silver] (gold) {Gold\\\lbltxt{résultats et normale}};
+\node[box] (speed) at (kafka |- silver) {Spark Streaming\\\lbltxt{détection}};
+\node[boxlight, below=1cm of gold] (cass) {Cassandra\\\lbltxt{résultats à afficher}};
+\node[box, below=0.8cm of cass] (api) {API et tableau de bord\\\lbltxt{navigateur}};
+
+\draw[arr] (pg) -- (sqoop);
+\draw[arr] (files) -- (load);
+\draw[arr] (gen) -- node[lbl, right] {1} (kafka);
+\draw[arr] (sqoop) |- (bronze);
+\draw[arr] (load) -- (bronze);
+\draw[arr] (kafka) -- node[lbl, right] {2} (speed);
+\draw[arr] (kafka.south west) -- node[lbl, above left] {3} (bronze.north east);
+\draw[arr] (bronze) -- node[lbl, right] {5} (silver);
+\draw[arr] (silver) -- node[lbl, right] {5} (gold);
+\draw[arr] (gold.east) -| node[lbl, below, pos=0.27] {normale} ([xshift=-0.9cm]speed.south);
+\draw[arr] (gold) -- node[lbl, right] {5} (cass);
+\draw[arr] ([xshift=0.9cm]speed.south) |- node[lbl, right, pos=0.25] {4} (cass.east);
+\draw[arr] (cass) -- node[lbl, right] {6} (api);
+\end{tikzpicture}
+\caption{Architecture simplifiée. En bleu, les traitements et les données
+rangées~; en gris, les sources et les outils utilisés.}
+\label{fig:archi}
+\end{figure}
+
+\section{Parcours d'un Événement}
+
+Prenons une connexion échouée~:
+
+\begin{enumerate}
+\item Le producteur l'envoie dans Kafka.
+\item Spark Streaming la lit, la compte avec celles de la même minute et compare
+le total aux règles et à la normale.
+\item En parallèle, la ligne d'origine est copiée dans Bronze.
+\item Si un seuil est dépassé, une alerte est écrite dans Cassandra. Elle
+apparaît à l'écran sans recharger la page.
+\item Au batch suivant, la ligne est nettoyée dans Silver, puis recomptée dans
+Gold et dans Cassandra.
+\item L'\textbf{API}, le programme qui répond au navigateur, lit désormais cette
+minute dans le résultat du batch.
+\end{enumerate}
+
+Les quatre premières étapes prennent quelques secondes. Les suivantes attendent le
+batch.
+
+Les deux chemins comptent donc le même événement, mais leurs résultats ne sont
+\textbf{jamais additionnés}. Une date, appelée \textbf{frontière}, sépare les deux résultats~:
+avant elle, l'API lit le batch~; après elle, le streaming. Un essai montre son
+intérêt~: pour une minute, 40~événements sont arrivés avec plus de 10~minutes de
+retard. Le streaming affichait 11~événements~; après le batch, l'API affichait la
+bonne valeur, 51.
+
+\section{Choix Techniques}
+
+\begin{table}[H]
+\centering
+\caption{Les principaux choix et leur raison}
+\label{tab:choix}
+\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\rowcolor{mainblue}
+\tblhead Choix & \tblhead Pourquoi dans ce projet \\
+\midrule
+Spark & Fait le batch et le streaming avec le même code de détection. \\
+\rowcolor{rowalt} Kafka & Garde chaque message sur 3~serveurs. Si un calcul s'arrête, il reprend où il en était. \\
+Iceberg & Écrit tout ou rien, et garde les anciennes versions d'une table. On peut donc annuler une erreur. \\
+\rowcolor{rowalt} Hive & Tient l'annuaire des tables, partagé avec Spark, et permet de les lire en SQL. \\
+Cassandra & Répond vite à des questions connues d'avance, comme les alertes du jour. \\
+\rowcolor{rowalt} Sqoop et YARN & Sqoop importe les tables sans code à écrire~; YARN lui attribue la mémoire. \\
+MapReduce & Recompte les données brutes avec un autre programme, pour vérifier Spark. \\
+\rowcolor{rowalt} Airflow & Enchaîne les étapes du batch et montre celle qui a échoué. \\
+Docker Compose & Lance tous les \textbf{conteneurs}, des programmes isolés livrés avec tout ce qu'il leur faut. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le tableau~\ref{tab:choix} montre que chaque outil a un rôle précis. Le streaming et
+le batch partagent le même code de détection~: une règle n'est écrite qu'une fois.
+
+% ════════════════════════════════════════════════════════════
+\chapter{Tests et Résultats}
+% ════════════════════════════════════════════════════════════
+
+Les mesures et les captures ont été faites le 28~décembre 2026 sur un PC sous Linux
+(16~fils d'exécution, 31~Go de RAM).
+
+\section{Synthèse}
+
+\begin{table}[H]
+\centering
+\caption{Résultats des tests}
+\label{tab:resultats}
+\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\rowcolor{mainblue}
+\tblhead Test & \tblhead Résultat \\
+\midrule
+Tests automatiques & 54 réussis sur 54 \\
+\rowcolor{rowalt} Batch complet & 5,4~millions de lignes traitées en 398~secondes \\
+Attaques trouvées & 89 sur 90 \\
+\rowcolor{rowalt} Campagnes commerciales & 0~minute de fausse alerte sur 901, contre 546 si l'on regarde seulement le volume \\
+Délai d'une alerte & 3,63~secondes en médiane, après l'événement qui la déclenche \\
+\rowcolor{rowalt} Débit & 16\,000 événements par seconde tenus~; 32\,000 ne le sont pas \\
+Vérification & 186~totaux recomptés par MapReduce, 0~écart \\
+\rowcolor{rowalt} Mémoire & 14,5~Go pour 23~conteneurs, hors batch \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le batch du tableau~\ref{tab:resultats} ne perd aucune ligne~: sur 5\,405\,539~lignes reçues,
+5\,297\,994 sont gardées, 53\,677 sont mises de côté car invalides et 53\,868 sont des
+doublons.
+
+\section{Activité Normale}
+
+Pour chaque service, chaque jour et chaque heure, Spark calcule la \textbf{médiane},
+la valeur du milieu. Contrairement à la moyenne, elle ne bouge presque pas quand
+quelques attaques figurent dans l'historique. La figure~\ref{fig:rythme} montre le
+résultat~: peu d'activité la nuit, moins le week-end.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{figures/rythme.png}
+\caption{L'activité normale apprise par le batch, par jour et par heure.}
+\label{fig:rythme}
+\end{figure}
+
+\section{Détection des Attaques}
+
+Le tableau~\ref{tab:regles} donne les règles. L'\textbf{écart} indique de combien de
+fois la variation habituelle on s'éloigne de la normale~; il est noté $\sigma$ dans le
+tableau de bord.
+
+\begin{table}[H]
+\centering
+\caption{Les règles de détection et leur résultat}
+\label{tab:regles}
+\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X c@{}}
+\toprule
+\rowcolor{mainblue}
+\tblhead Attaque & \tblhead Condition d'alerte & \tblhead Trouvées \\
+\midrule
+Force brute & 8~échecs par minute sur un même compte, depuis une même adresse & 15/15 \\
+\rowcolor{rowalt} Credential stuffing & 15~comptes en échec et 8~adresses par minute, écart d'au moins 6 & 15/15 \\
+Scan de ports & 15~ports refusés par minute pour une adresse & 14/15 \\
+\rowcolor{rowalt} Balayage web & 15~erreurs 4xx ou 3~motifs d'injection par minute & 15/15 \\
+Exfiltration & 50~Mo sortis en une minute, écart d'au moins 6 & 15/15 \\
+\rowcolor{rowalt} Attaque lente & 30~échecs en 6~heures, avec 90~\% d'échec & 15/15 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le \textbf{credential stuffing} essaie des mots de passe volés sur beaucoup de comptes.
+Le \textbf{scan de ports} cherche les accès ouverts d'un serveur, et le \textbf{balayage
+web} ses pages cachées. Une \textbf{exfiltration} est une sortie anormale de données.
+L'attaque lente reste sous les seuils à la minute~: seul le batch la voit.
+
+Une règle supplémentaire signale un trafic très au-dessus de la normale, mais seulement
+s'il contient au moins 25~\% d'erreurs. C'est ce qui distingue une attaque d'une campagne
+commerciale.
+
+\section{Stockage}
+
+Les mêmes données web ont été stockées sous trois formes (figure~\ref{fig:stockage}).
+\textbf{Parquet} est un format compressé, rangé par colonne, qu'Iceberg utilise. La
+taille passe de 687 à 96~Mo, et la requête sur une journée de 8,39 à 0,22~seconde.
+Iceberg n'est pas plus rapide que Parquet seul~: il apporte la fiabilité.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/stockage.pdf}
+\caption{Taille et temps de requête selon le stockage. Médiane de trois essais~; le
+trait noir va du plus court au plus long.}
+\label{fig:stockage}
+\end{figure}
+
+\section{Résistance aux Pannes}
+
+Des pannes ont été provoquées pendant l'envoi d'événements numérotés. Après l'arrêt
+brutal des calculs en direct, 370~événements sur 370 ont été retrouvés. Après celui d'un
+serveur Kafka sur trois, 400 sur 400. Après le redémarrage de Cassandra, 500 sur 500. Les
+trois essais se sont terminés \textbf{sans perte ni doublon}.
+
+\section{Supervision}
+
+\begin{itemize}
+\item \textbf{Airflow} montre les étapes du batch (figure~\ref{fig:airflow}). Un contrôle
+de qualité suit chaque couche (figure~\ref{fig:qualite})~; s'il échoue sur une règle
+bloquante, le batch s'arrête.
+\item \textbf{Prometheus} collecte les mesures techniques et \textbf{Grafana} les affiche.
+\item \textbf{L'onglet Plateforme} montre la frontière et l'état des calculs en direct
+(figure~\ref{fig:plateforme}).
+\end{itemize}
+
+L'horaire du batch est prévu chaque jour à 2~h (UTC), mais il reste désactivé tant qu'on
+ne l'active pas dans Airflow.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/airflow1.png}\\[1mm]
+\includegraphics[width=0.95\textwidth]{figures/airflow2.png}
+\caption{Les étapes du batch dans Airflow, toutes réussies. La seconde ligne est la suite
+de la première.}
+\label{fig:airflow}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/qualite.png}
+\caption{Les 18 contrôles de qualité, tous réussis.}
+\label{fig:qualite}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/plateforme.png}
+\caption{L'onglet Plateforme~: la frontière et les calculs en direct.}
+\label{fig:plateforme}
+\end{figure}
+
+% ════════════════════════════════════════════════════════════
+\chapter{Discussion}
+% ════════════════════════════════════════════════════════════
+
+\section{Difficultés Rencontrées}
+
+\begin{itemize}
+\item \textbf{Mémoire saturée}~: les premiers réglages donnaient trop de mémoire à
+Spark et bloquaient le PC. Les parts ont été réduites. Le batch est plus lent, mais il se
+termine.
+\item \textbf{Spark et Hive incompatibles}~: Spark~3.5 appelle une fonction qui n'existe
+plus dans Hive~4. Deux bibliothèques ont été remplacées.
+\item \textbf{Une sauvegarde prise pour un vol de données}~: elle dure 25~minutes par
+jour, donc la médiane de cette heure est nulle. Le calcul tient maintenant compte du quart
+le plus actif des minutes. Les exfiltrations signalées sont passées de 76 à 15, le nombre
+exact.
+\end{itemize}
+
+\section{Limites et Améliorations}
+
+\begin{table}[H]
+\centering
+\caption{Limites actuelles et améliorations possibles}
+\label{tab:limites}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\rowcolor{mainblue}
+\tblhead Limite & \tblhead Amélioration \\
+\midrule
+Données simulées & Tester avec de vrais journaux anonymisés \\
+\rowcolor{rowalt} Un seul PC, une seule copie dans HDFS et Cassandra & Utiliser plusieurs machines et trois copies \\
+L'inventaire interne du réseau est pris pour un scan de ports & Ajouter une liste d'exceptions \\
+\rowcolor{rowalt} Pas de connexion utilisateur ni de chiffrement & Ajouter des comptes, des rôles et le chiffrement \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La première limite du tableau~\ref{tab:limites} est la plus importante~: sur de vrais
+journaux, les scores seraient sans doute moins bons.
+
+% ════════════════════════════════════════════════════════════
+\chapter*{Conclusion}
+\addcontentsline{toc}{chapter}{Conclusion}
+\markright{Conclusion}
+% ════════════════════════════════════════════════════════════
+
+Ce projet a permis de construire et de tester une plateforme Big Data complète. Elle
+traite 5,4~millions de lignes, trouve 89~attaques simulées sur 90 et signale une attaque
+en quelques secondes, sans fausse alerte pendant les campagnes commerciales.
+
+Le projet montre surtout l'intérêt de séparer les rôles~: le batch apprend ce qui est
+normal, le streaming juge le présent, et la frontière évite de compter deux fois le même
+événement. Les prochaines étapes seraient de vrais journaux, plusieurs machines et un
+accès sécurisé.
+
+\section*{Annexe~: commandes de démonstration}
+\addcontentsline{toc}{section}{Annexe~: commandes de démonstration}
+
+\begin{lstlisting}
+make build        # construit les images (une seule fois)
+make up           # démarre les conteneurs
+make seed         # crée les 60 jours de données
+make batch        # lance le traitement par lots
+make stream       # démarre le direct et la détection
+make attack SCENARIO=credential_stuffing DUREE=60   # simule une attaque
+make voyage       # annule une erreur avec Iceberg
+make airflow      # démarre Airflow
+make monitoring   # démarre Prometheus et Grafana
+make down         # stoppe tout et garde les données
+\end{lstlisting}
+
+Tableau de bord~: \url{http://localhost:18000}\\
+Airflow~: \url{http://localhost:18085}\\
+Grafana~: \url{http://localhost:13000}
+
+\end{document}
