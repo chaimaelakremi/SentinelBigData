@@ -1,38 +1,37 @@
-[   2.4 s] Sentinel Lake : Démonstration réelle sur des données simulées : aucune attaque n'a lieu, ce sont des lignes de journal.
-[   9.4 s] La minute : Chaque colonne est une minute. En clair, celles d'une attaque.
-[  16.1 s] L'heure : La ligne en pointillé est la normale de ce créneau.
-[  22.9 s] La journée : Le batch apprend ce rythme sur 60 jours d'historique.
-[  29.6 s] La semaine : Chaque jour de la semaine a sa propre normale.
-[  36.4 s] Soixante jours : 90 attaques cachées dans l'historique, 89 retrouvées par la plateforme.
-[  43.9 s] Du passé au présent : La même page donne l'état en ce moment. On ouvre le tableau de bord.
-[  51.7 s] en-tête du tableau de bord : Activité normale
-[  51.7 s] La normale et le présent : La bande est la normale apprise sur 60 jours. La courbe la dépasse : c'est la fin du mois, avec plus de paiements.
-[  62.7 s] Plus de trafic n'est pas une attaque : Les erreurs restent rares sur l'ensemble : aucun incident n'est en cours.
-[  71.7 s] La frontière : À gauche de la ligne, l'API lit la vue batch. À droite, la vue speed.
-[  81.7 s] $ make attack SCENARIO=credential_stuffing DUREE=60
-[  82.3 s]   Attaque simulée L-credential_stuffing-20261229T115019
-[  82.3 s]     scénario : credential_stuffing
-[  82.3 s]     source   : 192.0.2.11 (+75 autres)
-[  82.3 s]     cible    : authentification
-[  82.3 s]     début    : 2026-12-29T11:50:19.366Z   durée : 60 s   débit : 150/min
-[  91.9 s] alerte affichée 10.2 s après le lancement de la commande : 17 comptes différents en échec en une minute depuis 16 sources (seuil 15 comptes). Normale pour ce créneau : 0, écart de 11 σ.
-[  91.9 s] L'alerte : Elle est là 10 secondes après le lancement. Aucune adresse n'est suspecte seule : c'est l'ensemble qui dépasse la normale.
-[ 142.4 s]   Terminé : 158 événements envoyés.
-[ 142.8 s] La courbe : Le trafic monte d'un coup, et cette fois les erreurs montent avec lui.
-[ 149.8 s] L'explication : Chaque alerte dit ce qui a été vu, ce qui était attendu, et la règle qui a déclenché.
-[ 158.9 s] Le filtre : Une technique à la fois : les fenêtres successives d'une attaque font un seul incident.
-[ 166.0 s] L'historique : Le batch fournit tout, sauf la toute fin de la courbe : la tendance, le rythme de la semaine, les sources les plus risquées.
-[ 184.6 s] Le voyage dans le temps : Une mise à jour sans filtre efface la gravité des attaques. Iceberg garde la version d'avant.
-[ 186.6 s] $ make voyage
-[ 198.1 s]   >> 1. Attaques par gravité, table saine
-[ 198.1 s]      critique : 29   élevée : 47   moyenne : 86
-[ 202.4 s]   >> 2. Erreur humaine : une mise à jour sans filtre
-[ 202.4 s]      faible : 162
-[ 202.7 s]   >> 3. La version précédente est toujours lisible (VERSION AS OF 1713677033398658270)
-[ 202.7 s]      critique : 29   élevée : 47   moyenne : 86
-[ 203.4 s]   >> 4. Après le retour en arrière
-[ 203.4 s]      critique : 29   élevée : 47   moyenne : 86
-[ 212.7 s] La plateforme : Délai des jobs, âge du dernier batch, contrôles de qualité : l'outil sait dire quand il ne surveille plus.
-[ 226.7 s] fin
-
-Ce journal reprend la sortie affichée pendant le tournage du 29 décembre 2026 : le script s'est arrêté sur une erreur après la fin de la vidéo, avant d'écrire ce fichier. L'erreur est corrigée.
+[   2.8 s] Sentinel Lake : Démonstration réelle sur des données simulées : aucune attaque n'a lieu, ce sont des lignes de journal.
+[   9.8 s] ChimouPay : L'entreprise fictive que la plateforme surveille. On entre dans son écran, jusqu'à ses journaux.
+[  20.4 s] La minute : Chaque colonne est une minute. En clair, celles d'une attaque.
+[  27.2 s] L'heure : La ligne en pointillé est la normale de ce créneau.
+[  33.9 s] La journée : Le batch apprend ce rythme sur 60 jours d'historique.
+[  40.7 s] La semaine : Chaque jour de la semaine a sa propre normale.
+[  47.4 s] Soixante jours : 90 attaques cachées dans l'historique, 89 retrouvées par la plateforme.
+[  55.0 s] Du passé au présent : La même page donne l'état en ce moment. On ouvre le tableau de bord.
+[  62.7 s] en-tête du tableau de bord : Activité normale
+[  62.7 s] La normale et le présent : La bande est la normale apprise sur 60 jours. La courbe la dépasse : c'est la fin du mois, avec plus de paiements.
+[  73.7 s] Plus de trafic n'est pas une attaque : Les erreurs restent rares sur l'ensemble : aucun incident n'est en cours.
+[  82.7 s] La frontière : À gauche de la ligne, l'API lit la vue batch. À droite, la vue speed.
+[  92.7 s] $ make attack SCENARIO=credential_stuffing DUREE=60
+[  93.2 s]   Attaque simulée L-credential_stuffing-20261229T132334
+[  93.2 s]     scénario : credential_stuffing
+[  93.2 s]     source   : 192.0.2.113 (+52 autres)
+[  93.2 s]     cible    : authentification
+[  93.2 s]     début    : 2026-12-29T13:23:34.451Z   durée : 60 s   débit : 150/min
+[ 106.4 s] alerte affichée 13.7 s après le lancement de la commande : 23 comptes différents en échec en une minute depuis 18 sources (seuil 15 comptes). Normale pour ce créneau : 0, écart de 16 σ.
+[ 106.4 s] L'alerte : Elle est là 14 secondes après le lancement. Aucune adresse n'est suspecte seule : c'est l'ensemble qui dépasse la normale.
+[ 153.4 s]   Terminé : 130 événements envoyés.
+[ 153.5 s] La courbe : Le trafic monte d'un coup, et cette fois les erreurs montent avec lui.
+[ 160.6 s] L'explication : Chaque alerte dit ce qui a été vu, ce qui était attendu, et la règle qui a déclenché.
+[ 169.6 s] Le filtre : Une technique à la fois : les fenêtres successives d'une attaque font un seul incident.
+[ 176.7 s] L'historique : Le batch fournit tout, sauf la toute fin de la courbe : la tendance, le rythme de la semaine, les sources les plus risquées.
+[ 195.3 s] Le voyage dans le temps : Une mise à jour sans filtre efface la gravité des attaques. Iceberg garde la version d'avant.
+[ 197.3 s] $ make voyage
+[ 217.9 s]   >> 1. Attaques par gravité, table saine
+[ 217.9 s]      critique : 32   élevée : 49   moyenne : 92
+[ 218.9 s]   >> 2. Erreur humaine : une mise à jour sans filtre
+[ 218.9 s]      faible : 173
+[ 219.7 s]   >> 3. La version précédente est toujours lisible (VERSION AS OF 75275391411221624)
+[ 219.7 s]      critique : 32   élevée : 49   moyenne : 92
+[ 220.4 s]   >> 4. Après le retour en arrière
+[ 220.4 s]      critique : 32   élevée : 49   moyenne : 92
+[ 229.8 s] La plateforme : Délai des jobs, âge du dernier batch, contrôles de qualité : l'outil sait dire quand il ne surveille plus.
+[ 243.8 s] fin
